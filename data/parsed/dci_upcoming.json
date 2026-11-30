@@ -3896,6 +3896,83 @@
   "_seen": "2026-11-30"
  },
  {
+  "url": "https://www.dci.org/events/2026-music-on-the-mountain/",
+  "name": "Music on the Mountain",
+  "location": "Sheffield, PA",
+  "date_display": "July 25, 2026",
+  "date": "2026-07-25",
+  "lineup": [
+   "Allegheny Eclipse",
+   "Apogee",
+   "Rogues Hollow Regiment",
+   "Cincinnati Tradition",
+   "Les Stentors",
+   "Raiders",
+   "7th Regiment",
+   "The Battalion",
+   "Gold"
+  ],
+  "schedule": [
+   [
+    "4:30 PM",
+    "Gates Open"
+   ],
+   [
+    "7:00 PM",
+    "Welcome & National Anthem"
+   ],
+   [
+    "7:10 PM",
+    "Allegheny Eclipse"
+   ],
+   [
+    "7:20 PM",
+    "Apogee"
+   ],
+   [
+    "7:32 PM",
+    "Rogues Hollow Regiment"
+   ],
+   [
+    "7:49 PM",
+    "Cincinnati Tradition"
+   ],
+   [
+    "8:06 PM",
+    "Intermission"
+   ],
+   [
+    "8:23 PM",
+    "Les Stentors"
+   ],
+   [
+    "8:40 PM",
+    "Raiders"
+   ],
+   [
+    "8:57 PM",
+    "7th Regiment"
+   ],
+   [
+    "9:14 PM",
+    "The Battalion"
+   ],
+   [
+    "9:31 PM",
+    "Gold"
+   ],
+   [
+    "9:48 PM",
+    "Encore - The Battalion - Salt Lake City, UT"
+   ],
+   [
+    "9:56 PM",
+    "Scores Announced"
+   ]
+  ],
+  "_seen": "2026-11-30"
+ },
+ {
   "url": "https://www.dci.org/events/2026-dci-in-motion/",
   "name": "DCI in Motion",
   "location": "Norton, OH",
@@ -4866,84 +4943,6 @@
    ]
   ],
   "bag_policy": "There is no bag policy for this event.",
-  "_seen": "2026-11-30"
- },
- {
-  "url": "https://www.dci.org/events/2026-big-sounds-in-motion/",
-  "name": "Big Sounds in Motion",
-  "location": "Downingtown, PA",
-  "date_display": "August 2, 2026",
-  "date": "2026-08-02",
-  "lineup": [
-   "Buccaneer Banner Brass",
-   "Buccaneers Alumni",
-   "Sonus Brass Theater",
-   "Hawthorne Caballeros",
-   "Reading Buccaneers",
-   "Pacific Crest",
-   "Colts",
-   "Carolina Crown",
-   "Boston Crusaders"
-  ],
-  "schedule": [
-   [
-    "4:45 PM",
-    "Gates Open"
-   ],
-   [
-    "5:45 PM",
-    "Welcome"
-   ],
-   [
-    "5:55 PM",
-    "Buccaneer Banner Brass"
-   ],
-   [
-    "6:07 PM",
-    "Buccaneers Alumni"
-   ],
-   [
-    "6:24 PM",
-    "Sonus Brass Theater"
-   ],
-   [
-    "6:36 PM",
-    "Hawthorne Caballeros"
-   ],
-   [
-    "6:53 PM",
-    "Reading Buccaneers"
-   ],
-   [
-    "7:10 PM",
-    "Intermission"
-   ],
-   [
-    "7:27 PM",
-    "Pacific Crest"
-   ],
-   [
-    "7:44 PM",
-    "Colts"
-   ],
-   [
-    "8:01 PM",
-    "Carolina Crown"
-   ],
-   [
-    "8:18 PM",
-    "Boston Crusaders"
-   ],
-   [
-    "8:35 PM",
-    "Encore - Reading Buccaneers - Reading, PA"
-   ],
-   [
-    "8:43 PM",
-    "Scores Announced"
-   ]
-  ],
-  "bag_policy": "All bags may be subject to search upon entering the stadium.",
   "_seen": "2026-11-30"
  },
  {
