@@ -1,17 +1,12 @@
-mode=update started=2026-12-11 09:52:51 UTC
-dci.org current season: OK (9s)
-drum-corps.net fill: OK (0s)
+mode=update started=2026-12-11 10:04:57 UTC
+dci.org current season: OK (7s)
+drum-corps.net fill: OK (1s)
 downbeat fallback fill: OK (0s)
 compsuite captions: OK (160s)
-upcoming events: OK (3s)
+upcoming events: OK (2s)
 dci news: OK (1s)
 wgi current season: OK (0s)
 wgi caption recaps: OK (2s)
-corps profiles: OK (0s)
-dci.org history chunk: OK (83s)
-dcx history chunk: OK (3s)
-wgi api backfill: OK (1s)
-wgi history archive: OK (4s)
-build site data: OK (6s)
+build site data: OK (5s)
 validate site data: OK (0s)
-finished=2026-12-11 09:57:23 UTC
+finished=2026-12-11 10:07:55 UTC
