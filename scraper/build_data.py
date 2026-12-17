@@ -1265,7 +1265,7 @@ def build_pace(events, champions):
 
 NON_PERF_UI = re.compile(
     r"gates open|welcome|anthem|intermission|scores? announced|encore|award|"
-    r"ceremon|recognition|pledge|meeting|clinic|autograph", re.I)
+    r"ceremon|recognition|pledge|meeting|clinic|autograph|event concludes|show concludes", re.I)
 
 
 def build_upcoming():
@@ -1285,7 +1285,7 @@ def build_upcoming():
                     "name": ev.get("name"), "date": ev["date"],
                     "date_display": ev.get("date_display"),
                     "location": ev.get("location"), "url": ev.get("url"),
-                    "lineup": [canon_corps(c) for c in (ev.get("lineup") or [])],
+                    "lineup": [canon_corps(c) for c in (ev.get("lineup") or []) if not NON_PERF_UI.search(c)],
                 }
                 if ev.get("schedule"):
                     row["schedule"] = [[t, canon_corps(e) if not NON_PERF_UI.search(e) else e]
@@ -1294,7 +1294,7 @@ def build_upcoming():
                     row["bag_policy"] = ev["bag_policy"]
                 rows.append(row)
         rows.sort(key=lambda e: (e["date"], e.get("name") or ""))
-    write_json("upcoming.json", rows[:60])
+    write_json("upcoming.json", rows)
 
 
 def build_news():

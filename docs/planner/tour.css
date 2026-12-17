@@ -38,3 +38,16 @@ label input,textarea{display:block;width:100%;border:1px solid #bac8d1;margin-to
 .pin b{min-width:26px;height:26px}
 .pin span{max-width:112px;overflow:hidden;text-overflow:ellipsis}
 #play{font-family:Arial,sans-serif}
+.pin:not(.moving) b{background:var(--team);position:relative;overflow:hidden}
+.pin b img{position:absolute;inset:0;background:white;width:100%;height:100%;object-fit:contain}
+#route{width:100%;background:#e3f3f3;color:#075663;font-size:13px;line-height:1.3;margin-bottom:6px}
+#speed{background:#ffc442;color:#142844}
+#filter{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#search{width:100%;border:1px solid #bac8d1;margin-bottom:10px}
+#choices{max-height:43dvh;overflow:auto}
+#choices label{display:flex;align-items:center;gap:12px;border-top:1px solid #e1e7ed;margin:0;padding:12px 3px}
+#choices input{width:20px;height:20px;min-height:0;margin:0;accent-color:#086b71}
+#apply{width:100%;margin-top:12px}
+#demo{width:max-content;margin:8px auto;padding:5px 11px;border-radius:18px;font-size:11px;color:white;font-weight:800;background:#153559;letter-spacing:1px}
+.leaflet-marker-icon.tour-marker{cursor:pointer}
+#filter:before{content:'⌕  ';font-size:18px}

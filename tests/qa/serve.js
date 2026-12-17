@@ -11,11 +11,11 @@ const TYPES = {
   ".webmanifest": "application/manifest+json", ".txt": "text/plain",
 };
 
-function start(port = 0, cacheControl = "no-store") {
+function start(port = 0, cacheControl = "no-store", root = DOCS) {
   const srv = http.createServer((req, res) => {
     const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    let file = path.normalize(path.join(DOCS, url === "/" ? "index.html" : url));
-    if (!file.startsWith(DOCS)) { res.writeHead(403).end(); return; }
+    let file = path.normalize(path.join(root, url === "/" ? "index.html" : url));
+    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
     fs.readFile(file, (err, buf) => {
       if (err) { res.writeHead(404).end("not found"); return; }
       res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": cacheControl });

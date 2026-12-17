@@ -5,3 +5,4 @@ __pycache__/
 # never committed
 node_modules/
 # generated locally by make_mock.py — real data is committed only by CI
+/preview-site/

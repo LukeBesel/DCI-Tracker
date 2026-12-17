@@ -18,8 +18,9 @@
     // this on without the relay's ASK_ENABLED + API key still yields a polite
     // "unavailable" from the server. Keep false until the owner enables both.
     ASK_ENABLED: false,
+    APPROVED_MARKS: [],
     // Release identifier shown on the About page; keep in step with the
     // service worker's cache version when shell files change.
-    RELEASE: "v57",
+    RELEASE: "v58",
   };
 })();

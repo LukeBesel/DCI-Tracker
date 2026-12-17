@@ -3,7 +3,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ["docs/**"]
+    paths: ["docs/**", "scripts/build_preview.py"]
   workflow_dispatch: {}
   # Retained for infrequent backfill/history jobs. The frequent data updater
   # dispatches this workflow asynchronously so Pages cannot hold its lock.
@@ -34,23 +34,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # Stdlib-only and ~100 ms: a truncated or corrupted build can never
-      # replace good published data. On failure the previous deploy stays live
-      # and the next data cycle retries.
-      - name: Validate generated data
-        run: python scraper/validate_data.py
-      - name: Enable & configure GitHub Pages
+      - name: Build isolated fictional preview
+        run: |
+          python -m pip install -r scraper/requirements.txt
+          python scripts/build_preview.py
+      - name: Enable and configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Include only the standalone personal tour map
-        run: |
-          cp -R docs/planner maintenance/planner
-          echo 'window.CAD_PLANNER_ONLY = true;' > maintenance/planner/config.js
-          test ! -e maintenance/data
       - uses: actions/upload-pages-artifact@v3
         with:
-          # Temporary rights review. Publish no score data or archives.
-          path: maintenance
+          path: preview-site
       - id: deployment
         uses: actions/deploy-pages@v4

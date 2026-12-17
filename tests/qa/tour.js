@@ -33,16 +33,15 @@ const assert=require("node:assert/strict");
   await p.click("#play");
   await p.waitForFunction(()=>document.querySelector("#day").textContent.includes("15,"));
   await p.click("#play");
+  await p.click("#filter");
+  for(const name of ["Bluecoats","Phantom Regiment"]){
+    await p.fill("#search",name); await p.getByText(name,{exact:true}).last().click();
+  }
+  await p.click("#apply");
+  assert.match(await p.innerText("#filter"),/2 selected/);
   await p.selectOption("#circuit","BOA");
-  await p.click("#add");
-  await p.fill("#group","Sample");
-  await p.fill("#city","Indianapolis, IN");
-  await p.click(".primary");
-  await p.waitForSelector(".pin");
-  await p.reload();
-  await p.selectOption("#circuit","BOA");
-  await p.waitForSelector(".pin");
-  assert.match(await p.innerText("#summary"),/1 group/);
+  await p.waitForSelector("#demo");
+  assert.equal(await p.locator("#add,#editor").count(),0);
   console.log("Tour checks passed");
  }finally{await browser.close();srv.close();}
 })();

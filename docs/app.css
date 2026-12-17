@@ -1270,3 +1270,10 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
   .topbar { padding-inline:8px; gap:5px; }
   .brandwrap[data-mode^="wgi:"] .brand svg:first-child { display:none; }
 }
+.corpslogo { align-items:center;justify-content:center;background:var(--c1);color:white;font-weight:850;letter-spacing:-.04em;box-shadow:inset 0 -3px var(--c2); }
+
+.sample-banner { background:#ffcd55;color:#142844;padding:7px 9px;font:700 12px/1.35 system-ui;text-align:center;position:sticky;top:0;z-index:60; }
+.preview .topbar { top:30px; }
+.preview #updated, .preview #pushBtn { display:none; }
+.preview .brandwrap { margin-right:auto; }
+@media(max-width:380px){.sample-banner{font-size:10px}.preview .topbar{top:27px}}

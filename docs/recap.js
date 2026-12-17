@@ -569,6 +569,7 @@
   }
   function maybeAutoShow() {
     // at most one stack per session…
+    if (window.CadConfig?.PREVIEW) return;
     try { if (sessionStorage.getItem("cad-rc-session")) return; } catch (e) {}
     // …and each show recaps exactly once, ever (seenKey below). Together those
     // mean: you get caught up on shows you haven't seen, and never see the same

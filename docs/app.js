@@ -278,57 +278,16 @@
     try { s === "1" ? localStorage.removeItem("cad-fontsize") : localStorage.setItem("cad-fontsize", s); } catch (e) {}
   }
   window.CadFontSize = applyFontSize;
-  // official corps logos come from the Wikipedia-sourced profiles (same source
-  // the corps page already uses). Show one next to the name where we have it,
-  // and fall back to the two-tone color swatch where we don't. Images are
-  // hotlinked, never copied into the app.
-  let _logos = null;
-  async function ensureLogos() {
-    if (_logos) return _logos;
-    try { _logos = await data("profiles.json"); } catch (e) { _logos = {}; }
-    return _logos;
-  }
-  // Some profile images are performance/parade photos, not logos — those look
-  // like random pictures at badge size, so only treat a URL as a logo when its
-  // filename actually reads like one (or it's an SVG, which logos almost always
-  // are). Everything else falls back to the color swatch.
-  function isLogoUrl(url) {
-    let u = String(url || "").toLowerCase();
-    try { u = decodeURIComponent(u); } catch (e) {}
-    if (!u) return false;
-    return u.includes(".svg") || /logo|shield|insignia|crest|emblem|wordmark|badge|seal/.test(u);
-  }
-  // Curated logo URLs that take precedence over the auto-scraped profile image
-  // (used when the profile captured a performance photo instead of the logo, or
-  // when the profile has no image). Same Wikimedia source the app already uses;
-  // lives in code so the data pipeline can't overwrite it.
-  const CORPS_LOGO = {
-    "Carolina Crown": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Carolina_Crown_Drum_and_Bugle_Corps_Crown_Logo.png",
-    "Madison Scouts": "https://upload.wikimedia.org/wikipedia/en/2/24/Madison_Scouts_Corps.png",
-    "The Academy": "https://upload.wikimedia.org/wikipedia/en/2/25/The_Academy_Drum_and_Bugle_Corps.png",
-    "Music City": "https://upload.wikimedia.org/wikipedia/en/9/9b/Music_City_Drum_and_Bugle_Corps.png",
-    "Crossmen": "https://upload.wikimedia.org/wikipedia/en/1/15/Crossmen_logo.png",
-    "Seattle Cascades": "https://upload.wikimedia.org/wikipedia/en/0/0b/Cascades_Drum_and_Bugle_Corps_50th_Anniversary_logo.png",
-    "Blue Stars": "https://upload.wikimedia.org/wikipedia/en/thumb/6/64/Blue_Stars_Drum_and_Bugle_Corps_Logo%2C_2021.svg/330px-Blue_Stars_Drum_and_Bugle_Corps_Logo%2C_2021.svg.png",
-    "Blue Knights": "https://upload.wikimedia.org/wikipedia/en/thumb/9/9c/Blue_Knights_Drum_and_Bugle_Corps_Logo%2C_2021.svg/330px-Blue_Knights_Drum_and_Bugle_Corps_Logo%2C_2021.svg.png",
-    "Genesis": "https://upload.wikimedia.org/wikipedia/en/thumb/d/d2/Genesis_Drum_and_Bugle_Corps_Logo%2C_2021.svg/330px-Genesis_Drum_and_Bugle_Corps_Logo%2C_2021.svg.png",
-    "The Cadets": "https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/The_Cadets_Drum_and_Bugle_Corps_Logo%2C_2021.svg/330px-The_Cadets_Drum_and_Bugle_Corps_Logo%2C_2021.svg.png",
-  };
-  const logoOf = name => {
-    if (CORPS_LOGO[name]) return CORPS_LOGO[name];
-    const p = _logos && _logos[slugOf(name)];
-    return p && p.img && isLogoUrl(p.img) ? p.img : null;
-  };
+  // Profile photos are not an identity registry. Use exact, approved marks.
+  const logoOf = name => window.CadMarks.url(name, "DCI");
   const corpsHasLogo = name => !!logoOf(name);
-  function corpsLogo(name, size, url) {
+  function corpsLogo(name, size) {
     const s = size || 24;
     const v = corpsThemeVars(name);
-    const img = (url && isLogoUrl(url) ? url : null) || logoOf(name);
-    // if the image 404s or is blocked, it removes itself and the color swatch shows
-    // profiles URLs are already percent-encoded — esc() (not encodeURI, which
-    // would re-encode the % and 404 the image) just makes it attribute-safe
+    const img = logoOf(name);
     const inner = img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : "";
-    return `<span class="corpslogo" style="width:${s}px;height:${s}px;--c1:${v.bar};--c2:${v.accent}">${inner}</span>`;
+    const code = window.CadMarks.code(name,"DCI");
+    return `<span class="corpslogo" aria-hidden="true" style="width:${s}px;height:${s}px;--c1:${v.bar};--c2:${v.accent};font-size:${Math.round(s*(code.length>2?.33:.4))}px">${esc(code)}${inner}</span>`;
   }
   window.corpsLogo = corpsLogo;
   const FAVS = (() => {
@@ -367,7 +326,7 @@
     // Claim the first-visit popup slot NOW, at script-eval time — recap.js and
     // install.js load after app.js and check these before auto-popping, so
     // onboarding goes first and their nudges wait for a later visit.
-    const due = storageOK && !seen() && !FAVS.list().length;
+    const due = !window.CadConfig?.PREVIEW && storageOK && !seen() && !FAVS.list().length;
     if (due) {
       try { sessionStorage.setItem("cad-rc-session", "1"); } catch (e) {}
       try {
@@ -770,7 +729,7 @@
       const key = currentMode().id === "boa" ? "boa" : /^#\/wgi\b/.test(location.hash) ? "wgi" : "";
       if (credit.dataset.circuit !== key) {
         credit.dataset.circuit = key;
-        credit.innerHTML = CREDIT[key];
+        credit.innerHTML = window.CadConfig?.PREVIEW ? "Interactive preview · All results, routes and performers are fictional." : CREDIT[key];
       }
     }
     paintBrandMode();
@@ -782,7 +741,7 @@
      back at the DCI views. The hrefs are rewritten rather than duplicated so
      every deep link keeps working. */
   const NAV_MODE = {
-    boa: { rankings: ["#/boa", "BOA"], events: ["planner/index.html?c=BOA&edit=1&from=app", "Planner"],
+    boa: { rankings: ["#/boa", "BOA"], events: null,
            corps: null, captions: null, data: null },
     dci: { rankings: "#/", events: "#/events", corps: ["#/corps", "Corps"],
            captions: "#/captions", data: "#/stats" },
@@ -1368,7 +1327,6 @@
       return;
     }
     if (stale()) return;
-    await ensureLogos();
     if (stale()) return;
     if (isCurrent) { await LIVE.refresh().catch(() => {}); if (stale()) return; }
     // an archived board keeps every class in `standings` so season-stitching
@@ -1575,7 +1533,7 @@
   const WGI_DIVS = ["Color Guard", "Percussion", "Winds"];
   const MODES = [
     { group: "Drum Corps", items: [
-      { id: "dci", label: "DCI", desc: "Live scores & history back to 1972",
+      { id: "dci", label: "DCI", desc: window.CadConfig?.PREVIEW ? "Sample scores and tour replay" : "Live scores & history back to 1972",
         hash: "#/", mark: "DCI", suffix: " - DCI" },
     ] },
     { group: "WGI · Sport of the Arts", items: [
@@ -1587,7 +1545,7 @@
       })),
     ] },
     { group: "Marching Band", items: [
-      { id: "boa", label: "BOA", desc: "Personal planner · scores unavailable",
+      { id: "boa", label: "BOA", desc: "Tour preview · scores unavailable",
         hash: "#/boa", mark: "BOA", suffix: " - BOA" },
     ] },
   ];
@@ -1655,7 +1613,7 @@
   // The footer credits whoever's scores are actually on screen — crediting
   // DCI.org under a page of WGI results would be plainly wrong.
   const CREDIT = {
-    boa: "Independent planner · No Bands of America scores or schedules",
+    boa: "Independent preview · No Bands of America scores or schedules",
     "": `Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · refreshed several times an hour · minute-by-minute on show nights`,
     wgi: `Scores from <a href="https://www.wgi.org/scores/" rel="noopener">WGI</a> · WGI competes January–May`,
   };
@@ -2477,7 +2435,7 @@
     if (stale() || !mount()) return;
     await LIVE.refresh().catch(() => {});
     if (stale() || !mount()) return;
-    const prof = profs[slug];
+    const prof = ["cadence","cadets-2","blue-devils-b","blue-devils-c","devils"].includes(slug) ? null : profs[slug];
     const perfs = detail.performances;
     const titles = [];
     for (const [yr, byCls] of Object.entries(champs))
@@ -2534,7 +2492,7 @@
     const heroHtml = h`
       <div class="corpshero" style="${heroVars}">
         <div class="corpshero-top">
-          ${corpsLogo(detail.name, 74, prof && prof.img)}
+          ${corpsLogo(detail.name, 74)}
           <div class="corpshero-id">
             <div class="corpshero-kicker">${esc(primaryCls || "Drum Corps")}${titles.length ? ` · ${titles.length} title${titles.length > 1 ? "s" : ""}` : ""}</div>
             <div class="corpshero-name">${esc(detail.name)}${LIVE.corpsLive(detail.name) ? " " + LIVE_BADGE : ""}</div>
@@ -2552,7 +2510,6 @@
     const site = prof && prof.website ? (/^https?:/i.test(prof.website) ? prof.website : "https://" + prof.website) : null;
     const profHtml = prof ? h`
       <div class="card profcard" style="margin-bottom:14px">
-        ${prof.img ? `<img src="${esc(prof.img)}" alt="${esc(detail.name)} logo" loading="lazy" onerror="this.hidden=true">` : ""}
         <div style="min-width:0">
           <p style="margin:0 0 8px">${esc(prof.summary || "")}</p>
           <div class="facts">
@@ -3692,6 +3649,7 @@
       return;
     }
     if (stale()) return;
+    if (!cindex.seasons?.length) { app.innerHTML = dataSubNav("captions") + "<div class=card>No caption sheets are available yet.</div>"; return; }
     const cols = cindex.cols;
     const seasons = cindex.seasons.map(s => s.year).sort((a, b) => b - a);
     const params = parseHashQuery(qs);
@@ -4740,7 +4698,6 @@
     Object.keys(CORPS_THEME).forEach(n => all.push(n));
     if (curCorps) all.push(curCorps);
     all = [...new Set(all)].sort((a, b) => a.localeCompare(b));
-    await ensureLogos(); // so the picker can show each corps' real logo
     if (stale()) return;
     const featured = THEME_FEATURED.filter(n => all.includes(n) || CORPS_THEME[n]);
     const fontSize = (() => { try { return localStorage.getItem("cad-fontsize") || "1"; } catch (e) { return "1"; } })();
@@ -5106,6 +5063,13 @@
   function viewAbout() {
     setNav("");
     const cfg = window.CadConfig || {};
+    if (cfg.PREVIEW) {
+      app.innerHTML = `<h1 class="page">About Cadence</h1><section class="card">
+        <h2>Interactive preview</h2><p>All performers, competitions, scores and routes in this preview are fictional. No scores or schedules are being collected by this site. Map travel is illustrative.</p>
+        <p>Cadence is independent and is not affiliated with DCI, WGI, Bands of America or CompetitionSuite. The map uses US Census Bureau and Natural Earth data with Leaflet.</p>
+        <p>Preferences stay in this browser. Score alerts, payments and accounts are off. GitHub Pages serves this site and may log requests.</p></section>`;
+      return;
+    }
     const relayHost = (() => { try { return new URL(cfg.RELAY_URL).host; } catch (e) { return null; } })();
     app.innerHTML = `
       <h1 class="page">About Cadence</h1>
@@ -5200,11 +5164,10 @@
     [/^#\/boa$/, () => {
       setNav("rankings");
       app.innerHTML = `<h1 class="page">Bands of America</h1>
-        <section class="card boa-plan"><div class="kicker">Personal planner</div>
-        <h2>Plan your next show</h2>
-        <p>Save your meeting place, performance times and travel notes on this device.
-        BOA scores and official schedules are unavailable.</p>
-        <a class="plan-link" href="planner/index.html?c=BOA&edit=1&from=app">Open BOA planner →</a></section>`;
+        <section class="card boa-plan"><div class="kicker">Tour replay</div>
+        <h2>Follow a marching band across the season</h2>
+        <p>Choose one or more bands and play their fictional tour. BOA scores and official schedules are unavailable.</p>
+        <a class="plan-link" href="planner/index.html?c=BOA&from=app">Watch the sample tour →</a></section>`;
     }],
     // "#/" is the current season; "#/?y=1994" is that season's board
     [/^#?\/?(?:\?(.*))?$/, (m, st) => viewRankings(m[1], st)],
@@ -5370,6 +5333,7 @@
   setInterval(() => paintUpdated(), 30 * 1000);
 
   (() => {
+    if (window.CadConfig?.PREVIEW) return;
     // On show days we read scores from raw.githubusercontent.com, which reflects
     // a new-scores commit the moment the pipeline pushes it — GitHub purges
     // raw's CDN cache on every push, and it sends `access-control-allow-origin:
@@ -5531,7 +5495,7 @@
     paintUpdated(m.updated);
     route();
     // first-run onboarding waits for the first view to paint, never blocks it
-    setTimeout(() => CadOnboard.maybeShow(), 800);
+    if (!window.CadConfig?.PREVIEW) setTimeout(() => CadOnboard.maybeShow(), 800);
   }).catch(() => {
     firstBuildPending = true;
     document.getElementById("updated").textContent = "awaiting first data build";

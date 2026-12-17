@@ -1,6 +1,6 @@
 # Cadence mobile
 
-The test build contains the free, standalone map and personal stops only.
+The test build contains a free viewer-only replay of fictional tours.
 It does not include any historical files, third-party logos, payments or remote score service.
 Use Node 22 or later. Run `npm ci` and `npm run sync` from mobile/.
 Open the generated Android Studio or Xcode project with `npx cap open android` or
