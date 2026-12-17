@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142844"><title>Cadence · Tour map</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="tour.css">
+<script src="config.js"></script><script defer src="vendor/leaflet.js"></script><script defer src="tour.js"></script>
+</head><body>
+<main id="map" aria-label="Interactive tour map"></main>
+<header><div class="row"><a id="exit" hidden aria-label="Close map">×</a>
+<select id="circuit" aria-label="Circuit"><option value="DCI">Cadence - DCI</option><option value="WGI">Cadence - WGI</option><option value="BOA">Cadence - BOA</option></select>
+<button id="add">+ Stop</button></div>
+<div class="row"><select id="year" aria-label="Season"></select><select id="filter" aria-label="Filter performers"></select>
+<button id="list" aria-label="List tour stops">☰</button></div></header>
+<footer>
+<div class="row"><strong id="day"></strong><button id="fit" aria-label="Fit all locations">Recenter</button></div>
+<div id="summary" aria-live="polite">Loading map…</div>
+<div class="row"><button id="prev" aria-label="Previous day">‹</button><button id="play" aria-label="Play tour">►</button><input type="range" min="0" max="1" value="0" id="timeline" aria-label="Tour day"><button id="next" aria-label="Next day">›</button></div>
+<small id="note"></small>
+</footer>
+<dialog id="sheet"><button class="close" aria-label="Close details">×</button><div id="details"></div></dialog>
+<dialog id="editor"><button class="close" aria-label="Close planner">×</button>
+<h2>Plan a stop</h2><p>Private to this device. Enter a US city or choose a point on the map.</p>
+<form id="form">
+<label>Performer or group<input id="group" maxlength="80" required placeholder="My band"></label>
+<label>Show date<input id="date" type="date" required min="1900-01-01" max="2100-12-31"></label>
+<label>Location<input id="city" list="matches" required maxlength="100" placeholder="Indianapolis, IN" autocomplete="off"></label><datalist id="matches"></datalist>
+<label>Meetup and notes<textarea id="notes" maxlength="600" rows="3"></textarea></label>
+<button class="primary">Save stop</button></form></dialog>
+</body></html>
