@@ -3,6 +3,11 @@
   "url": "https://www.dci.org/events/2026-dci-tour-preview/",
   "name": "DCI Tour Preview",
   "location": "Muncie, IN",
+  "venue": "Scheumann Stadium 3300 Tillotson Avenue Muncie, IN 47306",
+  "coordinates": [
+   40.2159800617,
+   -85.4168558121
+  ],
   "date_display": "June 26, 2026",
   "date": "2026-06-26",
   "lineup": [
@@ -47,6 +52,11 @@
   "url": "https://www.dci.org/events/2026-santa-clara-vanguard-showcase/",
   "name": "Santa Clara Vanguard Showcase",
   "location": "Moscow, ID",
+  "venue": "Kibbie Dome 875 Perimeter Dr Moscow,, ID 83844",
+  "coordinates": [
+   46.7263676,
+   -117.0173241
+  ],
   "date_display": "June 26, 2026",
   "date": "2026-06-26",
   "lineup": [
@@ -60,6 +70,11 @@
   "url": "https://www.dci.org/events/2026-barnum-festival-champions-on-parade/",
   "name": "Barnum Festival: Champions on Parade",
   "location": "Shelton, CT",
+  "venue": "Shelton High School 120 Meadow Street Shelton, CT 06484",
+  "coordinates": [
+   41.3181198155,
+   -73.1204181371
+  ],
   "date_display": "June 27, 2026",
   "date": "2026-06-27",
   "lineup": [
@@ -130,6 +145,11 @@
   "url": "https://www.dci.org/events/2026-bluecoats-opening-night-community-celebration/",
   "name": "Bluecoats Opening Night Community Celebration",
   "location": "Alliance, OH",
+  "venue": "Kehres Stadium 540 Lilly Rd Alliance, OH 44601",
+  "coordinates": [
+   40.9036602306,
+   -81.1119758273
+  ],
   "date_display": "June 27, 2026",
   "date": "2026-06-27",
   "lineup": [
@@ -205,6 +225,11 @@
   "url": "https://www.dci.org/events/2026-drums-along-the-rockies/",
   "name": "Drums Along the Rockies",
   "location": "Fort Collins, CO",
+  "venue": "Canvas Stadium 751 W Pitkin St Fort Collins, CO 80521",
+  "coordinates": [
+   40.5698517512,
+   -105.088418707
+  ],
   "date_display": "June 27, 2026",
   "date": "2026-06-27",
   "lineup": [
@@ -281,6 +306,11 @@
   "url": "https://www.dci.org/events/2026-corps-encore/",
   "name": "Corps Encore",
   "location": "Ogden, UT",
+  "venue": "Stewart Stadium at Weber State University 4100 S. Taylor Ave. Ogden, UT 84403",
+  "coordinates": [
+   41.191946,
+   -111.940083
+  ],
   "date_display": "June 28, 2026",
   "date": "2026-06-28",
   "lineup": [
@@ -338,6 +368,11 @@
   "url": "https://www.dci.org/events/2026-drums-along-the-columbia/",
   "name": "Drums Along the Columbia",
   "location": "Kennewick, WA",
+  "venue": "Neil F. Lampson Stadium 505 S Garfield St Kennewick, WA 99336",
+  "coordinates": [
+   46.2053164236,
+   -119.125137234
+  ],
   "date_display": "June 29, 2026",
   "date": "2026-06-29",
   "lineup": [
@@ -393,6 +428,11 @@
   "url": "https://www.dci.org/events/2026-northwest-youth-music-games-seattle/",
   "name": "Northwest Youth Music Games Seattle",
   "location": "Seattle, WA",
+  "venue": "Pop Keeney Stadium 9809 NE 188th St Bothell, WA 98011",
+  "coordinates": [
+   47.7631595698,
+   -122.211238696
+  ],
   "date_display": "June 30, 2026",
   "date": "2026-06-30",
   "lineup": [
@@ -456,6 +496,11 @@
   "url": "https://www.dci.org/events/2026-drums-across-nebraska/",
   "name": "Drums Across Nebraska",
   "location": "Omaha, NE",
+  "venue": "Burke Stadium 12200 Burke St Omaha, NE 68154",
+  "coordinates": [
+   41.2607967513,
+   -96.1067559696
+  ],
   "date_display": "July 1, 2026",
   "date": "2026-07-01",
   "lineup": [
@@ -518,6 +563,11 @@
   "url": "https://www.dci.org/events/2026-northwest-youth-music-games-portland/",
   "name": "Northwest Youth Music Games Portland",
   "location": "Portland, OR",
+  "venue": "McKenzie Stadium at Evergreen High School 2211 NE 138th Ave. Vancouver, WA 98684",
+  "coordinates": [
+   45.639681,
+   -122.527629
+  ],
   "date_display": "July 1, 2026",
   "date": "2026-07-01",
   "lineup": [
@@ -586,6 +636,11 @@
   "url": "https://www.dci.org/events/2026-midcal-showcase/",
   "name": "MidCal Showcase",
   "location": "Camarillo, CA",
+  "venue": "Adolfo Camarillo High School Stadium 4660 Mission Oaks Blvd Camarillo, CA 93012",
+  "coordinates": [
+   34.2155040046,
+   -119.008536781
+  ],
   "date_display": "July 2, 2026",
   "date": "2026-07-02",
   "lineup": [
@@ -636,6 +691,11 @@
   "url": "https://www.dci.org/events/2026-preview-of-champions/",
   "name": "Preview of Champions",
   "location": "Nashua, NH",
+  "venue": "Stellos Stadium Route 111-West Hollis St. Nashua, NH 03062",
+  "coordinates": [
+   42.7477327,
+   -71.5064473
+  ],
   "date_display": "July 2, 2026",
   "date": "2026-07-02",
   "lineup": [
@@ -689,6 +749,11 @@
   "url": "https://www.dci.org/events/2026-rotary-music-festival/",
   "name": "Rotary Music Festival",
   "location": "Cedarburg, WI",
+  "venue": "Cedarburg High School Stadium W68 N611 Evergreen Blvd. Cedarburg, WI 53012",
+  "coordinates": [
+   43.297924,
+   -87.998803
+  ],
   "date_display": "July 2, 2026",
   "date": "2026-07-02",
   "lineup": [
@@ -738,6 +803,11 @@
   "url": "https://www.dci.org/events/2026-dci-capital-classic/",
   "name": "DCI Capital Classic",
   "location": "Sacramento, CA",
+  "venue": "Oak Ridge High School 1120 Harvard Wy El Dorado Hills, CA 95762",
+  "coordinates": [
+   38.6791988273,
+   -121.069085549
+  ],
   "date_display": "July 3, 2026",
   "date": "2026-07-03",
   "lineup": [
@@ -811,6 +881,11 @@
   "url": "https://www.dci.org/events/2026-show-of-shows/",
   "name": "Show of Shows",
   "location": "Rockford, IL",
+  "venue": "Swanson Stadium at Guilford High School 5620 Spring Creek Rd Rockford, IL 61114",
+  "coordinates": [
+   42.3008056338,
+   -89.0081015558
+  ],
   "date_display": "July 3, 2026",
   "date": "2026-07-03",
   "lineup": [
@@ -894,6 +969,11 @@
   "url": "https://www.dci.org/events/2026-dci-west/",
   "name": "DCI West",
   "location": "Stanford, CA",
+  "venue": "Stanford Stadium 625 Nelson Road Stanford, CA 94305",
+  "coordinates": [
+   37.434477,
+   -122.161082
+  ],
   "date_display": "July 5, 2026",
   "date": "2026-07-05",
   "lineup": [
@@ -997,6 +1077,11 @@
   "url": "https://www.dci.org/events/2026-river-city-rhapsody/",
   "name": "River City Rhapsody",
   "location": "La Crosse, WI",
+  "venue": "Veterans Memorial Field Sports Complex 400 East Ave. N. LaCrosse, WI 54601",
+  "coordinates": [
+   43.816145,
+   -91.227104
+  ],
   "date_display": "July 5, 2026",
   "date": "2026-07-05",
   "lineup": [
@@ -1080,6 +1165,11 @@
   "url": "https://www.dci.org/events/2026-drums-across-the-smokies/",
   "name": "Drums Across the Smokies",
   "location": "Sevierville, TN",
+  "venue": "Lon C Burchfield Stadium at Sevier County HS 1200 E. Dolly Parton Pkwy. Sevierville, TN 37862",
+  "coordinates": [
+   35.867398,
+   -83.527957
+  ],
   "date_display": "July 7, 2026",
   "date": "2026-07-07",
   "lineup": [
@@ -1125,6 +1215,11 @@
   "url": "https://www.dci.org/events/2026-the-kiwanis-thunder-of-drums/",
   "name": "The Kiwanis Thunder of Drums",
   "location": "Mankato, MN",
+  "venue": "Blakeslee Stadium 170 Stadium Road Mankato, MN 56001",
+  "coordinates": [
+   44.144172,
+   -93.995508
+  ],
   "date_display": "July 7, 2026",
   "date": "2026-07-07",
   "lineup": [
@@ -1198,6 +1293,11 @@
   "url": "https://www.dci.org/events/2026-celebration-in-brass/",
   "name": "Celebration in Brass",
   "location": "Des Moines, IA",
+  "venue": "Valley Stadium 4440 Mills Civic Parkway West Des Moines, IA 50266",
+  "coordinates": [
+   41.5614243912,
+   -93.7621547007
+  ],
   "date_display": "July 8, 2026",
   "date": "2026-07-08",
   "lineup": [
@@ -1275,6 +1375,11 @@
   "url": "https://www.dci.org/events/2026-drums-across-america/",
   "name": "Drums Across America",
   "location": "Newnan, GA",
+  "venue": "Vikings Stadium 3220 Fischer Rd Newnan, GA 30265",
+  "coordinates": [
+   33.4712840719,
+   -84.6640079042
+  ],
   "date_display": "July 8, 2026",
   "date": "2026-07-08",
   "lineup": [
@@ -1323,6 +1428,11 @@
   "url": "https://www.dci.org/events/2026-dci-northern-alabama/",
   "name": "DCI Northern Alabama",
   "location": "Muscle Shoals, AL",
+  "venue": "James F. Moore Stadium 1900 Avalon Ave Muscle Shoals, AL 35661",
+  "coordinates": [
+   34.7421877139,
+   -87.651403345
+  ],
   "date_display": "July 9, 2026",
   "date": "2026-07-09",
   "lineup": [
@@ -1382,6 +1492,11 @@
   "url": "https://www.dci.org/events/2026-gold-showcase/",
   "name": "Gold Showcase",
   "location": "Santa Clarita, CA",
+  "venue": "Cougar Stadium at College of the Canyons 26455 Rockwell Canyon Rd Santa Clarita, CA 91355",
+  "coordinates": [
+   34.4070517008,
+   -118.571257596
+  ],
   "date_display": "July 9, 2026",
   "date": "2026-07-09",
   "lineup": [
@@ -1456,6 +1571,11 @@
   "url": "https://www.dci.org/events/2026-cavalcade-of-brass/",
   "name": "Cavalcade of Brass",
   "location": "Lisle, IL",
+  "venue": "The Sports Complex at Benedictine University 5700 College Road Lisle, IL 60532",
+  "coordinates": [
+   41.779091,
+   -88.098728
+  ],
   "date_display": "July 10, 2026",
   "date": "2026-07-10",
   "lineup": [
@@ -1534,6 +1654,11 @@
   "url": "https://www.dci.org/events/2026-music-on-the-march/",
   "name": "Music on the March",
   "location": "Dubuque, IA",
+  "venue": "Dalzell Field 1800 Clarke Drive Dubuque, IA 52001",
+  "coordinates": [
+   42.504742,
+   -90.693136
+  ],
   "date_display": "July 10, 2026",
   "date": "2026-07-10",
   "lineup": [
@@ -1606,6 +1731,11 @@
   "url": "https://www.dci.org/events/2026-western-corps-connection/",
   "name": "Western Corps Connection",
   "location": "Walnut, CA",
+  "venue": "Hilmer Lodge Stadium at Mt. San Antonio College 1110 N Grand Ave Walnut, CA 91789",
+  "coordinates": [
+   34.0456093,
+   -117.8388711
+  ],
   "date_display": "July 10, 2026",
   "date": "2026-07-10",
   "lineup": [
@@ -1690,6 +1820,11 @@
   "url": "https://www.dci.org/events/2026-dci-little-rock/",
   "name": "DCI Little Rock",
   "location": "Little Rock, AR",
+  "venue": "War Memorial Stadium #1 Stadium Drive Little Rock, AR 72225",
+  "coordinates": [
+   34.750522,
+   -92.330287
+  ],
   "date_display": "July 11, 2026",
   "date": "2026-07-11",
   "lineup": [
@@ -1749,6 +1884,11 @@
   "url": "https://www.dci.org/events/2026-drum-corps-grand-prix/",
   "name": "Drum Corps Grand Prix",
   "location": "Clifton, NJ",
+  "venue": "Clifton School Stadium 350 Piaget Ave Clifton, NJ 07001",
+  "coordinates": [
+   40.8820359804,
+   -74.1512604514
+  ],
   "date_display": "July 11, 2026",
   "date": "2026-07-11",
   "lineup": [
@@ -1837,6 +1977,11 @@
   "url": "https://www.dci.org/events/2026-drum-corps-at-the-rose-bowl/",
   "name": "Drum Corps at the Rose Bowl",
   "location": "Pasadena, CA",
+  "venue": "Rose Bowl Stadium 1001 Rose Bowl Drive Pasadena, CA 91103",
+  "coordinates": [
+   34.161344,
+   -118.167594
+  ],
   "date_display": "July 11, 2026",
   "date": "2026-07-11",
   "lineup": [
@@ -1929,6 +2074,11 @@
   "url": "https://www.dci.org/events/2026-the-whitewater-classic/",
   "name": "The Whitewater Classic",
   "location": "Whitewater, WI",
+  "venue": "Perkins Stadium 907 W. Schwager Dr. Whitewater, WI 53190",
+  "coordinates": [
+   42.846991,
+   -88.744841
+  ],
   "date_display": "July 11, 2026",
   "date": "2026-07-11",
   "lineup": [
@@ -2028,6 +2178,11 @@
   "url": "https://www.dci.org/events/2026-so-cal-classic-open-class-pacific-championship-finals/",
   "name": "So Cal Classic: Open Class Pacific Championship Finals",
   "location": "Buena Park, CA",
+  "venue": "Buena Park High School 8833 Academy Dr Buena Park, CA 90621",
+  "coordinates": [
+   33.862698,
+   -117.977035
+  ],
   "date_display": "July 12, 2026",
   "date": "2026-07-12",
   "lineup": [
@@ -2086,6 +2241,11 @@
   "url": "https://www.dci.org/events/2026-brass-impact/",
   "name": "Brass Impact",
   "location": "Olathe, KS",
+  "venue": "College Boulevard Activity Center 11031 S. Valley Pkwy. Olathe, KS 66061",
+  "coordinates": [
+   38.930131,
+   -94.837199
+  ],
   "date_display": "July 13, 2026",
   "date": "2026-07-13",
   "lineup": [
@@ -2163,6 +2323,11 @@
   "url": "https://www.dci.org/events/2026-drums-across-the-desert/",
   "name": "Drums Across the Desert",
   "location": "Mesa, AZ",
+  "venue": "John D. Riggs Stadium at Mesa Community College 1833 West Southern Ave. Mesa, AZ 85202",
+  "coordinates": [
+   33.391118,
+   -111.866804
+  ],
   "date_display": "July 13, 2026",
   "date": "2026-07-13",
   "lineup": [
@@ -2213,6 +2378,11 @@
   "url": "https://www.dci.org/events/2026-dci-broken-arrow/",
   "name": "DCI Broken Arrow",
   "location": "Broken Arrow, OK",
+  "venue": "Broken Arrow Memorial Stadium 1901 E. Albany Broken Arrow, OK 74012",
+  "coordinates": [
+   36.074376,
+   -95.762703
+  ],
   "date_display": "July 14, 2026",
   "date": "2026-07-14",
   "lineup": [
@@ -2282,6 +2452,11 @@
   "url": "https://www.dci.org/events/2026-dci-hutchinson/",
   "name": "DCI Hutchinson",
   "location": "Hutchinson, KS",
+  "venue": "Gowans Stadium 1300 N Plum St Hutchinson, KS 67501",
+  "coordinates": [
+   38.0655477,
+   -97.9198031
+  ],
   "date_display": "July 14, 2026",
   "date": "2026-07-14",
   "lineup": [
@@ -2350,6 +2525,11 @@
   "url": "https://www.dci.org/events/2026-dci-new-mexico/",
   "name": "DCI New Mexico",
   "location": "Albuquerque, NM",
+  "venue": "Rio Rancho Ram Stadium 301 Loma Colorado St. NE Rio Rancho, NM 87124",
+  "coordinates": [
+   35.2660895435,
+   -106.671428408
+  ],
   "date_display": "July 14, 2026",
   "date": "2026-07-14",
   "lineup": [
@@ -2404,6 +2584,11 @@
   "url": "https://www.dci.org/events/2026-dci-central-texas/",
   "name": "DCI Central Texas",
   "location": "Killeen, TX",
+  "venue": "Leo Buckley Stadium 500 N 38th St Killeen, TX 76543",
+  "coordinates": [
+   31.1099140943,
+   -97.6943723944
+  ],
   "date_display": "July 16, 2026",
   "date": "2026-07-16",
   "lineup": [
@@ -2474,6 +2659,11 @@
   "url": "https://www.dci.org/events/2026-dci-denton/",
   "name": "DCI Denton",
   "location": "Denton, TX",
+  "venue": "DATCU Stadium 1251 S Bonnie Brae St Denton, TX 76207",
+  "coordinates": [
+   33.203899,
+   -97.159245
+  ],
   "date_display": "July 16, 2026",
   "date": "2026-07-16",
   "lineup": [
@@ -2544,6 +2734,11 @@
   "url": "https://www.dci.org/events/2026-dci-houston/",
   "name": "DCI Houston",
   "location": "Houston, TX",
+  "venue": "Legacy Stadium 5175 Franz Road Katy, TX 77493",
+  "coordinates": [
+   29.7995841,
+   -95.8047047
+  ],
   "date_display": "July 17, 2026",
   "date": "2026-07-17",
   "lineup": [
@@ -2619,6 +2814,11 @@
   "url": "https://www.dci.org/events/2026-sounds-by-the-seaport/",
   "name": "Sounds by the Seaport",
   "location": "New London, CT",
+  "venue": "New London High School 20 Chester St. New London, CT 06320",
+  "coordinates": [
+   41.3575890499,
+   -72.1229630763
+  ],
   "date_display": "July 17, 2026",
   "date": "2026-07-17",
   "lineup": [
@@ -2674,6 +2874,11 @@
   "url": "https://www.dci.org/events/2026-dci-southwestern-championship/",
   "name": "DCI Southwestern Championship",
   "location": "San Antonio, TX",
+  "venue": "Alamodome 100 Montana St. San Antonio, TX 78203",
+  "coordinates": [
+   29.416777,
+   -98.478756
+  ],
   "date_display": "July 18, 2026",
   "date": "2026-07-18",
   "lineup": [
@@ -2832,6 +3037,11 @@
   "url": "https://www.dci.org/events/2026-the-buccaneer-classic/",
   "name": "The Buccaneer Classic",
   "location": "Landisville, PA",
+  "venue": "Georgelis Law Firm Stadium 340 Mumma Dr Landisville, PA 17538",
+  "coordinates": [
+   40.0873811607,
+   -76.4154264899
+  ],
   "date_display": "July 18, 2026",
   "date": "2026-07-18",
   "lineup": [
@@ -2906,6 +3116,11 @@
   "url": "https://www.dci.org/events/2026-dci-dallas/",
   "name": "DCI Dallas",
   "location": "Bedford, TX",
+  "venue": "Pennington Field at HEB ISD 1501 Central Dr Bedford, TX 76022",
+  "coordinates": [
+   32.8326243725,
+   -97.1362662756
+  ],
   "date_display": "July 19, 2026",
   "date": "2026-07-19",
   "lineup": [
@@ -2986,6 +3201,11 @@
   "url": "https://www.dci.org/events/2026-raiders-tour-send-off/",
   "name": "Raiders Tour Send-Off",
   "location": "Aston Township, PA",
+  "venue": "Neumann University Turf Field 501 Convent Rd Aston Township, PA 19014",
+  "coordinates": [
+   39.87467,
+   -75.44487
+  ],
   "date_display": "July 19, 2026",
   "date": "2026-07-19",
   "lineup": [
@@ -3021,6 +3241,11 @@
   "url": "https://www.dci.org/events/2026-dci-mckinney/",
   "name": "DCI McKinney",
   "location": "McKinney, TX",
+  "venue": "McKinney ISD Stadium 4201 S Hardin Blvd McKinney, TX 75070",
+  "coordinates": [
+   33.1571851,
+   -96.6603412
+  ],
   "date_display": "July 20, 2026",
   "date": "2026-07-20",
   "lineup": [
@@ -3086,6 +3311,11 @@
   "url": "https://www.dci.org/events/2026-dci-st-louis/",
   "name": "DCI St. Louis",
   "location": "Belleville, IL",
+  "venue": "Bob Goalby Field 4063 Frank Scott Parkway W Belleville, IL 62223",
+  "coordinates": [
+   38.5189802,
+   -90.0400987
+  ],
   "date_display": "July 21, 2026",
   "date": "2026-07-21",
   "lineup": [
@@ -3146,6 +3376,11 @@
   "url": "https://www.dci.org/events/2026-dci-southern-mississippi/",
   "name": "DCI Southern Mississippi",
   "location": "Hattiesburg, MS",
+  "venue": "M. M. Roberts Stadium 118 College Dr Hattiesburg, MS 39406",
+  "coordinates": [
+   31.328986,
+   -89.331233
+  ],
   "date_display": "July 22, 2026",
   "date": "2026-07-22",
   "lineup": [
@@ -3205,6 +3440,11 @@
   "url": "https://www.dci.org/events/2026-drums-on-the-ohio/",
   "name": "Drums on the Ohio",
   "location": "Evansville, IN",
+  "venue": "Evansville FJ Reitz High School 350 N. Dreier Blvd. Evansville, IN 47712",
+  "coordinates": [
+   37.973945,
+   -87.604794
+  ],
   "date_display": "July 22, 2026",
   "date": "2026-07-22",
   "lineup": [
@@ -3278,6 +3518,11 @@
   "url": "https://www.dci.org/events/2026-march-on/",
   "name": "March On!",
   "location": "Champlin, MN",
+  "venue": "Champlin Park High School Football Field 6025 109th Ave N Champlin, MN 55316",
+  "coordinates": [
+   45.1492462781,
+   -93.351596284353
+  ],
   "date_display": "July 22, 2026",
   "date": "2026-07-22",
   "lineup": [
@@ -3336,6 +3581,11 @@
   "url": "https://www.dci.org/events/2026-dci-birmingham/",
   "name": "DCI Birmingham",
   "location": "Birmingham, AL",
+  "venue": "Jaguar Stadium at Spain Park High School 4700 Jaguar Dr Birmingham, AL 35242",
+  "coordinates": [
+   33.3928489,
+   -86.7314066
+  ],
   "date_display": "July 24, 2026",
   "date": "2026-07-24",
   "lineup": [
@@ -3420,6 +3670,11 @@
   "url": "https://www.dci.org/events/2026-dci-middle-tennessee/",
   "name": "DCI Middle Tennessee",
   "location": "Murfreesboro, TN",
+  "venue": "Johnny \"Red\" Floyd Stadium 1500 Greenland Dr Murfreesboro, TN 37130",
+  "coordinates": [
+   35.8511526,
+   -86.3681817
+  ],
   "date_display": "July 24, 2026",
   "date": "2026-07-24",
   "lineup": [
@@ -3484,6 +3739,11 @@
   "url": "https://www.dci.org/events/2026-dci-syracuse/",
   "name": "DCI Syracuse",
   "location": "Central Square, NY",
+  "venue": "Paul V Moore High School Stadium 44 School Dr Central Square, NY 13036",
+  "coordinates": [
+   43.2818547,
+   -76.1524386
+  ],
   "date_display": "July 24, 2026",
   "date": "2026-07-24",
   "lineup": [
@@ -3547,6 +3807,11 @@
   "url": "https://www.dci.org/events/2026-drums-on-parade/",
   "name": "Drums on Parade",
   "location": "Madison, WI",
+  "venue": "Mansfield Stadium 201 S Gammon Rd. Madison, WI 53717",
+  "coordinates": [
+   43.062327,
+   -89.498712
+  ],
   "date_display": "July 24, 2026",
   "date": "2026-07-24",
   "lineup": [
@@ -3629,6 +3894,11 @@
   "url": "https://www.dci.org/events/2026-bushwackers-invitational/",
   "name": "Bushwackers Invitational",
   "location": "Mt. Olive, NJ",
+  "venue": "Mount Olive High School Stadium 18 Corey Rd Flanders, NJ 07836",
+  "coordinates": [
+   40.8591364858,
+   -74.7116634838
+  ],
   "date_display": "July 25, 2026",
   "date": "2026-07-25",
   "lineup": [
@@ -3692,6 +3962,11 @@
   "url": "https://www.dci.org/events/2026-dci-southeastern-championship/",
   "name": "DCI Southeastern Championship",
   "location": "Atlanta, GA",
+  "venue": "Center Parc Stadium 755 Hank Aaron Dr SE Atlanta, GA 30315",
+  "coordinates": [
+   33.7360994,
+   -84.3915359
+  ],
   "date_display": "July 25, 2026",
   "date": "2026-07-25",
   "lineup": [
@@ -3805,6 +4080,11 @@
   "url": "https://www.dci.org/events/2026-midwestern-championship/",
   "name": "Midwestern Championship",
   "location": "DeKalb, IL",
+  "venue": "Huskie Stadium at Northern Illinois University 1245 Stadium Drive South DeKalb, IL 60115",
+  "coordinates": [
+   41.933954,
+   -88.777823
+  ],
   "date_display": "July 25, 2026",
   "date": "2026-07-25",
   "lineup": [
@@ -3899,6 +4179,11 @@
   "url": "https://www.dci.org/events/2026-music-on-the-mountain/",
   "name": "Music on the Mountain",
   "location": "Sheffield, PA",
+  "venue": "War Memorial Field 306 Lexington Ave Warren, PA 16365",
+  "coordinates": [
+   41.8392318,
+   -79.1380717
+  ],
   "date_display": "July 25, 2026",
   "date": "2026-07-25",
   "lineup": [
@@ -3976,6 +4261,11 @@
   "url": "https://www.dci.org/events/2026-dci-in-motion/",
   "name": "DCI in Motion",
   "location": "Norton, OH",
+  "venue": "Norton High School Stadium 1 Panther Way Norton, OH 44203",
+  "coordinates": [
+   41.0318617437,
+   -81.6422409509
+  ],
   "date_display": "July 26, 2026",
   "date": "2026-07-26",
   "lineup": [
@@ -4026,6 +4316,11 @@
   "url": "https://www.dci.org/events/2026-nightbeat/",
   "name": "NightBEAT",
   "location": "Winston-Salem, NC",
+  "venue": "Allegacy Federal Credit Union Stadium 499 Deacon Blvd Winston-Salem, NC 27105",
+  "coordinates": [
+   36.130575,
+   -80.254639
+  ],
   "date_display": "July 26, 2026",
   "date": "2026-07-26",
   "lineup": [
@@ -4133,6 +4428,11 @@
   "url": "https://www.dci.org/events/2026-summer-music-games-in-cincinnati/",
   "name": "Summer Music Games in Cincinnati",
   "location": "Mason, OH",
+  "venue": "Dwire Field 6370 South Mason Montgomery Road Mason, OH 45040",
+  "coordinates": [
+   39.3459311,
+   -84.3106975
+  ],
   "date_display": "July 27, 2026",
   "date": "2026-07-27",
   "lineup": [
@@ -4210,6 +4510,11 @@
   "url": "https://www.dci.org/events/2026-brass-at-the-beach/",
   "name": "Brass at the Beach",
   "location": "Myrtle Beach, SC",
+  "venue": "Doug Shaw Memorial Stadium 705 33rd Ave N Myrtle Beach, SC 29577",
+  "coordinates": [
+   33.715518114,
+   -78.8665708902
+  ],
   "date_display": "July 28, 2026",
   "date": "2026-07-28",
   "lineup": [
@@ -4273,6 +4578,11 @@
   "url": "https://www.dci.org/events/2026-dci-annapolis/",
   "name": "DCI Annapolis",
   "location": "Annapolis, MD",
+  "venue": "Navy-Marine Corps Memorial Stadium 304 Farragut Rd Annapolis, MD 21402",
+  "coordinates": [
+   38.984735,
+   -76.507036
+  ],
   "date_display": "July 28, 2026",
   "date": "2026-07-28",
   "lineup": [
@@ -4342,6 +4652,11 @@
   "url": "https://www.dci.org/events/2026-dci-huntington/",
   "name": "DCI Huntington",
   "location": "Huntington, WV",
+  "venue": "Joan C. Edwards Stadium 2001 3rd Ave Huntington, WV 25703",
+  "coordinates": [
+   38.4249477368,
+   -82.4209440764
+  ],
   "date_display": "July 29, 2026",
   "date": "2026-07-29",
   "lineup": [
@@ -4412,6 +4727,11 @@
   "url": "https://www.dci.org/events/2026-summer-music-games-of-southwest-virginia/",
   "name": "Summer Music Games of Southwest Virginia",
   "location": "Salem, VA",
+  "venue": "Salem Stadium 1008 Texas St Salem, VA 24153",
+  "coordinates": [
+   37.2875203439,
+   -80.0366434091
+  ],
   "date_display": "July 29, 2026",
   "date": "2026-07-29",
   "lineup": [
@@ -4490,6 +4810,11 @@
   "url": "https://www.dci.org/events/2026-dci-east-coast-showcase/",
   "name": "DCI East Coast Showcase",
   "location": "Lawrence, MA",
+  "venue": "Veterans Memorial Stadium 240 Osgood St. Lawrence, MA 01843",
+  "coordinates": [
+   42.68953,
+   -71.146518
+  ],
   "date_display": "July 30, 2026",
   "date": "2026-07-30",
   "lineup": [
@@ -4553,6 +4878,11 @@
   "url": "https://www.dci.org/events/2026-the-marion-open/",
   "name": "The Marion Open",
   "location": "Marion, OH",
+  "venue": "Marion Harding Football Stadium 598 Presidential Dr Marion, OH 43302",
+  "coordinates": [
+   40.5795970458,
+   -83.1208014115
+  ],
   "date_display": "July 30, 2026",
   "date": "2026-07-30",
   "lineup": [
@@ -4632,6 +4962,11 @@
   "url": "https://www.dci.org/events/2026-dci-eastern-classic-2/",
   "name": "DCI Eastern Classic",
   "location": "Allentown, PA",
+  "venue": "J. Birney Crum Stadium 2027 Linden St Allentown, PA 18105",
+  "coordinates": [
+   40.596192,
+   -75.50164
+  ],
   "date_display": "July 31, 2026",
   "date": "2026-07-31",
   "lineup": [
@@ -4721,6 +5056,11 @@
   "url": "https://www.dci.org/events/2026-dci-michigan/",
   "name": "DCI Michigan",
   "location": "Allendale, MI",
+  "venue": "Lubbers Stadium at Grand Valley State University 4415 Stadium Dr Allendale, MI 49401",
+  "coordinates": [
+   42.9689008792,
+   -85.8947016229
+  ],
   "date_display": "July 31, 2026",
   "date": "2026-07-31",
   "lineup": [
@@ -4800,6 +5140,11 @@
   "url": "https://www.dci.org/events/2026-dci-eastern-classic/",
   "name": "DCI Eastern Classic",
   "location": "Allentown, PA",
+  "venue": "J. Birney Crum Stadium 2027 Linden St Allentown, PA 18105",
+  "coordinates": [
+   40.596192,
+   -75.50164
+  ],
   "date_display": "August 1, 2026",
   "date": "2026-08-01",
   "lineup": [
@@ -4884,6 +5229,11 @@
   "url": "https://www.dci.org/events/2026-dci-pittsburgh/",
   "name": "DCI Pittsburgh",
   "location": "Pittsburgh, PA",
+  "venue": "Baldwin High School Stadium 4653 Clairton Blvd Pittsburgh, PA 15236",
+  "coordinates": [
+   40.355754,
+   -79.975318
+  ],
   "date_display": "August 1, 2026",
   "date": "2026-08-01",
   "lineup": [
@@ -4949,6 +5299,11 @@
   "url": "https://www.dci.org/events/2026-big-sounds-in-motion/",
   "name": "Big Sounds in Motion",
   "location": "Downingtown, PA",
+  "venue": "Walter E. Kottmeyer Stadium at Downingtown West High School 445 Manor Ave Downingtown, PA 19335",
+  "coordinates": [
+   40.0104892687,
+   -75.714519101
+  ],
   "date_display": "August 2, 2026",
   "date": "2026-08-02",
   "lineup": [
@@ -5024,84 +5379,14 @@
   "_seen": "2026-12-17"
  },
  {
-  "url": "https://www.dci.org/events/2026-dci-kentucky/",
-  "name": "DCI Kentucky",
-  "location": "Lexington, KY",
-  "date_display": "August 3, 2026",
-  "date": "2026-08-03",
-  "lineup": [
-   "Hurricanes",
-   "Atlanta CV",
-   "Bushwackers",
-   "Spartans",
-   "Spirit of Atlanta",
-   "Troopers",
-   "Blue Knights",
-   "Blue Stars",
-   "The Cavaliers",
-   "Phantom Regiment"
-  ],
-  "schedule": [
-   [
-    "6:30 PM",
-    "Gates Open"
-   ],
-   [
-    "7:30 PM",
-    "Welcome"
-   ],
-   [
-    "7:40 PM",
-    "Hurricanes"
-   ],
-   [
-    "7:57 PM",
-    "Atlanta CV"
-   ],
-   [
-    "8:14 PM",
-    "Bushwackers"
-   ],
-   [
-    "8:31 PM",
-    "Spartans"
-   ],
-   [
-    "8:48 PM",
-    "Spirit of Atlanta"
-   ],
-   [
-    "9:05 PM",
-    "Troopers"
-   ],
-   [
-    "9:22 PM",
-    "Blue Knights"
-   ],
-   [
-    "9:39 PM",
-    "Blue Stars"
-   ],
-   [
-    "9:56 PM",
-    "The Cavaliers"
-   ],
-   [
-    "10:13 PM",
-    "Phantom Regiment"
-   ],
-   [
-    "10:38 PM",
-    "Scores Announced"
-   ]
-  ],
-  "bag_policy": "There is no bag policy for this event.",
-  "_seen": "2026-12-17"
- },
- {
   "url": "https://www.dci.org/events/2026-dci-open-class-world-championship-prelims/",
   "name": "DCI Open Class World Championship Prelims",
   "location": "Dayton, OH",
+  "venue": "Welcome Stadium 1601 S Edwin C Moses Blvd Dayton, OH 45417",
+  "coordinates": [
+   39.73693,
+   -84.19811
+  ],
   "date_display": "August 3, 2026",
   "date": "2026-08-03",
   "lineup": [
@@ -5191,6 +5476,11 @@
   "url": "https://www.dci.org/events/2026-innovations-in-brass/",
   "name": "Innovations In Brass",
   "location": "Akron, OH",
+  "venue": "InfoCision Stadium - Summa Field at University of Akron 375 E. Exchange Street Akron, OH 44304",
+  "coordinates": [
+   41.0717518,
+   -81.5100099
+  ],
   "date_display": "August 3, 2026",
   "date": "2026-08-03",
   "lineup": [
@@ -5304,6 +5594,11 @@
   "url": "https://www.dci.org/events/2026-dci-open-class-world-championship-finals/",
   "name": "DCI Open Class World Championship Finals",
   "location": "Dayton, OH",
+  "venue": "Welcome Stadium 1601 S Edwin C Moses Blvd Dayton, OH 45417",
+  "coordinates": [
+   39.73693,
+   -84.19811
+  ],
   "date_display": "August 4, 2026",
   "date": "2026-08-04",
   "lineup": [
@@ -5397,6 +5692,11 @@
  {
   "url": "https://www.dci.org/events/2026-dci-2026-big-loud-live/",
   "name": "DCI 2026: Big, Loud & Live",
+  "venue": "Theaters across the nation! Over 700 locations U.S. Theaters Nationwide, USA",
+  "coordinates": [
+   37.2580397,
+   -104.657039
+  ],
   "date_display": "August 6, 2026",
   "date": "2026-08-06",
   "lineup": [],
@@ -5406,6 +5706,11 @@
   "url": "https://www.dci.org/events/2026-dci-world-championship-prelims/",
   "name": "DCI World Championship Prelims",
   "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
   "date_display": "August 6, 2026",
   "date": "2026-08-06",
   "lineup": [
@@ -5613,6 +5918,11 @@
   "url": "https://www.dci.org/events/2026-dci-all-age-world-championship-prelims/",
   "name": "DCI All-Age World Championship Prelims",
   "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
   "date_display": "August 7, 2026",
   "date": "2026-08-07",
   "lineup": [
@@ -5724,6 +6034,11 @@
   "url": "https://www.dci.org/events/2026-dci-world-championship-semifinals/",
   "name": "DCI World Championship Semifinals",
   "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
   "date_display": "August 7, 2026",
   "date": "2026-08-07",
   "lineup": [
@@ -5897,6 +6212,11 @@
   "url": "https://www.dci.org/events/2026-shining-a-light-on-music-education/",
   "name": "Shining a Light on Music Education",
   "location": "Indianapolis, IN",
+  "venue": "Monument Circle 1 Monument Circle Indianapolis, IN 46204",
+  "coordinates": [
+   39.7684828,
+   -86.1583228
+  ],
   "date_display": "August 7, 2026",
   "date": "2026-08-07",
   "lineup": [
@@ -5913,6 +6233,11 @@
   "url": "https://www.dci.org/events/2026-dci-all-age-world-championship-finals/",
   "name": "DCI All-Age World Championship Finals",
   "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
   "date_display": "August 8, 2026",
   "date": "2026-08-08",
   "lineup": [
@@ -6002,6 +6327,11 @@
   "url": "https://www.dci.org/events/2026-dci-world-championship-finals/",
   "name": "DCI World Championship Finals",
   "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
   "date_display": "August 8, 2026",
   "date": "2026-08-08",
   "lineup": [
@@ -6105,6 +6435,11 @@
   "url": "https://www.dci.org/events/2026-soundsport-international-music-food-festival/",
   "name": "SoundSport International Music & Food Festival",
   "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium - Lot B 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7618833,
+   -86.1630119
+  ],
   "date_display": "August 8, 2026",
   "date": "2026-08-08",
   "lineup": [
@@ -6227,6 +6562,11 @@
   "url": "https://www.dci.org/events/2027-barnum-festival-champions-on-parade/",
   "name": "Barnum Festival: Champions on Parade",
   "location": "Shelton, CT",
+  "venue": "Shelton High School 120 Meadow Street Shelton, CT 06484",
+  "coordinates": [
+   41.3181198155,
+   -73.1204181371
+  ],
   "date_display": "June 26, 2027",
   "date": "2027-06-26",
   "lineup": [
@@ -6237,12 +6577,7 @@
    "Reading Buccaneers",
    "Sunrisers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Shelton High School 120 Meadow Street Shelton, CT 06484",
-  "coordinates": [
-   41.3181198155,
-   -73.1204181371
-  ]
+  "_seen": "2026-12-17"
  },
  {
   "url": "https://www.dci.org/events/2027-midcal-showcase/",
@@ -6293,18 +6628,30 @@
   ]
  },
  {
-  "url": "https://www.dci.org/events/2027-the-beanpot/",
-  "name": "The Beanpot",
-  "location": "Quincy, MA",
-  "date": "2027-07-03",
-  "date_display": "July 3, 2027",
-  "lineup": [],
-  "_seen": "2026-12-17"
- },
- {
   "url": "https://www.dci.org/events/2027-bluecoats-opening-night-community-celebration/",
   "name": "Bluecoats Opening Night Community Celebration",
   "location": "Alliance, OH",
+  "venue": "Kehres Stadium 540 Lilly Rd Alliance, OH 44601",
+  "coordinates": [
+   40.9036602306,
+   -81.1119758273
+  ],
+  "date_display": "July 3, 2027",
+  "date": "2027-07-03",
+  "lineup": [
+   "Bluecoats Alumni Legacy Arc",
+   "Cincinnati Tradition",
+   "EN-CORPS by EN-RICH-MENT",
+   "Rhythm IN BLUE",
+   "The Blue Way Summer Arts Camp",
+   "The Bluecoats"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-west/",
+  "name": "DCI West",
+  "location": "Stanford, CA",
   "date": "2027-07-03",
   "date_display": "July 3, 2027",
   "lineup": [],
@@ -6320,9 +6667,9 @@
   "_seen": "2026-12-17"
  },
  {
-  "url": "https://www.dci.org/events/2027-dci-west/",
-  "name": "DCI West",
-  "location": "Stanford, CA",
+  "url": "https://www.dci.org/events/2027-the-beanpot/",
+  "name": "The Beanpot",
+  "location": "Quincy, MA",
   "date": "2027-07-03",
   "date_display": "July 3, 2027",
   "lineup": [],
@@ -6349,6 +6696,29 @@
    "Carolina Crown",
    "Music City",
    "Spirit of Atlanta",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-cavalcade-of-brass/",
+  "name": "Cavalcade of Brass",
+  "location": "Lisle, IL",
+  "venue": "The Sports Complex at Benedictine University 5700 College Road Lisle, IL 60532",
+  "coordinates": [
+   41.779091,
+   -88.098728
+  ],
+  "date_display": "July 9, 2027",
+  "date": "2027-07-09",
+  "lineup": [
+   "Bluecoats",
+   "Colt Cadets",
+   "Colts",
+   "Eclipse",
+   "Madison Scouts",
+   "Northern Lights",
+   "River City Rhythm",
    "The Cavaliers"
   ],
   "_seen": "2026-12-17"
@@ -6394,6 +6764,23 @@
    45.554329,
    -122.907065
   ]
+ },
+ {
+  "url": "https://www.dci.org/events/2027-crownbeat/",
+  "name": "CrownBEAT",
+  "location": "Columbia, SC",
+  "date_display": "July 10, 2027",
+  "date": "2027-07-10",
+  "lineup": [
+   "Atlanta CV",
+   "Carolina Crown",
+   "Fusion Core",
+   "Les Stentors",
+   "Music City",
+   "Spartans",
+   "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-17"
  },
  {
   "url": "https://www.dci.org/events/2027-drum-corps-grand-prix/",
@@ -6484,6 +6871,46 @@
   ]
  },
  {
+  "url": "https://www.dci.org/events/2027-celebration-in-brass/",
+  "name": "Celebration in Brass",
+  "location": "Des Moines, IA",
+  "date_display": "July 15, 2027",
+  "date": "2027-07-15",
+  "lineup": [
+   "Blue Stars",
+   "Colt Cadets",
+   "Colts",
+   "Crossmen",
+   "Madison Scouts",
+   "River City Rhythm",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-corps-encore/",
+  "name": "Corps Encore",
+  "location": "Ogden, UT",
+  "venue": "Stewart Stadium at Weber State University 4100 S. Taylor Ave. Ogden, UT 84403",
+  "coordinates": [
+   41.191946,
+   -111.940083
+  ],
+  "date_display": "July 15, 2027",
+  "date": "2027-07-15",
+  "lineup": [
+   "Blue Knights",
+   "Gems",
+   "Mandarins",
+   "Pacific Crest",
+   "Seattle Cascades",
+   "The Academy",
+   "The Battalion",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
   "url": "https://www.dci.org/events/2027-dci-little-rock/",
   "name": "DCI Little Rock",
   "location": "Little Rock, AR",
@@ -6536,6 +6963,11 @@
   "url": "https://www.dci.org/events/2027-brass-impact/",
   "name": "Brass Impact",
   "location": "Olathe, KS",
+  "venue": "College Boulevard Activity Center 11031 S. Valley Pkwy. Olathe, KS 66061",
+  "coordinates": [
+   38.930131,
+   -94.837199
+  ],
   "date_display": "July 19, 2027",
   "date": "2027-07-19",
   "lineup": [
@@ -6548,12 +6980,71 @@
    "The Cavaliers",
    "Troopers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "College Boulevard Activity Center 11031 S. Valley Pkwy. Olathe, KS 66061",
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-abilene/",
+  "name": "DCI Abilene",
+  "location": "Abilene, TX",
+  "date_display": "July 20, 2027",
+  "date": "2027-07-20",
+  "lineup": [
+   "Arsenal",
+   "Blue Knights",
+   "Gold",
+   "Guardians",
+   "Mandarins",
+   "Pacific Crest",
+   "Seattle Cascades",
+   "The Academy"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-austin/",
+  "name": "DCI Austin",
+  "location": "Austin, TX",
+  "venue": "Kelly Reeves Athletic Complex-Austin,TX 10211 W. Parmer Lane Austin, TX 78717",
   "coordinates": [
-   38.930131,
-   -94.837199
-  ]
+   30.4926225,
+   -97.7773809
+  ],
+  "date_display": "July 22, 2027",
+  "date": "2027-07-22",
+  "lineup": [
+   "Arsenal",
+   "Blue Knights",
+   "Colts",
+   "Gold",
+   "Guardians",
+   "Madison Scouts",
+   "Mandarins",
+   "Sky Ryders",
+   "Spartans",
+   "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-bushwackers-invitational/",
+  "name": "Bushwackers Invitational",
+  "location": "Mt. Olive, NJ",
+  "venue": "Mount Olive High School Stadium 18 Corey Rd Flanders, NJ 07836",
+  "coordinates": [
+   40.8591364858,
+   -74.7116634838
+  ],
+  "date_display": "July 24, 2027",
+  "date": "2027-07-24",
+  "lineup": [
+   "Bushwackers",
+   "Hawthorne Caballeros",
+   "Hurricanes",
+   "Reading Buccaneers",
+   "Sunrisers",
+   "White Sabers"
+  ],
+  "_seen": "2026-12-17"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-southwestern-championship/",
@@ -6710,6 +7201,11 @@
   "url": "https://www.dci.org/events/2027-dci-annapolis/",
   "name": "DCI Annapolis",
   "location": "Annapolis, MD",
+  "venue": "Navy-Marine Corps Memorial Stadium 304 Farragut Rd Annapolis, MD 21402",
+  "coordinates": [
+   38.984735,
+   -76.507036
+  ],
   "date_display": "August 3, 2027",
   "date": "2027-08-03",
   "lineup": [
@@ -6724,12 +7220,7 @@
    "Seattle Cascades",
    "Spartans"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Navy-Marine Corps Memorial Stadium 304 Farragut Rd Annapolis, MD 21402",
-  "coordinates": [
-   38.984735,
-   -76.507036
-  ]
+  "_seen": "2026-12-17"
  },
  {
   "url": "https://www.dci.org/events/2027-summer-music-games-in-cincinnati/",
@@ -6803,6 +7294,11 @@
   "url": "https://www.dci.org/events/2027-big-sounds-in-motion/",
   "name": "Big Sounds in Motion",
   "location": "Downingtown, PA",
+  "venue": "Walter E. Kottmeyer Stadium at Downingtown West High School 445 Manor Ave Downingtown, PA 19335",
+  "coordinates": [
+   40.0104892687,
+   -75.714519101
+  ],
   "date_display": "August 8, 2027",
   "date": "2027-08-08",
   "lineup": [
@@ -6814,12 +7310,7 @@
    "Reading Buccaneers",
    "Sunrisers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Walter E. Kottmeyer Stadium at Downingtown West High School 445 Manor Ave Downingtown, PA 19335",
-  "coordinates": [
-   40.0104892687,
-   -75.714519101
-  ]
+  "_seen": "2026-12-17"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-kentucky/",
@@ -6945,6 +7436,49 @@
    39.7600608,
    -86.1638013
   ]
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-all-age-class-world-championship-prelims/",
+  "name": "DCI All-Age Class World Championship Prelims",
+  "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
+  "date_display": "August 13, 2027",
+  "date": "2027-08-13",
+  "lineup": [
+   "Atlanta CV",
+   "Bushwackers",
+   "Cincinnati Tradition",
+   "Columbus Saints",
+   "Fusion Core",
+   "Govenaires",
+   "Hawthorne Caballeros",
+   "Hurricanes",
+   "MBI",
+   "Northern Lights",
+   "Reading Buccaneers",
+   "Rogues Hollow Regiment",
+   "Sunrisers",
+   "White Sabers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-all-age-class-world-championship-finals/",
+  "name": "DCI All-Age Class World Championship Finals",
+  "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
+  "date_display": "August 14, 2027",
+  "date": "2027-08-14",
+  "lineup": [],
+  "_seen": "2026-12-17"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-world-championship-finals/",
