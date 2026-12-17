@@ -43,6 +43,11 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Include only the standalone personal tour map
+        run: |
+          cp -R docs/planner maintenance/planner
+          echo 'window.CAD_PLANNER_ONLY = true;' > maintenance/planner/config.js
+          test ! -e maintenance/data
       - uses: actions/upload-pages-artifact@v3
         with:
           # Temporary rights review. Publish no score data or archives.
