@@ -45,6 +45,7 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          # Temporary rights review. Publish no score data or archives.
+          path: maintenance
       - id: deployment
         uses: actions/deploy-pages@v4
