@@ -1,0 +1,20 @@
+{
+  "name": "cadence-mobile",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "sync": "node prepare.mjs && cap sync"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1"
+  },
+  "private": true
+}
