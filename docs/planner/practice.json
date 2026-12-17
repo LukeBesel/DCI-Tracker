@@ -1,0 +1,193 @@
+{
+  "train": {
+    "2024": {
+      "Bluecoats": [
+        "Alliance, OH",
+        "University of Mount Union · Spring training",
+        "https://bluecoats.com/news/2024/2/1/bluecoats-amp-university-of-mount-union-announce-five-year-summer-residency-agreement-for-corps-annual-spring-training-summer-learning-programs-amp-more"
+      ]
+    },
+    "2025": {
+      "Bluecoats": [
+        "Alliance, OH",
+        "University of Mount Union · Spring training",
+        "https://bluecoats.com/news/2024/2/1/bluecoats-amp-university-of-mount-union-announce-five-year-summer-residency-agreement-for-corps-annual-spring-training-summer-learning-programs-amp-more"
+      ]
+    },
+    "2026": {
+      "Bluecoats": [
+        "Alliance, OH",
+        "University of Mount Union · Spring training",
+        "https://bluecoats.com/news/2024/2/1/bluecoats-amp-university-of-mount-union-announce-five-year-summer-residency-agreement-for-corps-annual-spring-training-summer-learning-programs-amp-more"
+      ],
+      "Blue Stars": [
+        "Indianapolis, IN",
+        "Indiana State Fairgrounds · April full corps camp",
+        "https://www.bluestars.org/events"
+      ]
+    },
+    "2027": {
+      "Bluecoats": [
+        "Alliance, OH",
+        "University of Mount Union · Spring training",
+        "https://bluecoats.com/news/2024/2/1/bluecoats-amp-university-of-mount-union-announce-five-year-summer-residency-agreement-for-corps-annual-spring-training-summer-learning-programs-amp-more"
+      ],
+      "Blue Stars": [
+        "Indianapolis, IN",
+        "Indiana State Fairgrounds · April full corps camp",
+        "https://www.bluestars.org/events"
+      ],
+      "Boston Crusaders": [
+        "Castleton, VT",
+        "Vermont State University · Spring training",
+        "https://bostoncrusaders.org/schedule/"
+      ]
+    }
+  },
+  "extra": [
+    {
+      "date": "2027-07-03",
+      "location": "Alliance, OH",
+      "name": "Bluecoats Opening Night Community Celebration",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/openingnight"
+    },
+    {
+      "date": "2027-07-10",
+      "location": "La Crosse, WI",
+      "name": "River City Rhapsody",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/7/10/river-city-rhapsody"
+    },
+    {
+      "date": "2027-07-12",
+      "location": "Mankato, MN",
+      "name": "The Kiwanis Thunder of Drums",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/07/12/the-kiwanis-thunder-of-drums"
+    },
+    {
+      "date": "2027-07-19",
+      "location": "Canyon, TX",
+      "name": "West Texas Drums",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/7/19/west-texas-drums"
+    },
+    {
+      "date": "2027-07-20",
+      "location": "Broken Arrow, OK",
+      "name": "DCI Broken Arrow",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/7/20/dci-broken-arrow"
+    },
+    {
+      "date": "2027-07-22",
+      "location": "Denton, TX",
+      "name": "DCI Denton",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/7/22/dci-denton"
+    },
+    {
+      "date": "2027-07-23",
+      "location": "Houston, TX",
+      "name": "DCI Houston",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/7/23/dci-houston"
+    },
+    {
+      "date": "2027-07-31",
+      "location": "Atlanta, GA",
+      "name": "DCI Southeastern Championship",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/7/31/dci-southeastern-championship"
+    },
+    {
+      "date": "2027-08-01",
+      "location": "Winston-Salem, NC",
+      "name": "NightBEAT",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/8/1/nightbeat"
+    },
+    {
+      "date": "2027-08-06",
+      "location": "Allentown, PA",
+      "name": "DCI Eastern Classic",
+      "lineup": [
+        "Bluecoats"
+      ],
+      "url": "https://bluecoats.com/events/2027/8/6/dci-eastern-classic"
+    },
+    {
+      "date": "2027-07-03",
+      "location": "Quincy, MA",
+      "name": "The Beanpot",
+      "lineup": [
+        "Boston Crusaders"
+      ],
+      "url": "https://bostoncrusaders.org/schedule/"
+    },
+    {
+      "date": "2027-07-20",
+      "location": "Broken Arrow, OK",
+      "name": "DCI Broken Arrow",
+      "lineup": [
+        "Boston Crusaders"
+      ],
+      "url": "https://bostoncrusaders.org/schedule/"
+    },
+    {
+      "date": "2027-07-22",
+      "location": "Denton, TX",
+      "name": "DCI Denton",
+      "lineup": [
+        "Boston Crusaders"
+      ],
+      "url": "https://bostoncrusaders.org/schedule/"
+    },
+    {
+      "date": "2027-07-23",
+      "location": "Houston, TX",
+      "name": "DCI Houston",
+      "lineup": [
+        "Boston Crusaders"
+      ],
+      "url": "https://bostoncrusaders.org/schedule/"
+    },
+    {
+      "date": "2027-08-05",
+      "location": "Lawrence, MA",
+      "name": "East Coast Showcase",
+      "lineup": [
+        "Boston Crusaders"
+      ],
+      "url": "https://bostoncrusaders.org/schedule/"
+    },
+    {
+      "date": "2027-08-07",
+      "location": "Allentown, PA",
+      "name": "DCI Eastern Classic",
+      "lineup": [
+        "Boston Crusaders"
+      ],
+      "url": "https://bostoncrusaders.org/schedule/"
+    }
+  ]
+}

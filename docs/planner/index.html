@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#142844"><title>Cadence · Tour map</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="tour.css">
-<script src="config.js"></script><script defer src="vendor/leaflet.js"></script><script defer src="marks.js"></script><script defer src="schedule.js"></script><script defer src="tour.js"></script>
+<script src="config.js"></script><script defer src="vendor/leaflet.js"></script><script defer src="marks.js"></script><script defer src="schedule.js"></script><script defer src="insights.js"></script><script defer src="tour.js"></script>
 </head><body>
 <main id="map" aria-label="Interactive tour map"></main>
 <header><div class="row"><a id="exit" hidden aria-label="Close map">×</a>
@@ -12,8 +12,12 @@
 <button id="speed" aria-label="Playback speed">2×</button></div>
 <div class="row"><select id="year" aria-label="Season"></select><button id="filter">Search corps</button>
 <button id="list" aria-label="List tour stops">☰</button></div><div id="demo" hidden>FICTIONAL TOUR · PREVIEW</div></header>
+<aside id="insights"><button id="insightClose" aria-label="Close season stats">×</button>
+<div class="eyebrow" id="seasonTitle"></div><h2 id="seasonName">Tour tracker</h2>
+<div id="totals"></div><div id="leaders"></div>
+<small class="method">Miles are straight-line estimates between mapped stops. Playback interpolates travel, never GPS. Scores are from posted results only.</small></aside>
 <footer>
-<div class="row"><strong id="day"></strong><button id="fit" aria-label="Fit all locations">Recenter</button></div>
+<div class="row"><strong id="day"></strong><button id="statsToggle" aria-expanded="false">Season stats</button><button id="fit" aria-label="Fit all locations">Recenter</button></div>
 <div id="summary" aria-live="polite">Loading map…</div>
 <div class="row"><button id="prev" aria-label="Previous day">‹</button><button id="play" aria-label="Play tour">►</button><input type="range" min="0" max="1" value="0" id="timeline" aria-label="Tour day"><button id="next" aria-label="Next day">›</button></div>
 <button id="route" hidden></button><small id="note"></small>

@@ -36,7 +36,7 @@ const assert=require("node:assert/strict");
   await p.goto(base+"/planner/index.html?c=DCI&from=app&year=2026&date=2026-07-14");
   await p.waitForSelector(".pin");
   console.log(await p.innerText("#summary"));
-  assert.equal(await p.locator(".pin span").count(),3);
+  assert.equal(await p.locator(".cityLabel").count(),3);
   await p.screenshot({path:"/tmp/tour-mobile.png"});
   await p.click("#play");
   await p.waitForFunction(()=>document.querySelector("#day").textContent.includes("15,"));

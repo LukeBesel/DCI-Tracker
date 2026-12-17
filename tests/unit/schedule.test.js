@@ -23,3 +23,11 @@ test("venue coordinates take precedence, shows without lineups stay listed",()=>
  assert.deepEqual(row.xy,event.coordinates);
  assert.equal(row.show,event.name);
 });
+test('estimated distance accumulates between stops without counting practice as a result',()=>{
+ const {routeStats}=require('../../docs/planner/insights.js');
+ const stats=routeStats([{xy:[0,0],ms:0},{xy:[0,1],ms:100}],50);
+ assert.ok(Math.abs(stats.total-69.09)<.1);
+ assert.equal(stats.miles,stats.total/2);
+ const rows=appearances("2026",[{date:"2026-07-01",classes:[{results:[{corps:"X",score:81.45}]}]}],[],()=>null);
+ assert.equal(rows[0].score,81.45);
+});

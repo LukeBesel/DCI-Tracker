@@ -1,5 +1,5 @@
-const key="cad-tour-shell-7";
-const assets=["./index.html","tour.css","tour.js","atlas.json","cities.json","vendor/leaflet.css","vendor/leaflet.js","config.js","marks.js","schedule.js","manifest.webmanifest","icon-192.png","icon-512.png"];
+const key="cad-tour-shell-8";
+const assets=["./index.html","tour.css","tour.js","insights.js","practice.json","atlas.json","cities.json","vendor/leaflet.css","vendor/leaflet.js","config.js","marks.js","schedule.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 const urls=assets.map(a=>new URL(a,self.registration.scope).href);
 self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(urls)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
