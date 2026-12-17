@@ -11,6 +11,8 @@ Cadence is an **independent fan project**. It is not affiliated with,
 sponsored by, or endorsed by Drum Corps International or CompetitionSuite.
 Scores originate from publicly published, credited sources (see below).
 
+See [Launch guide](LAUNCH.md) for installation, hosting, rights and the isolated billing sandbox.
+
 ## What it covers
 
 - DCI **World Class**, **Open Class**, and **All-Age** divisions
@@ -44,7 +46,7 @@ directions live in
 
 ## Architecture
 
-Zero-backend static product. No accounts, no trackers, no paid tier.
+Static frontend with a Supabase alert relay. No accounts, no trackers, no paid tier.
 
 ```
 scraper/*.py            Python scrapers + build (GitHub Actions, cron)
@@ -92,7 +94,7 @@ one-file change. See `OPERATIONS.md` for the migration checklist.
 Sources, credited: [DCI.org](https://www.dci.org/scores) (primary; caption
 recaps), [drum-corps.net](https://www.drum-corps.net),
 [Downbeat Designs](https://downbeatdesigns.com), CompetitionSuite public
-feeds, [The Sound Machine](https://www.soundmachine.org/dci/dcihistory.htm)
+feeds, [MPAM + DCX Museum](https://www.dcxmuseum.org/), [WGI](https://www.wgi.org/), [The Sound Machine](https://www.soundmachine.org/dci/dcihistory.htm)
 archive, and [Wikipedia](https://en.wikipedia.org) for corps profiles.
 Scrapers are rate-limited, cache aggressively, identify themselves, and
 respect source protections; mirror-sourced scores are exact-match verified and

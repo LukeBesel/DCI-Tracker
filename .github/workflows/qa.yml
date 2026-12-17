@@ -14,6 +14,7 @@ on:
       - "scripts/**"
       - "tests/**"
       - "push-server/**"
+      - "billing/**"
       - ".github/workflows/**"
   push:
     paths:
@@ -23,6 +24,7 @@ on:
       - "scripts/**"
       - "tests/**"
       - "push-server/**"
+      - "billing/**"
       - ".github/workflows/**"
 
 permissions:
@@ -58,7 +60,7 @@ jobs:
           # app = anything under docs/ EXCEPT generated docs/data, plus the
           # QA/unit suites, the relay, and workflow changes
           if echo "$FILES" | grep -vE '^docs/data/' | grep -qE '^docs/'; then app=true; fi
-          echo "$FILES" | grep -qE '^(tests/(qa|unit)/|push-server/|\.github/workflows/)' && app=true
+          echo "$FILES" | grep -qE '^(tests/(qa|unit)/|push-server/|billing/|\.github/workflows/)' && app=true
           echo "$FILES" | grep -qE '^(scraper/|scripts/|tests/[^/]+\.py$|\.github/workflows/)' && pipeline=true
           echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "pipeline=$pipeline" >> "$GITHUB_OUTPUT"

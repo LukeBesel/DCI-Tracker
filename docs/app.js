@@ -5094,10 +5094,10 @@
         <h2>What This Is</h2>
         <p class="abouttxt">Cadence is a free scores dashboard for Drum Corps International (DCI)
           competition: live season standings, judge-level caption recaps, corps histories, and
-          complete published results back to 1972. It covers DCI's World Class, Open Class, and
-          All-Age divisions. It does not currently cover other circuits.</p>
+          historical results back to 1972. It covers DCI's World Class, Open Class, and
+          All-Age divisions. The <a href="#/wgi">WGI section</a> covers Color Guard, Percussion and Winds, with limited historical coverage.</p>
         <p class="abouttxt"><b>Cadence is an independent fan project.</b> It is not affiliated with,
-          sponsored by, or endorsed by Drum Corps International, CompetitionSuite, or any corps.
+          sponsored by, or endorsed by Drum Corps International, Winter Guard International, CompetitionSuite, or any corps.
           All corps names and event names belong to their respective organizations.</p>
       </div>
       <div class="card cardgap">
@@ -5106,7 +5106,9 @@
           <a href="https://www.dci.org/scores" target="_blank" rel="noopener">DCI.org</a> (primary, with caption recaps),
           <a href="https://www.drum-corps.net" target="_blank" rel="noopener">drum-corps.net</a>,
           <a href="https://downbeatdesigns.com" target="_blank" rel="noopener">Downbeat Designs</a>,
-          CompetitionSuite's public score feeds, and
+          CompetitionSuite's public score feeds,
+          <a href="https://www.wgi.org/" target="_blank" rel="noopener">WGI</a>,
+          <a href="https://www.dcxmuseum.org/" target="_blank" rel="noopener">MPAM + DCX Museum</a>, and
           <a href="https://www.soundmachine.org/dci/dcihistory.htm" target="_blank" rel="noopener">The Sound Machine</a> historical archive.
           Collection is rate-limited and cached to keep load on those sites minimal, and every
           caption sheet is re-verified arithmetically before it's published here. Scores can be
@@ -5114,16 +5116,13 @@
       </div>
       <div class="card cardgap">
         <h2>Privacy</h2>
-        <p class="abouttxt">Cadence has no accounts and no sign-in. Your favorites, theme, team
-          colors, text size, predictions, and seen-item markers are stored only in this browser
-          — they never leave your device.</p>
+        <p class="abouttxt">Cadence has no accounts and no sign-in. Your settings, favorites and predictions are stored in this browser. Optional score alerts also send preferences to the relay as described below.</p>
         <p class="abouttxt">There is no advertising and no behavioral analytics. The app makes no
           requests to tracking services.</p>
         <p class="abouttxt"><b>Score alerts</b> are the one optional feature that stores anything
           off-device: turning them on registers an anonymous browser push endpoint${relayHost ? ` with the
           alert relay (<span class="mono">${esc(relayHost)}</span>)` : ""} along with your starred corps and
-          class preferences, so notifications can be personalized. No name, email, or identifier
-          is attached. Turning alerts off asks the relay to delete that registration, and you can
+          class preferences, so notifications can be personalized. The endpoint identifies your browser subscription. No name or email is required. Turning alerts off asks the relay to delete that registration, and you can
           also revoke notification permission in your browser or device settings at any time. The
           relay keeps only aggregate counters and recent error messages for troubleshooting; its
           hosting provider may keep standard server request logs.</p>

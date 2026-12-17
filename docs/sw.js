@@ -1,7 +1,7 @@
 /* DCI Tracker service worker — network-first with cache fallback.
    Fresh data always wins when online; the app shell and the last-seen data
    keep working offline. Nothing is ever served stale while connected. */
-const CACHE = "cadence-v56";
+const CACHE = "cadence-v57";
 const SHELL = ["./", "index.html", "app.css", "app.js", "charts.js", "recap.js", "arcade.js", "wrapped.js", "install.js",
   "lib/config.js", "lib/live-core.js", "lib/season-utils.js", "onthisday.json", "manifest.webmanifest"];
 
@@ -12,7 +12,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => /^cadence-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -49,18 +49,29 @@ self.addEventListener("notificationclick", e => {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || !req.url.startsWith(self.location.origin)) return;
-  e.respondWith(
-    // no-cache: revalidate with the server instead of trusting the browser's
-    // 10-minute HTTP cache — new deploys appear on the next reload
-    fetch(req, { cache: "no-cache" })
-      .then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
-  );
+  const scope = self.registration.scope;
+  if (req.method !== "GET" || !req.url.startsWith(scope) ||
+      req.headers.has("Authorization") || req.cache === "no-store") return;
+  // Only public assets belong in the offline cache. Keep account and
+  // checkout routes out, even if they move to this origin later.
+  const url = new URL(req.url);
+  const path = url.pathname.slice(new URL(scope).pathname.length);
+  if (!SHELL.includes(path || "./") && !path.startsWith("icons/") &&
+      !(path.startsWith("data/") && path.endsWith(".json"))) return;
+  // The score poller adds a timestamp on each request. Reuse one entry.
+  url.search = "";
+  const response = fetch(req, { cache: "no-cache" });
+  e.waitUntil(response.then(async res => {
+    if (!res.ok || res.redirected || res.status === 206 ||
+        /private|no-store/i.test(res.headers.get("Cache-Control") || "")) return;
+    const copy = res.clone();
+    const cache = await caches.open(CACHE);
+    await cache.put(url.href, copy);
+  }).catch(() => {}));
+  e.respondWith(response.catch(async err => {
+    const cache = await caches.open(CACHE);
+    const saved = await cache.match(url.href);
+    if (!saved) throw err;
+    return saved;
+  }));
 });
