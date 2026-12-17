@@ -96,7 +96,7 @@ var m=document.querySelector('meta[name="theme-color"]'),bar=localStorage.getIte
 <script src="planner/marks.js"></script>
 <script src="app.js"></script>
 <script>
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !window.Capacitor?.isNativePlatform?.()) {
   // Updates: a new release installs in the background, but the open page keeps
   // running the old code until it reloads, and an installed app on a phone is
   // rarely reloaded. So: check for a new release whenever the app comes back to

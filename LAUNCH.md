@@ -1,6 +1,6 @@
 # Cadence launch guide
 
-**Current decision — hold commercial launch.** The [public web app](https://lukebesel.github.io/DCI-Tracker/) already works without an account. The billing prototype runs only on your computer. No live price, business account, app store listing or new hosting has been created.
+**Current decision — hold commercial launch.** The [public web app](https://lukebesel.github.io/DCI-Tracker/) runs a fictional demonstration generated from scratch by scripts/build_preview.py. Results collection is on hold. The billing prototype runs only on your computer. No live price, business account, app store listing or new hosting has been created.
 
 ## Install the existing app
 
@@ -14,7 +14,7 @@ This is a progressive web app. Offline use depends on previously cached assets a
 
 ## Rights review before promotion or sales
 
-[CompetitionSuite terms](https://competitionsuite.com/legal/terms/) restrict use to personal noncommercial purposes and prohibit scraping. The project directly accesses the bridge and recap services. **Pause affected collection and withhold affected material pending clearance**, including in the free app. Review scraper/scrape_compsuite.py, scraper/scrape_wgi_recaps.py, the watch and diagnostic workflows, Supabase relay polling, stored inputs, generated recaps, rankings, exports and public history. Merely hiding a menu item leaves the JSON accessible. Preserve records and seek counsel on historical copies. No running jobs or data were changed by this review.
+[CompetitionSuite terms](https://competitionsuite.com/legal/terms/) restrict use to personal noncommercial purposes and prohibit scraping. The project directly accesses the bridge and recap services. **Pause affected collection and withhold affected material pending clearance**, including in the free app. Review scraper/scrape_compsuite.py, scraper/scrape_wgi_recaps.py, the watch and diagnostic workflows, Supabase relay polling, stored inputs, generated recaps, rankings, exports and public history. Merely hiding a menu item leaves the JSON accessible. Preserve records and seek counsel on historical copies. GitHub update, watch, heartbeat and monitoring schedules were disabled. The separate Supabase project still needs owner access to stop its relay. The repository and its history remain public.
 
 The checkout at f263cf3d1da contained 7,094 DCX and 34 CompetitionSuite source labels in docs/data/seasons. These count event labels only. They exclude other contributions like supplemental recaps. Check [MPAM + DCX](https://www.dcxmuseum.org/index.cfm?view=contact), [DCI](https://www.dci.org/), [WGI](https://www.wgi.org/legalinformation/), drum-corps.net, Downbeat Designs, The Sound Machine, Wikipedia text and individual media licenses. DCI returned HTTP 403 during review. No commercial license was established. Confirm rights to names, marks, artwork and news excerpts, and check the Cadence name in target markets.
 
@@ -40,10 +40,10 @@ Keep a register with each provider, allowed uses, written approval, expiry, rate
 
 | Proposed offer | Features |
 | --- | --- |
-| Free | Existing personal favorites, predictions and installation. Only cleared content. |
-| Cadence Plus · US$2.99 annually | Prototype printable itinerary with user-entered times and notes. Before selling, add recurring value such as saved itineraries, cross-device sync and personal reminders. |
+| Free | Tour map, playback at every speed, performer search, multi-select, favorites, installation and cleared scores. |
+| Cadence Plus · US$4.99 annually | Separate test planner with multiple show nights, travel buffers, printable itineraries and calendar reminders. Entries are saved in the current browser only. |
 
-At 100 subscribers gross annual revenue would be $299 before payment fees, refunds, tax, licenses and hosting. Compare actual [Stripe pricing](https://stripe.com/pricing) and store fees before committing. Avoid a paid launch if the license and support costs exceed plausible revenue.
+At 100 subscribers gross annual revenue would be $499 before payment fees, refunds, tax, licenses and hosting. Compare actual [Stripe pricing](https://stripe.com/pricing) and store fees before committing. Avoid a paid launch if the license and support costs exceed plausible revenue.
 
 Run with Node 22+ from the repository root. Use `node billing/sandbox.mjs` without credentials to see the disabled preview at http://127.0.0.1:4242. To exercise Stripe, open a [Stripe sandbox](https://dashboard.stripe.com/test/apikeys), configure the sandbox [customer portal](https://dashboard.stripe.com/test/settings/billing/portal) for cancellations and run in Bash using a sandbox secret only. Never send keys in chat or commit them.
 
@@ -60,4 +60,4 @@ Use **Try test checkout** and Stripe's [test card](https://docs.stripe.com/testi
 
 ## Store distribution
 
-Start with the web install. For iOS and Android store downloads, package a mobile build with [Capacitor](https://capacitorjs.com/docs), separate remote data from bundled UI and implement native features such as widgets, calendar reminders and push. A thin website wrapper risks rejection. Use developer accounts, signing, privacy disclosures, device tests, TestFlight and Play internal testing. Check [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/) and [Google Play payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) for each storefront. Plan for StoreKit and Play Billing for digital subscriptions where required, with verified transactions and restore purchases mapped to the same account. Do not assume a web checkout link is permitted inside a store build.
+Start with the web install. The mobile/ folder holds unsigned iOS source and Android test projects built using [Capacitor](https://capacitorjs.com/docs). For store distribution, separate remote data from bundled UI and implement native features such as widgets, calendar reminders and push. A thin website wrapper risks rejection. Use developer accounts, signing, privacy disclosures, device tests, TestFlight and Play internal testing. Check [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/) and [Google Play payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) for each storefront. Plan for StoreKit and Play Billing for digital subscriptions where required, with verified transactions and restore purchases mapped to the same account. Do not assume a web checkout link is permitted inside a store build.

@@ -27,7 +27,7 @@ export function sandbox(key, request = fetch) {
     const origin = 'http://' + host;
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'");
     const send = (code, body) => res.writeHead(code).end(body);
     const redirect = location => res.writeHead(303, { Location: location }).end();
     if (req.headers.host !== host || (req.method !== 'GET' && req.headers.origin !== origin))
@@ -40,6 +40,10 @@ export function sandbox(key, request = fetch) {
           : session ? '<a href="/planner">Check subscription and open planner</a>'
           : '<form method="post" action="/checkout"><button>Try test checkout</button></form>'));
       }
+      if (req.method === 'GET' && req.url === '/itinerary.js') {
+        res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+        return send(200, readFileSync(new URL('itinerary.js', import.meta.url)));
+      }
       if (!key) return send(503, 'Stripe sandbox is off.');
       if (req.method === 'POST' && req.url === '/checkout') {
         if (session) return redirect('/planner');
@@ -47,7 +51,7 @@ export function sandbox(key, request = fetch) {
           mode: 'subscription', success_url: origin + '/planner', cancel_url: origin + '/cancel',
           'line_items[0][quantity]': '1',
           'line_items[0][price_data][currency]': 'usd',
-          'line_items[0][price_data][unit_amount]': '299',
+          'line_items[0][price_data][unit_amount]': '499',
           'line_items[0][price_data][recurring][interval]': 'year',
           'line_items[0][price_data][product_data][name]': 'Cadence Plus (test)'
         });

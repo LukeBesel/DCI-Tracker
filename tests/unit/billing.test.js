@@ -24,7 +24,7 @@ test("checkout is sandbox-only, browser-bound and rechecks subscription status",
   const checkout = await post("/checkout");
   assert.equal(checkout.status, 303);
   const cookie = checkout.headers.get("set-cookie").split(";")[0];
-  assert.equal(calls[0][1].get("line_items[0][price_data][unit_amount]"), "299");
+  assert.equal(calls[0][1].get("line_items[0][price_data][unit_amount]"), "499");
   assert.equal(calls[0][1].get("line_items[0][price_data][recurring][interval]"), "year");
   assert.match(await (await get("/planner", cookie)).text(), /My show night/);
   assert.equal((await post("/manage", cookie)).status, 303);

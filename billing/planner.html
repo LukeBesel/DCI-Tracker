@@ -1,17 +1,27 @@
 <!doctype html>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cadence Plus · Show night</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence Plus · My season</title>
 <style>
-body{font:17px/1.5 system-ui;color:#16233d;margin:5vh auto;padding:0 16px;max-width:650px}
-input,textarea,button{display:block;box-sizing:border-box;width:100%;font:inherit;padding:10px;border:1px solid #abbccd;border-radius:8px;margin:4px 0 18px}
-button{background:#0a3f6b;color:white;cursor:pointer}
-@media print{form,p{display:none}input,textarea{border:none;padding:0}}
+body{font:16px/1.45 system-ui;color:#16233d;margin:5vh auto;padding:0 18px;max-width:740px;background:#f2f4f8}
+input,textarea,button{display:block;box-sizing:border-box;width:100%;font:inherit;padding:10px;border:1px solid #abbccd;border-radius:10px;margin:4px 0 14px}
+button{background:#10355b;color:white;border:0;cursor:pointer;font-weight:700}
+article,#plan{border-top:4px solid #f0b429;border-radius:16px;background:white;padding:20px;margin-bottom:18px;break-inside:avoid}
+article button{color:#7a2438;background:#f6eef1;margin-bottom:0}h2{margin:0}p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{form,button,body>p{display:none}body{background:white}}
 </style>
 <b>CADENCE PLUS &nbsp; / &nbsp; TEST</b>
-<h1>My show night</h1>
-<p>These entries stay on this page. Use Print → Save as PDF before leaving. Check the preview for clipped notes.</p>
-<label>Show and date<input maxlength="48"></label>
-<label>Meetup time and place<input maxlength="48"></label>
-<label>Performances and times<textarea rows="7"></textarea></label>
-<label>Ride home<input maxlength="48"></label>
+<h1>My show nights</h1>
+<p>Save a season itinerary on this browser. Enter times in your device’s time zone. Calendar reminders use the travel and parking time you choose. Import the file into a calendar that supports alerts.</p>
+<form id="plan">
+<label>Show<input name="title" required maxlength="80"></label>
+<label>Start time<input type="datetime-local" name="time" required></label>
+<label>Travel and parking in minutes<input type="number" min="1" max="1440" name="travel" value="60" required></label>
+<label>Meeting place<input name="location" required maxlength="120"></label>
+<label>Performers, seats and notes<textarea name="notes" maxlength="600" rows="3"></textarea></label>
+<button>Save to my season</button>
+</form>
+<section id="season"></section>
+<button id="calendar" disabled>Export calendar with departure alerts</button>
+<button id="print">Print itinerary or save PDF</button>
 <form action="/manage" method="post"><button>Manage test subscription</button></form>
+<script src="/itinerary.js"></script></html>
