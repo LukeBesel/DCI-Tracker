@@ -1287,6 +1287,8 @@ def build_upcoming():
                     "location": ev.get("location"), "url": ev.get("url"),
                     "lineup": [canon_corps(c) for c in (ev.get("lineup") or []) if not NON_PERF_UI.search(c)],
                 }
+                if ev.get("coordinates") and ev.get("venue"):
+                    row.update(venue=ev["venue"], coordinates=ev["coordinates"])
                 if ev.get("schedule"):
                     row["schedule"] = [[t, canon_corps(e) if not NON_PERF_UI.search(e) else e]
                                        for t, e in ev["schedule"]]

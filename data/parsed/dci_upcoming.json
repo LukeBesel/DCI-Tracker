@@ -6237,6 +6237,20 @@
    "Reading Buccaneers",
    "Sunrisers"
   ],
+  "_seen": "2026-12-17",
+  "venue": "Shelton High School 120 Meadow Street Shelton, CT 06484",
+  "coordinates": [
+   41.3181198155,
+   -73.1204181371
+  ]
+ },
+ {
+  "url": "https://www.dci.org/events/2027-midcal-showcase/",
+  "name": "MidCal Showcase",
+  "location": "Camarillo, CA",
+  "date": "2027-07-01",
+  "date_display": "July 1, 2027",
+  "lineup": [],
   "_seen": "2026-12-17"
  },
  {
@@ -6271,6 +6285,56 @@
    "Eclipse",
    "Madison Scouts"
   ],
+  "_seen": "2026-12-17",
+  "venue": "Swanson Stadium at Guilford High School 5620 Spring Creek Rd Rockford, IL 61114",
+  "coordinates": [
+   42.3008056338,
+   -89.0081015558
+  ]
+ },
+ {
+  "url": "https://www.dci.org/events/2027-the-beanpot/",
+  "name": "The Beanpot",
+  "location": "Quincy, MA",
+  "date": "2027-07-03",
+  "date_display": "July 3, 2027",
+  "lineup": [],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-bluecoats-opening-night-community-celebration/",
+  "name": "Bluecoats Opening Night Community Celebration",
+  "location": "Alliance, OH",
+  "date": "2027-07-03",
+  "date_display": "July 3, 2027",
+  "lineup": [],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-rotary-music-festival/",
+  "name": "Rotary Music Festival",
+  "location": "Cedarburg, WI",
+  "date": "2027-07-03",
+  "date_display": "July 3, 2027",
+  "lineup": [],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-west/",
+  "name": "DCI West",
+  "location": "Stanford, CA",
+  "date": "2027-07-03",
+  "date_display": "July 3, 2027",
+  "lineup": [],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-western-michigan/",
+  "name": "DCI Western Michigan",
+  "location": "Allendale, MI",
+  "date": "2027-07-06",
+  "date_display": "July 6, 2027",
+  "lineup": [],
   "_seen": "2026-12-17"
  },
  {
@@ -6303,7 +6367,12 @@
    "Spartans",
    "Spirit of Atlanta"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Lon C Burchfield Stadium at Sevier County HS 1200 E. Dolly Parton Pkwy. Sevierville, TN 37862",
+  "coordinates": [
+   35.867398,
+   -83.527957
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-northwest-youth-music-games-portland/",
@@ -6319,7 +6388,12 @@
    "The Battalion",
    "Troopers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Hillsboro Stadium 4400 NW 229th Ave. Hillsboro, OR 97124",
+  "coordinates": [
+   45.554329,
+   -122.907065
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-drum-corps-grand-prix/",
@@ -6336,7 +6410,12 @@
    "Reading Buccaneers",
    "Sunrisers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Clifton School Stadium 350 Piaget Ave Clifton, NJ 07001",
+  "coordinates": [
+   40.8820359804,
+   -74.1512604514
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-northwest-youth-music-games-seattle/",
@@ -6352,7 +6431,12 @@
    "The Battalion",
    "Troopers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Everett Memorial Stadium 3900 Broadway Everett, WA 98201",
+  "coordinates": [
+   47.9667673335,
+   -122.20404852
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-drums-across-america/",
@@ -6369,7 +6453,12 @@
    "Spartans",
    "Spirit of Atlanta"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Cougar Stadium at Alexander High School 6500 Alexander Pkwy Douglasville, GA 30135",
+  "coordinates": [
+   33.684924,
+   -84.790054
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-drums-across-nebraska/",
@@ -6387,7 +6476,12 @@
    "River City Rhythm",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Burke Stadium 12200 Burke St Omaha, NE 68154",
+  "coordinates": [
+   41.2607967513,
+   -96.1067559696
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-little-rock/",
@@ -6405,7 +6499,12 @@
    "Spirit of Atlanta",
    "Zephyrus"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "War Memorial Stadium #1 Stadium Drive Little Rock, AR 72225",
+  "coordinates": [
+   34.750522,
+   -92.330287
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-drums-along-the-rockies/",
@@ -6426,7 +6525,12 @@
    "The Battalion",
    "Troopers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Canvas Stadium 751 W Pitkin St Fort Collins, CO 80521",
+  "coordinates": [
+   40.5698517512,
+   -105.088418707
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-brass-impact/",
@@ -6444,7 +6548,12 @@
    "The Cavaliers",
    "Troopers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "College Boulevard Activity Center 11031 S. Valley Pkwy. Olathe, KS 66061",
+  "coordinates": [
+   38.930131,
+   -94.837199
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-southwestern-championship/",
@@ -6479,7 +6588,12 @@
    "Troopers",
    "Zephyrus"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Alamodome 100 Montana St. San Antonio, TX 78203",
+  "coordinates": [
+   29.416777,
+   -98.478756
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-st-louis/",
@@ -6517,7 +6631,12 @@
    "The Battalion",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Evansville FJ Reitz High School 350 N. Dreier Blvd. Evansville, IN 47712",
+  "coordinates": [
+   37.973945,
+   -87.604794
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-birmingham/",
@@ -6534,7 +6653,12 @@
    "Spartans",
    "Troopers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Jaguar Stadium at Spain Park High School 4700 Jaguar Dr Birmingham, AL 35242",
+  "coordinates": [
+   33.3928489,
+   -86.7314066
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-drums-on-parade/",
@@ -6553,7 +6677,12 @@
    "Seattle Cascades",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Mansfield Stadium 201 S Gammon Rd. Madison, WI 53717",
+  "coordinates": [
+   43.062327,
+   -89.498712
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-midwestern-classic/",
@@ -6595,7 +6724,12 @@
    "Seattle Cascades",
    "Spartans"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Navy-Marine Corps Memorial Stadium 304 Farragut Rd Annapolis, MD 21402",
+  "coordinates": [
+   38.984735,
+   -76.507036
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-summer-music-games-in-cincinnati/",
@@ -6632,7 +6766,12 @@
    "Raiders",
    "River City Rhythm"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Marion Harding Football Stadium 598 Presidential Dr Marion, OH 43302",
+  "coordinates": [
+   40.5795970458,
+   -83.1208014115
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-williamsport/",
@@ -6653,7 +6792,12 @@
    "Troopers",
    "White Sabers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "STA Stadium at Williamsport Area High School 2990 W 4th St Williamsport, PA 17701",
+  "coordinates": [
+   41.2426261597,
+   -77.077501442
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-big-sounds-in-motion/",
@@ -6670,7 +6814,12 @@
    "Reading Buccaneers",
    "Sunrisers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Walter E. Kottmeyer Stadium at Downingtown West High School 445 Manor Ave Downingtown, PA 19335",
+  "coordinates": [
+   40.0104892687,
+   -75.714519101
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-kentucky/",
@@ -6716,7 +6865,12 @@
    "Santa Clara Vanguard",
    "The Blue Way Middle School Honor Band"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "InfoCision Stadium - Summa Field at University of Akron 375 E. Exchange Street Akron, OH 44304",
+  "coordinates": [
+   41.0717518,
+   -81.5100099
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-open-class-world-championship-finals/",
@@ -6737,7 +6891,12 @@
    "Raiders",
    "River City Rhythm"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-world-championship-prelims/",
@@ -6780,7 +6939,12 @@
    "The Cavaliers",
    "Troopers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ]
  },
  {
   "url": "https://www.dci.org/events/2027-dci-world-championship-finals/",
@@ -6789,6 +6953,11 @@
   "date_display": "August 14, 2027",
   "date": "2027-08-14",
   "lineup": [],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-17",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ]
  }
 ]

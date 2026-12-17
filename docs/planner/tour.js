@@ -15,7 +15,7 @@ map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 map.attributionControl.addAttribution("Census Bureau · Natural Earth");
 const markers = L.layerGroup().addTo(map);
 let announced=[], resultYears=new Set();
-let cities,names,data=[],current=[],start=0,timer,version=0,demo,speed=1;
+let cities,names,data=[],current=[],start=0,timer,version=0,demo,speed=2;
 let chosen=new Set(),draft=new Set(),performers=[],sample=false;
 const included=row=>!chosen.size||chosen.has(row.name);
 const palette=name=>[...name].reduce((v,c)=>(v*31+c.codePointAt(0))%360,7);
@@ -28,13 +28,14 @@ function resetView() {
   const locations=data.filter(included).map(r=>r.xy).filter(Boolean);
   if(!locations.length){ map.setView([39,-97],3);return; }
   map.fitBounds(locations.length ? locations : [[26,-123],[49,-69]],{
-    paddingTopLeft:[68,155],paddingBottomRight:[68,240],maxZoom:7,animate:false});
+    paddingTopLeft:[23,132],paddingBottomRight:[23,228],maxZoom:7,animate:false});
 }
 function stop() {
   cancelAnimationFrame(timer); timer=null;
   $("play").textContent="►"; $("play").setAttribute("aria-label","Play tour");
 }
 function chooseDay(value) {
+  fraction=0;
   $("timeline").value=value;
   draw();
 }
@@ -43,14 +44,18 @@ function details(title,rows) {
   $("details").innerHTML='<h2>'+esc(title)+'</h2>';
   for(const row of rows) {
     const block=document.createElement("div"); block.className="stop";
-    block.innerHTML='<strong>'+esc(row.name)+'</strong><br>'+esc(row.location||"Location unavailable")+
+    block.innerHTML='<strong>'+esc(row.name)+'</strong><br>'+esc(row.venue||row.location||"Location unavailable")+
       '<small>'+esc(row.date)+" · "+esc(row.note||"Tour stop")+'</small>';
+    if(row.url?.startsWith("https://www.dci.org/")){
+      const link=document.createElement("a");link.href=row.url;link.target="_blank";link.rel="noopener";
+      link.textContent="Official show ↗";block.append(link);
+    }
     if(row.xy) {
       const focus=document.createElement("button"); focus.textContent="Show on map";
       focus.onclick=()=>{
         $("sheet").close();
         chooseDay((Date.parse(row.date)-start)/DAY);
-        map.setView(row.xy,6);
+        map.setView(row.xy,row.venue?11:8);
       };
       block.append(focus);
     }
@@ -58,110 +63,111 @@ function details(title,rows) {
   }
   $("sheet").showModal();
 }
-function draw() {
-  markers.clearLayers();
-  const time=start+Number($("timeline").value)*DAY;
-  const date=iso(time);
+let stops=[],tracks=new Map();
+function indexTour(){
+  const byShow=new Map();
+  tracks=new Map();
+  for(const r of data.filter(included)){
+    const key=JSON.stringify([r.date,r.show,r.location]);
+    if(!byShow.has(key))byShow.set(key,{...r,name:r.show,cast:[]});
+    byShow.get(key).cast.push(r.name);
+    if(!r.xy||r.unassigned)continue;
+    if(!tracks.has(r.name))tracks.set(r.name,[]);
+    tracks.get(r.name).push(r);
+  }
+  stops=[...byShow.values()];
+  for(const r of stops)r.note=(r.venue?"Venue":"City estimate")+(r.xy?" · ":" unavailable · ")+r.cast.join(", ");
+}
+function badge(name){
+  const c=$("circuit").value,img=sample?null:CadMarks.url(name,c);
+  return '<b style="--team:hsl('+palette(name)+' 54% 30%)">'+esc(CadMarks.code(name,c))+
+    (img?'<img alt="" src="'+esc(img)+'" onerror="this.remove()">':"")+'</b>';
+}
+function draw(){
+  markers.clearLayers();flights=[];
+  const time=start+Number($("timeline").value)*DAY,date=iso(time);
   $("day").textContent=new Date(time).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
-  const performing=new Set(), groups=new Map(), last=new Map(), next=new Map();
-  current=[];
-  const group=(row,moving)=>{
-    current.push(row);
-    if(!row.xy) return;
-    const key=(moving?"travel":"show")+row.xy.join(",");
-    if(!groups.has(key)) groups.set(key,{moving,rows:[]});
-    groups.get(key).rows.push(row);
-  };
-  for(const row of data) {
-    if(!included(row))continue;
-    if(row.date===date) {performing.add(row.name);group(row,false);last.set(row.name,row);}
-    if(row.date<date) last.set(row.name,row);
-    if(row.date>date&&!next.has(row.name)) next.set(row.name,row);
+  const pins=new Map(),groups=new Map();
+  for(const r of stops)if(r.xy){
+    const key=String(r.xy);
+    if(!pins.has(key))pins.set(key,[]);
+    pins.get(key).push(r);
+  }
+  for(const rows of pins.values()){
+    const active=rows.some(r=>r.date===date);
+    L.circleMarker(rows[0].xy,{radius:active?8:5,color:"white",weight:2,fillColor:active?"#e16025":"#087765",fillOpacity:1})
+      .bindTooltip(rows.map(r=>esc(r.date+" · "+r.show)).join("<br>"))
+      .on("click",()=>details(rows[0].location||"Tour stops",rows)).addTo(markers);
   }
   let traveling=0;
-  for(const [name,a] of last) {
-    const b=next.get(name);
-    if(performing.has(name)||!a.xy||!b?.xy||String(a.xy)===String(b.xy)) continue;
-    const gap=Date.parse(b.date)-Date.parse(a.date);
-    if(gap>7*DAY) continue;
-    const t=(time-Date.parse(a.date))/gap;
-    const xy=a.xy.map((n,i)=>n+(b.xy[i]-n)*t);
-    traveling++;
-    group({name,date,location:a.location+" → "+b.location,xy,note:"Estimated between stops. No GPS tracking."},true);
-    L.polyline([a.xy,b.xy],{color:"#386f83",weight:1.5,dashArray:"4 5",opacity:.55,interactive:false}).addTo(markers);
+  for(const [name,legs] of tracks){
+    const i=legs.findIndex(r=>r.date>date);
+    const a=i<0?legs.at(-1):legs[Math.max(0,i-1)],b=i>0?legs[i]:null;
+    const moving=!!b&&String(a.xy)!==String(b.xy);
+    const here=a.date===date;
+    const label=here?"show":i===0?"first":i<0?"last":moving?"travel":"stay";
+    const key=JSON.stringify([label,a.xy,a.date,...(label==='first'||(here&&!timer)?[]:[b?.xy,b?.date])]);
+    if(!groups.has(key))groups.set(key,{a,b,moving,label,rows:[]});
+    const note=label==="first"?"First published stop":label==="last"?"Last published stop":here?a.note:"Next · "+b.show+" · "+b.date;
+    groups.get(key).rows.push({...(!here&&b?b:a),note:here||b?note:note+" · "+a.show});
+    if(label==="travel")traveling++;
+    if(chosen.size)for(let j=1;j<legs.length;j++)
+      L.polyline([legs[j-1].xy,legs[j].xy],{color:"hsl("+palette(name)+" 58% 35%)",weight:3,
+        dashArray:legs[j].date>date?"5 6":null,opacity:.65,interactive:false}).addTo(markers);
   }
-  // Offset crowded labels in screen space. Keep a leader to the true point.
   const occupied=[];
-  for(const {moving,rows} of groups.values()){
-    const first=rows[0], title=first.location+" · "+rows.map(r=>r.name).join(", ");
-    const badges=rows.slice(0,3).map(r=>{
-      const circuit=$("circuit").value;
-      const code=CadMarks.code(r.name,circuit);
-      const color=palette(r.name);
-      const image=sample?null:CadMarks.url(r.name,circuit);
-      return '<b style="--team:hsl('+color+' 54% 30%)">'+esc(code)+
-        (image?'<img alt="" src="'+esc(image)+'" onerror="this.remove()">':"")+'</b>';
-    }).join("");
-    const html='<div class="pin '+(moving?"moving":"")+'">'+badges+(rows.length>3?'<b>+'+(rows.length-3)+'</b>':"")+
-      (moving?"":'<span>'+esc(first.location.slice(0,26))+'</span>')+'</div>';
-    const origin=map.latLngToContainerPoint(first.xy);
-    const w=moving?Math.min(4,rows.length)*26+6:114,h=moving?34:55;
-    const size=map.getSize();
-    let best=Infinity,offset=L.point(0,0);
-    for(let y=-3;y<=3;y++)for(let x=-2;x<=2;x++){
-      const dx=x*32,dy=y*30,cx=origin.x+dx,cy=origin.y+dy;
+  for(const {a,b,moving,label,rows} of [...groups.values()].sort((a,b)=>Number(b.label==="show")-Number(a.label==="show"))){
+    const gap=moving?Date.parse(b.date)-Date.parse(a.date):0;
+    const point=f=>!gap?a.xy:a.xy.map((v,j)=>v+(b.xy[j]-v)*(time+f*DAY-Date.parse(a.date))/gap);
+    const title=(label==="travel"?"Next · "+b.show+" · "+b.date:a.show+" · "+a.date)+" · "+rows.map(r=>r.name).join(", ");
+    const badges=rows.slice(0,3).map(r=>badge(r.name)).join("")+(rows.length>3?'<b class="extra">+'+(rows.length-3)+'</b>':"");
+    const show=label==="show";
+    const html='<div class="pin '+label+'">'+badges+(show?'<span>'+esc(a.location||a.show)+'</span>':"")+'</div>';
+    const origin=map.latLngToContainerPoint(point(0)),size=map.getSize();
+    const w=show?112:Math.min(4,rows.length)*22+4,h=show?50:25;
+    let offset=L.point(0,0),best=Infinity;
+    for(let x=-3;x<=3;x++)for(let y=-4;y<=4;y++){
+      const dx=x*24,dy=y*24,cx=origin.x+dx,cy=origin.y+dy;
       let cost=dx*dx+dy*dy;
-      if(cx<w/2||cx>size.x-w/2||cy<128||cy>size.y-213) cost+=40000;
-      for(const r of occupied) if(Math.abs(r.x-cx)<(w+r.w)/2&&Math.abs(r.y-cy)<(h+r.h)/2) cost+=80000;
-      if(cost<best){best=cost;offset=L.point(dx,dy);}
+      if(cx<w/2||cx>size.x-w/2||cy<110+h/2||cy>size.y-226-h/2)cost+=40000;
+      for(const r of occupied)if(Math.abs(cx-r.x)<(w+r.w)/2&&Math.abs(cy-r.y)<(h+r.h)/2)cost+=80000;
+      if(cost<best){offset=L.point(dx,dy);best=cost;}
     }
     const target=origin.add(offset);
     occupied.push({x:target.x,y:target.y,w,h});
-    if(offset.x||offset.y){
-      L.polyline([first.xy,map.containerPointToLatLng(target)],{weight:1.5,color:"#344b63",interactive:false}).addTo(markers);
-      L.circleMarker(first.xy,{radius:3,stroke:false,fillOpacity:1,fillColor:"#16233d",interactive:false}).addTo(markers);
-    }
+    const leader=offset.x||offset.y?L.polyline([point(0),map.containerPointToLatLng(target)],{color:"#273f5c",weight:1.4,opacity:.75,interactive:false}).addTo(markers):null;
     const icon=L.divIcon({html,className:"tour-marker",iconSize:[1,1],iconAnchor:[-offset.x,-offset.y]});
-    L.marker(first.xy,{icon,title,alt:title,zIndexOffset:moving?0:500,riseOnHover:true})
-      .on("click",()=>details(moving?"Estimated travel":first.location,rows)).addTo(markers);
-  }
-  const itinerary=data.filter(included);
-  if(chosen.size){
-    for(const name of chosen){
-      const legs=itinerary.filter(r=>r.name===name);
-      for(let i=1;i<legs.length;i++){
-        const a=legs[i-1],b=legs[i];
-        if(a.xy&&b.xy)L.polyline([a.xy,b.xy],{color:"hsl("+palette(name)+" 58% 35%)",weight:3,
-          dashArray:b.date>date?"5 6":null,opacity:.72,interactive:false}).addTo(markers);
-      }
+    const marker=L.marker(point(0),{icon,title,alt:title,zIndexOffset:show?1200:label==="travel"?600:0,riseOnHover:true})
+      .on("click",()=>details(title.split(" · ").slice(0,label==="travel"?2:1).join(" · "),rows)).addTo(markers);
+    if(moving){
+      if(!chosen.size)L.polyline([a.xy,b.xy],{color:"#386f83",weight:1.4,dashArray:"4 5",opacity:.48,interactive:false}).addTo(markers);
+      flights.push(f=>{
+        const location=point(f);
+        marker.setLatLng(location);
+        if(leader)leader.setLatLngs([location,map.containerPointToLatLng(map.latLngToContainerPoint(location).add(offset))]);
+        if(show&&f>.08)marker.getElement()?.firstChild.classList.replace("show","travel");
+      });
     }
   }
-  const upcoming=itinerary.find(r=>r.date>date);
-  $("route").hidden=!chosen.size;
-  $("route").textContent=upcoming?"Next · "+(upcoming.location||"TBA")+" · "+upcoming.date.slice(5)+" →":"View full itinerary →";
-  $("route").onclick=()=>details("Tour itinerary",itinerary);
-  const missing=current.filter(r=>!r.xy).length;
-  $("summary").textContent=performing.size+(current.some(r=>r.scheduled)?" scheduled":" performing")+" · "+traveling+" estimated in transit";
-  $("note").textContent=(missing?missing+" without coordinates. ":"")+"City centers · Travel is estimated, never GPS.";
-  flights=[];
-  for(const [name,a] of last){
-    const b=next.get(name);
-    if(!a.xy||!b?.xy||String(a.xy)===String(b.xy))continue;
-    const gap=Date.parse(b.date)-Date.parse(a.date);
-    if(gap<=0||gap>7*DAY)continue;
-    flights.push({name,a,b,gap,time});
-  }
+  const now=stops.filter(r=>r.date===date),next=stops.find(r=>r.date>date);
+  const count=data.filter(r=>included(r)&&r.date===date&&!r.unassigned).length;
+  $("route").hidden=!stops.length;
+  $("route").textContent=now.length?now[0].show+(now.length>1?" +"+(now.length-1):"")+" →":next?"Next · "+next.show+" · "+next.date.slice(5)+" →":"Season itinerary →";
+  $("route").onclick=()=>details(now.length?"Today’s shows":"Season stops",now.length?now:stops);
+  $("summary").textContent=count+(now.some(r=>r.scheduled)?" scheduled":" performing")+" · "+traveling+" estimated in transit";
+  const venues=stops.filter(r=>r.venue).length;
+  const cities=stops.filter(r=>r.xy&&!r.venue).length;
+  $("note").textContent=[venues&&venues+" venues",cities&&cities+" city centers",stops.length-venues-cities&&(stops.length-venues-cities)+" unplaced","Travel estimated"].filter(Boolean).join(" · ");
+  if(fraction)for(const move of flights)move(fraction);
   $("prev").disabled=+$("timeline").value===0;
-  $("next").disabled=$("timeline").value===$("timeline").max;
+  $("next").disabled=+$("timeline").value===+$("timeline").max;
   $("play").disabled=+$("timeline").max===0;
-  $("list").disabled=!data.length;
-  if(!data.length){
-    $("summary").textContent="No published appearances for this selection.";
-    $("note").textContent="Choose a different season or circuit.";
-  }
+  $("list").disabled=!stops.length;
+  if(!stops.length){$("summary").textContent="No published appearances for this selection.";$("note").textContent="Choose a different season or circuit.";}
 }
 function position(preferred) {
   stop();
+  indexTour();
   const chosenRows=data.filter(included);
   $("filter").textContent=chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" selected":"All performers";
   start=Date.parse(chosenRows[0]?.date||today);
@@ -191,7 +197,7 @@ async function load(preferred) {
       r.date=iso(Date.parse(r.date)+(c==="BOA"?95:-110)*DAY);
     }
   }
-  performers=[...new Set(data.map(r=>r.name))].sort();
+  performers=[...new Set(data.filter(r=>!r.unassigned).map(r=>r.name))].sort();
   chosen=new Set([...chosen].filter(n=>performers.includes(n)));
   position(preferred);
 }
@@ -213,7 +219,7 @@ async function circuit() {
       read(c==="DCI"?"../data/meta.json":"../data/wgi/meta.json"),
       c==="DCI"?read("../data/upcoming.json").catch(()=>[]):[]]);
     if(stamp!==version)return;
-    announced=schedule.filter(e=>e.date>=today&&e.lineup?.length);
+    announced=schedule.filter(e=>e.date>=today);
     resultYears=new Set(meta.seasons.filter(s=>s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
     years=new Set([...resultYears,...announced.map(e=>e.date.slice(0,4))]);
   }
@@ -240,35 +246,26 @@ function choices(){
 function updateApply(){
   $("apply").textContent=draft.size?"Follow "+draft.size+" selected":"Show everyone";
 }
-let flights=[];
+let flights=[],fraction=0;
 function play(){
   if(timer)return stop();
   if($("next").disabled)chooseDay(0);
   $("play").textContent="Ⅱ"; $("play").setAttribute("aria-label","Pause tour");
-  let last=performance.now(),fraction=0;
+  let last=performance.now();
   function tick(now){
     fraction+=Math.min(100,now-last)*speed/1050;
     last=now;
     if(fraction>=1){
-      fraction-=1;
+      fraction=0;
       chooseDay(+$("timeline").value+1);
       if($("next").disabled)return stop();
     }
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      for(const f of flights){
-        const t=(f.time+fraction*DAY-Date.parse(f.a.date))/f.gap;
-        const xy=f.a.xy.map((v,i)=>v+(f.b.xy[i]-v)*t);
-        if(!f.dot){
-          const color="hsl("+palette(f.name)+" 65% 35%)";
-          f.line=L.polyline([f.a.xy,xy],{color,weight:3,opacity:.7,interactive:false}).addTo(markers);
-          f.dot=L.circleMarker(xy,{radius:6,weight:2,color:"white",fillColor:color,fillOpacity:1,interactive:false}).addTo(markers);
-        }
-        f.dot.setLatLng(xy);f.line.setLatLngs([f.a.xy,xy]);
-      }
+      for(const move of flights)move(fraction);
     }
     timer=requestAnimationFrame(tick);
   }
-  timer=requestAnimationFrame(tick);
+  timer=requestAnimationFrame(tick);draw();
 }
 async function init(){
   const [atlas,places]=await Promise.all([read("atlas.json"),read("cities.json")]);
@@ -296,11 +293,11 @@ async function init(){
   };
   $("speed").onclick=()=>{speed=speed === 4 ? 0.5 : speed * 2;$("speed").textContent=speed+"×";};
   $("play").onclick=play;
-  $("timeline").oninput=()=>{stop();draw();};
+  $("timeline").oninput=()=>{fraction=0;stop();draw();};
   $("prev").onclick=()=>{stop();chooseDay(+$("timeline").value-1);};
   $("next").onclick=()=>{stop();chooseDay(+$("timeline").value+1);};
   $("fit").onclick=resetView;
-  $("list").onclick=()=>details(current.length?"On this date":"Tour stops",current.length?current:data.filter(included));
+  $("list").onclick=()=>details("Season stops",stops);
   document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
   await circuit();
 }

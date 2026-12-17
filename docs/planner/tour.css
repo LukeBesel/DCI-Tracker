@@ -51,3 +51,20 @@ label input,textarea{display:block;width:100%;border:1px solid #bac8d1;margin-to
 #demo{width:max-content;margin:8px auto;padding:5px 11px;border-radius:18px;font-size:11px;color:white;font-weight:800;background:#153559;letter-spacing:1px}
 .leaflet-marker-icon.tour-marker{cursor:pointer}
 #filter:before{content:'⌕  ';font-size:18px}
+.pin.first,.pin.last{opacity:.84;transform:translate(-50%,-50%) scale(.78)}
+.pin.first b,.pin.last b{border:2px dashed #fff}
+.pin.show b,.pin.travel b{border:2px solid white}
+.pin b.extra{background:#17334b;color:white}
+.pin.travel span{display:none}
+.pin.show span{pointer-events:none}
+.stop a{display:inline-block;font-weight:700;margin:6px 10px 6px 0;color:#096459}
+#route{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#note{font-size:11px}
+
+.pin b{min-width:26px;max-width:30px;padding:0 3px}
+.pin b img{padding:1px;border-radius:50%}
+.pin.first b,.pin.last b{border-color:#94bec5}
+.pin.show b{box-shadow:0 0 0 1.5px #f0ad30,0 2px 7px #14284466}
+.pin.show span{margin-top:3px}
+#summary{font-size:13px}
+#note{line-height:1.35}

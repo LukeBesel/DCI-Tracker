@@ -65,6 +65,18 @@ def parse_event_page(url: str, html: str) -> dict | None:
             ev["location"] = t
             break
 
+    # Match the venue's directions link. DCI uses placeholder coordinates
+    # even when an address is explicitly TBA, so require both.
+    addr = soup.find("address")
+    link = soup.select_one('a[href*="google.com/maps/dir/"]')
+    if addr and link:
+        address = norm_space(addr.get_text(" ", strip=True))
+        pair = re.search(r"/(-?\d+\.\d+),(-?\d+\.\d+)/?(?:[?#].*)?$", link["href"])
+        if address and not re.search(r"to be announced|\bTBA\b|to be determined", address, re.I) and pair:
+            lat, lon = map(float, pair.groups())
+            if 18 <= lat <= 72 and -170 <= lon <= -60:
+                ev["venue"] = address
+                ev["coordinates"] = [lat, lon]
     body_txt = soup.get_text(" ", strip=True)
     dm = DATE_PAT.search(body_txt)
     if dm:
