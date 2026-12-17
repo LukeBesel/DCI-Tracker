@@ -1277,3 +1277,18 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
 .preview #updated, .preview #pushBtn { display:none; }
 .preview .brandwrap { margin-right:auto; }
 @media(max-width:380px){.sample-banner{font-size:10px}.preview .topbar{top:27px}}
+
+/* System fonts vary across phones. Give navigation priority over timestamps. */
+@media (max-width: 760px) {
+  .topbar .updated { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar .brandwrap .brand { font-size:clamp(15px,4.5vw,18px); }
+  .topbar .brandwrap[data-mode^="wgi:"] .brand { font-size:clamp(12px,3.5vw,16px); }
+}
+@media (max-width: 380px) {
+  .topbar #updated { display:none; }
+  .topbar .brandwrap { margin-right:auto; }
+  .topbar .brandwrap .brand { font-size:15px; gap:4px; }
+  .topbar .brandwrap .brand svg:first-child { width:24px; }
+  .topbar .brandwrap[data-mode^="wgi:"] .brand { font-size:12px; }
+  .topbar #statsBtn { width:32px; }
+}
