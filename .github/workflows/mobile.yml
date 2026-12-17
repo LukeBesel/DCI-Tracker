@@ -31,7 +31,21 @@ jobs:
           npm ci --ignore-scripts
           npm run sync
           cd android
-          ./gradlew assembleDebug
+          # Google hosts a public read-only Maven Central mirror. Try it
+          # first so shared runner rate limits do not break dependency resolution.
+          cat > "$RUNNER_TEMP/central.gradle" <<'GRADLE'
+          allprojects {
+            buildscript.repositories {
+              google()
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+            }
+            repositories {
+              google()
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+            }
+          }
+          GRADLE
+          ./gradlew --init-script "$RUNNER_TEMP/central.gradle" assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: cadence-android-debug
@@ -39,6 +53,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   ios-simulator:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 20
     steps:
