@@ -2,7 +2,7 @@ name: Cadence mobile test build
 on:
   workflow_dispatch:
   push:
-    branches: [cadence-launch-prep]
+    branches: [main, cadence-launch-prep]
     paths: ['mobile/**', 'docs/planner/**', '.github/workflows/mobile.yml']
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Build fictional preview for device testing
+      - name: Build Cadence with real results for device testing
         working-directory: mobile
         run: |
           npm ci --ignore-scripts
