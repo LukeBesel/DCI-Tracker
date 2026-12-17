@@ -1,6 +1,6 @@
 # Cadence launch guide
 
-**Current decision — hold commercial launch.** The [public web app](https://lukebesel.github.io/DCI-Tracker/) runs a fictional demonstration generated from scratch by scripts/build_preview.py. Results collection is on hold. The billing prototype runs only on your computer. No live price, business account, app store listing or new hosting has been created.
+**Free results site restored. Commercial release pending.** [Cadence](https://lukebesel.github.io/DCI-Tracker/) serves validated results from docs. The season workflow requests updates twice an hour. Coverage depends on the providers. Direct CompetitionSuite recap collection is disabled by default. DCI directory images are external references with initials as fallback. Source and commercial permissions remain unresolved. The separate [account sandbox](accounts/README.md) is not a live storefront. Older preview and shutdown instructions below describe the initial review.
 
 ## Install the existing app
 
@@ -41,7 +41,7 @@ Keep a register with each provider, allowed uses, written approval, expiry, rate
 | Proposed offer | Features |
 | --- | --- |
 | Free | Tour map, playback at every speed, performer search, multi-select, favorites, installation and cleared scores. |
-| Cadence Plus · US$4.99 annually | Separate test planner with multiple show nights, travel buffers, printable itineraries and calendar reminders. Entries are saved in the current browser only. |
+| Cadence Plus · US$4.99 annually | Private synced plans, travel buffers, conflict warnings, printable itineraries and calendar reminders. The separate local demo saves only in this browser. |
 
 At 100 subscribers gross annual revenue would be $499 before payment fees, refunds, tax, licenses and hosting. Compare actual [Stripe pricing](https://stripe.com/pricing) and store fees before committing. Avoid a paid launch if the license and support costs exceed plausible revenue.
 

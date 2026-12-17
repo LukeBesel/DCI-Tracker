@@ -73,7 +73,7 @@ Deno.serve(async req => {
     const {data:account,error:lookup}=await accounts().select("customer_id").eq("user_id",user.id).maybeSingle();
     if(lookup)throw lookup;
     let customer=account?.customer_id;
-    const back=origin+"/account";
+    const back=origin+"/account/";
     if(!customer){
       if(action!=="checkout")return reply({error:"No billing account"},404);
       const created=await stripe.customers.create({email:user.email,metadata:{user:user.id}},
@@ -84,7 +84,7 @@ Deno.serve(async req => {
       if(error)return reply({error:"Account setup pending. Retry."},409);
     }
     if(action==="portal"){
-      const portal=await stripe.billingPortal.sessions.create({customer,return_url:back});
+      const portal=await stripe.billingPortal.sessions.create({customer,configuration:env("STRIPE_TEST_PORTAL")||undefined,return_url:back});
       return reply({url:portal.url});
     }
     const sub=await refresh(customer);

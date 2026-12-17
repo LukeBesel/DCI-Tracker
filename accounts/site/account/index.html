@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cadence Plus · My season</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;padding:28px 18px 80px;background:#f1f5f5;color:#132941;font:16px/1.55 system-ui}
+header,section,article{padding:clamp(18px,4vw,32px);border-radius:22px;margin:16px 0;background:white}
+header{background:linear-gradient(120deg,#10223d,#104d57);color:white}header b{letter-spacing:.15em;color:#85eacb;font-size:13px}h1{font-size:clamp(32px,6vw,54px);line-height:1.06;letter-spacing:-.045em;margin:20px 0}h2,p{margin:6px 0 15px}header p{max-width:58ch;color:#d8e8ed}
+button,input,textarea{font:inherit;padding:12px 16px;border-radius:11px;border:1px solid #bdcbd2;max-width:100%;margin:5px 0 12px}
+input,textarea{display:block;width:100%}button{background:#096458;color:white;cursor:pointer;font-weight:670;border:none}button:disabled{opacity:.55;cursor:default}button.secondary,article button{background:#eaf1f3;color:#182e43}label,small{font-size:14px;font-weight:600}article{border-left:5px solid #17a78d;overflow-wrap:anywhere}article p{white-space:pre-wrap}
+#message{background:#fff4cb;padding:12px;border-radius:12px}#message:empty{display:none}
+@media print{header,button,form,#message,#controls,#login,#status{display:none}article{break-inside:avoid}}
+</style>
+<header><b>CADENCE &nbsp; / &nbsp; PLUS &nbsp; · &nbsp; SANDBOX</b>
+<h1>Make every step-off.</h1>
+<p>Plan the whole season with your family. See when to leave, keep parking and seat notes together, and take departure reminders into your calendar.</p>
+<strong>US$4.99 per year</strong> · Annual renewal until canceled
+<p>Test mode only. No real charges. Scores, favorites and tour playback stay free.</p></header>
+<div id="message" role="status"></div>
+<section id="login"><h2>My season</h2><form id="send"><label>Email<input id="email" type="email" autocomplete="email" required></label><button>Email me a sign-in code</button></form>
+<form id="check" hidden><label>Code from email<input id="code" inputmode="numeric" autocomplete="one-time-code" required></label><button>Sign in</button></form></section>
+<section id="controls" hidden><p id="status"></p>
+<button id="checkout" hidden>Test annual checkout · $4.99</button>
+<button id="portal" hidden>Manage or cancel</button>
+<button id="refresh" class="secondary">Refresh access</button>
+<button id="logout" class="secondary">Sign out</button></section>
+<section id="editor" hidden><h2>Plan a show night</h2>
+<p>Times use this device’s time zone. Include parking, walking and warmups in your travel buffer.</p>
+<form id="plan">
+<label>Show or performer<input name="title" maxlength="80" required></label>
+<label>Start time<input name="time" type="datetime-local" required></label>
+<label>Minutes to allow before start<input name="travel" type="number" min="1" max="1440" value="60" required></label>
+<label>Meeting place<input name="location" maxlength="120" required></label>
+<label>Parking, seats and notes<textarea name="notes" maxlength="600"></textarea></label>
+<button>Save across devices</button></form></section>
+<div id="saved" hidden><h2>My itinerary</h2><div id="season"></div>
+<button id="calendar">Export calendar with departure alerts</button>
+<button id="print" class="secondary">Print or save PDF</button>
+<button id="delete" class="secondary">Delete entire itinerary</button></div>
+<script src="account.js"></script></html>

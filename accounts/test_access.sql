@@ -8,6 +8,15 @@ set local role authenticated;
 set local request.jwt.claim.sub='9f4a9918-60ea-4160-97e6-b7b30c2d0e01';
 insert into public.viewer_settings (preferences) values ('{"theme":"dark"}');
 insert into public.season_plans (shows) values ('[]');
+do $rev$
+declare previous uuid;
+begin
+ select revision into previous from public.season_plans;
+ update public.season_plans set shows='[{}]' where revision=previous;
+ if not found then raise exception 'write failed'; end if;
+ update public.season_plans set shows='[]' where revision=previous;
+ if found then raise exception 'stale write'; end if;
+end $rev$;
 set local request.jwt.claim.sub='9f4a9918-60ea-4160-97e6-b7b30c2d0e02';
 do $checks$
 begin
