@@ -6240,22 +6240,6 @@
   "_seen": "2026-12-17"
  },
  {
-  "url": "https://www.dci.org/events/2027-show-of-shows/",
-  "name": "Show of Shows",
-  "location": "Rockford, IL",
-  "date_display": "July 2, 2027",
-  "date": "2027-07-02",
-  "lineup": [
-   "Blue Stars",
-   "Colt Cadets",
-   "Colts",
-   "Columbus Saints",
-   "Eclipse",
-   "Madison Scouts"
-  ],
-  "_seen": "2026-12-17"
- },
- {
   "url": "https://www.dci.org/events/2027-dci-new-hampshire/",
   "name": "DCI New Hampshire",
   "location": "TBA, NH",
@@ -6270,6 +6254,22 @@
    "Raiders",
    "Spartans",
    "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-show-of-shows/",
+  "name": "Show of Shows",
+  "location": "Rockford, IL",
+  "date_display": "July 2, 2027",
+  "date": "2027-07-02",
+  "lineup": [
+   "Blue Stars",
+   "Colt Cadets",
+   "Colts",
+   "Columbus Saints",
+   "Eclipse",
+   "Madison Scouts"
   ],
   "_seen": "2026-12-17"
  },
@@ -6290,22 +6290,6 @@
   "_seen": "2026-12-17"
  },
  {
-  "url": "https://www.dci.org/events/2027-northwest-youth-music-games-portland/",
-  "name": "Northwest Youth Music Games Portland",
-  "location": "Portland, OR",
-  "date_display": "July 9, 2027",
-  "date": "2027-07-09",
-  "lineup": [
-   "Blue Knights",
-   "Columbians",
-   "Gems",
-   "Seattle Cascades",
-   "The Battalion",
-   "Troopers"
-  ],
-  "_seen": "2026-12-17"
- },
- {
   "url": "https://www.dci.org/events/2027-drums-across-the-smokies/",
   "name": "Drums Across the Smokies",
   "location": "Sevierville, TN",
@@ -6318,6 +6302,22 @@
    "Music City",
    "Spartans",
    "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-northwest-youth-music-games-portland/",
+  "name": "Northwest Youth Music Games Portland",
+  "location": "Portland, OR",
+  "date_display": "July 9, 2027",
+  "date": "2027-07-09",
+  "lineup": [
+   "Blue Knights",
+   "Columbians",
+   "Gems",
+   "Seattle Cascades",
+   "The Battalion",
+   "Troopers"
   ],
   "_seen": "2026-12-17"
  },
@@ -6390,6 +6390,24 @@
   "_seen": "2026-12-17"
  },
  {
+  "url": "https://www.dci.org/events/2027-dci-little-rock/",
+  "name": "DCI Little Rock",
+  "location": "Little Rock, AR",
+  "date_display": "July 17, 2027",
+  "date": "2027-07-17",
+  "lineup": [
+   "Carolina Crown",
+   "Les Stentors",
+   "Music City",
+   "Santa Clara Vanguard",
+   "Sky Ryders",
+   "Spartans",
+   "Spirit of Atlanta",
+   "Zephyrus"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
   "url": "https://www.dci.org/events/2027-drums-along-the-rockies/",
   "name": "Drums Along the Rockies",
   "location": "Fort Collins, CO",
@@ -6407,24 +6425,6 @@
    "The Academy",
    "The Battalion",
    "Troopers"
-  ],
-  "_seen": "2026-12-17"
- },
- {
-  "url": "https://www.dci.org/events/2027-dci-little-rock/",
-  "name": "DCI Little Rock",
-  "location": "Little Rock, AR",
-  "date_display": "July 17, 2027",
-  "date": "2027-07-17",
-  "lineup": [
-   "Carolina Crown",
-   "Les Stentors",
-   "Music City",
-   "Santa Clara Vanguard",
-   "Sky Ryders",
-   "Spartans",
-   "Spirit of Atlanta",
-   "Zephyrus"
   ],
   "_seen": "2026-12-17"
  },
@@ -6520,6 +6520,23 @@
   "_seen": "2026-12-17"
  },
  {
+  "url": "https://www.dci.org/events/2027-dci-birmingham/",
+  "name": "DCI Birmingham",
+  "location": "Birmingham, AL",
+  "date_display": "July 30, 2027",
+  "date": "2027-07-30",
+  "lineup": [
+   "Atlanta CV",
+   "Blue Knights",
+   "Fusion Core",
+   "Mandarins",
+   "Memphis Blues",
+   "Spartans",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
   "url": "https://www.dci.org/events/2027-drums-on-parade/",
   "name": "Drums on Parade",
   "location": "Madison, WI",
@@ -6535,23 +6552,6 @@
    "Santa Clara Vanguard",
    "Seattle Cascades",
    "The Cavaliers"
-  ],
-  "_seen": "2026-12-17"
- },
- {
-  "url": "https://www.dci.org/events/2027-dci-birmingham/",
-  "name": "DCI Birmingham",
-  "location": "Birmingham, AL",
-  "date_display": "July 30, 2027",
-  "date": "2027-07-30",
-  "lineup": [
-   "Atlanta CV",
-   "Blue Knights",
-   "Fusion Core",
-   "Mandarins",
-   "Memphis Blues",
-   "Spartans",
-   "Troopers"
   ],
   "_seen": "2026-12-17"
  },
@@ -6578,25 +6578,6 @@
   "_seen": "2026-12-17"
  },
  {
-  "url": "https://www.dci.org/events/2027-summer-music-games-in-cincinnati/",
-  "name": "Summer Music Games in Cincinnati",
-  "location": "Cincinnati, OH",
-  "date_display": "August 3, 2027",
-  "date": "2027-08-03",
-  "lineup": [
-   "Cincinnati Tradition",
-   "Colt Cadets",
-   "Columbus Saints",
-   "Crossmen",
-   "Gold",
-   "Madison Scouts",
-   "Phantom Regiment",
-   "The Cavaliers",
-   "Troopers"
-  ],
-  "_seen": "2026-12-17"
- },
- {
   "url": "https://www.dci.org/events/2027-dci-annapolis/",
   "name": "DCI Annapolis",
   "location": "Annapolis, MD",
@@ -6613,6 +6594,25 @@
    "Santa Clara Vanguard",
    "Seattle Cascades",
    "Spartans"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-summer-music-games-in-cincinnati/",
+  "name": "Summer Music Games in Cincinnati",
+  "location": "Cincinnati, OH",
+  "date_display": "August 3, 2027",
+  "date": "2027-08-03",
+  "lineup": [
+   "Cincinnati Tradition",
+   "Colt Cadets",
+   "Columbus Saints",
+   "Crossmen",
+   "Gold",
+   "Madison Scouts",
+   "Phantom Regiment",
+   "The Cavaliers",
+   "Troopers"
   ],
   "_seen": "2026-12-17"
  },
@@ -6673,6 +6673,27 @@
   "_seen": "2026-12-17"
  },
  {
+  "url": "https://www.dci.org/events/2027-dci-kentucky/",
+  "name": "DCI Kentucky",
+  "location": "TBA, KY",
+  "date_display": "August 9, 2027",
+  "date": "2027-08-09",
+  "lineup": [
+   "Atlanta CV",
+   "Blue Knights",
+   "Cincinnati Tradition",
+   "Heat Wave",
+   "Hurricanes",
+   "Impulse",
+   "Mandarins",
+   "Phantom Regiment",
+   "Spirit of Atlanta",
+   "The Cavaliers",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
   "url": "https://www.dci.org/events/2027-innovations-in-brass/",
   "name": "Innovations In Brass",
   "location": "Akron, OH",
@@ -6694,27 +6715,6 @@
    "Rogues Hollow Regiment",
    "Santa Clara Vanguard",
    "The Blue Way Middle School Honor Band"
-  ],
-  "_seen": "2026-12-17"
- },
- {
-  "url": "https://www.dci.org/events/2027-dci-kentucky/",
-  "name": "DCI Kentucky",
-  "location": "TBA, KY",
-  "date_display": "August 9, 2027",
-  "date": "2027-08-09",
-  "lineup": [
-   "Atlanta CV",
-   "Blue Knights",
-   "Cincinnati Tradition",
-   "Heat Wave",
-   "Hurricanes",
-   "Impulse",
-   "Mandarins",
-   "Phantom Regiment",
-   "Spirit of Atlanta",
-   "The Cavaliers",
-   "Troopers"
   ],
   "_seen": "2026-12-17"
  },
