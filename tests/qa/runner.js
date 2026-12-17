@@ -901,7 +901,7 @@ section("captions is a tab of its own", async (browser, base) => {
   const wgiTabs = await visible();
   if (!wgiTabs.some(t => t.label === "Captions")) bad("WGI has caption data but no Captions tab");
   for (const t of wgiTabs)
-    if (t.label === "Map" ? !t.href.includes("c=WGI") : !/^#\/wgi/.test(t.href)) bad(`WGI nav tab "${t.label}" points outside the circuit (${t.href})`);
+    if (t.label === "Community" ? !t.href.includes("mode=wgi") : t.label === "Map" ? !t.href.includes("c=WGI") : !/^#\/wgi/.test(t.href)) bad(`WGI nav tab "${t.label}" points outside the circuit (${t.href})`);
 
   if (page._errs.length) bad(page._errs[0]);
   await ctx.close();

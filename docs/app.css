@@ -1292,3 +1292,27 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
   .topbar .brandwrap[data-mode^="wgi:"] .brand { font-size:12px; }
   .topbar #statsBtn { width:32px; }
 }
+.social{max-width:740px;margin:0 auto;overflow-wrap:anywhere}
+.socialHero{background:linear-gradient(115deg,#112445 12%,#105854);color:white;border-radius:22px;padding:24px;margin:16px 0}
+.socialHero h1{color:white;font-size:clamp(28px,6vw,42px);letter-spacing:-.045em;line-height:1.1;margin:12px 0}
+.socialHero small{color:#9cebd7;letter-spacing:.12em;font-weight:750}
+.social .card{margin:14px 0;padding:18px}
+.social input:not([type=checkbox]),.social select,.social button{background:var(--card,#fff);color:var(--ink,#16233d);border:1px solid #8499a780;min-height:44px;border-radius:12px;padding:10px 12px;font:inherit;min-width:0;max-width:100%}
+.social input:not([type=checkbox]){width:100%;display:block;margin:6px 0 12px}
+.social button{font-weight:680;background:#0b6a60;color:#fff;cursor:pointer}
+.social button[data-busy]{opacity:.65}
+.social .socialHero button,.social .watch button{background:white;color:#112445}
+.social .socialHero button:first-child{background:#ffca57}
+.social .actions,.social .feedbar,.social .line{display:flex;align-items:center;gap:8px;margin:10px 0}
+.social .actions{flex-wrap:wrap;font-size:14px}
+.social .feedbar select,.social .feedbar input{flex:1;margin:0}
+.social .line{justify-content:space-between;border-bottom:1px solid #8291ac3d;padding:8px 0;font-variant-numeric:tabular-nums}
+.social [hidden]{display:none!important}
+.social summary,.social .source{font-weight:650;cursor:pointer;padding:10px 0}
+.social .source{display:inline-block;font-size:14px}
+.social label{display:block;margin:14px 0}
+.social #notice:not(:empty){padding:12px;background:#fff2c3;color:#583717;border-radius:14px}
+.social .watch{display:grid;place-items:center;background:#0f223b center/cover;aspect-ratio:16/9;border-radius:15px;overflow:hidden}
+.social .watch video,.social .watch iframe{width:100%;height:100%;max-height:70vh;border:0}
+.social #myGroups button{margin:5px 4px}
+@media(max-width:700px){#nav a{font-size:clamp(8px,2.4vw,11px)}#nav a[data-route=community],#nav a[data-route=rankings]{flex:1.3}}

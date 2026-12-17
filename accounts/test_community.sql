@@ -1,0 +1,31 @@
+begin;
+insert into auth.users(id) values ('aaa10000-0000-4000-8000-000000000001'),('aaa10000-0000-4000-8000-000000000002');
+set local role authenticated;
+set local request.jwt.claim.sub='aaa10000-0000-4000-8000-000000000001';
+do $$
+declare g uuid;code uuid;v uuid;
+begin
+ insert into public.tour_groups(title) values ('QA group') returning id,invite into g,code;
+ insert into public.tour_clips(nickname,corps,caption,group_id,youtube) values('tester','Test','private',g,'aaaaaaaaaaa') returning id into v;
+ perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000002',true);
+ perform public.request_tour_group(code,'requester');
+ update public.tour_members set approved=true where group_id=g;
+ if found or exists(select from public.tour_feed(g)) or exists(select from public.tour_clips where id=v) then raise exception 'pending access';end if;
+ begin
+  insert into public.tour_clips(nickname,corps,caption,group_id,youtube) values('tester','Test','private',g,'aaaaaaaaaaa');
+  raise exception 'unauthorized upload';
+ exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000001',true);
+ update public.tour_members set approved=true where group_id=g;
+ perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000002',true);
+ insert into public.tour_likes(clip_id) values(v);
+ if not exists(select from public.tour_feed(g,'Test',true) where likes=1 and liked) or exists(select from public.tour_feed() where id=v) then raise exception 'feed isolation';end if;
+ insert into public.tour_clips(nickname,corps,caption,group_id) values('tester','Test','uploaded',g) returning id into v;
+ if not cadence_private.can_upload_clip(v::text) then raise exception 'upload blocked';end if;
+ delete from public.tour_members where group_id=g;
+ if exists(select from public.tour_feed(g)) or cadence_private.can_view_clip(v::text) then raise exception 'removed member';end if;
+end $$;
+reset role;
+set local role anon;
+select count(*) as public_rows from public.tour_feed();
+rollback;

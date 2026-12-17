@@ -6,7 +6,7 @@ const meta=JSON.parse(readFileSync('../docs/data/meta.json'));
 if(!meta.seasons.length || meta.source?.name==="Fictional sample results")throw Error("Missing real results");
 if(existsSync("www")) renameSync("www",mkdtempSync("./.previous-")+"/www");
 cpSync('../docs','www',{recursive:true});
-for(const path of ['www/app.js','www/planner/tour.js']){
+for(const path of ['www/app.js','www/planner/tour.js','www/social.js']){
   const code=readFileSync(path,'utf8');
   const fetchData=`async function latestScoreFile(path,options){
     const timeout=new AbortController();
@@ -18,8 +18,8 @@ for(const path of ['www/app.js','www/planner/tour.js']){
     } catch {} finally {clearTimeout(timer);}
     return fetch(path,options);
   }\n`;
-  const updated=path.includes("tour.js")?code.replace('await fetch(url)','await (url.startsWith("../data/")?latestScoreFile(url):fetch(url))'):
-    code.replaceAll('fetch("data/','latestScoreFile("data/');
+  const updated=path.includes("tour.js")?code.replace('await fetch(url)','await ((url.startsWith("../data/")||url==="../boa.json")?latestScoreFile(url):fetch(url))'):
+    code.replaceAll('fetch("data/','latestScoreFile("data/').replaceAll('fetch("boa.json")','latestScoreFile("boa.json")');
   if(updated===code)throw Error("Mobile data integration changed");
   writeFileSync(path,fetchData+updated);
 }

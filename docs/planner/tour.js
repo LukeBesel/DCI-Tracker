@@ -14,7 +14,7 @@ const map = L.map("map",{zoomControl:false,minZoom:2,maxZoom:12,zoomSnap:.25,
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 map.attributionControl.addAttribution("Census Bureau · Natural Earth");
 const markers = L.layerGroup().addTo(map);
-let announced=[], resultYears=new Set();
+let boa=[],announced=[], resultYears=new Set();
 let cities,names,data=[],current=[],start=0,timer,version=0,demo,speed=2;
 let chosen=new Set(),draft=new Set(),performers=[],sample=false;
 const included=row=>!chosen.size||chosen.has(row.name);
@@ -46,7 +46,7 @@ function details(title,rows) {
     const block=document.createElement("div"); block.className="stop";
     block.innerHTML='<strong>'+esc(row.name)+'</strong><br>'+esc(row.venue||row.location||"Location unavailable")+
       '<small>'+esc(row.date)+" · "+esc(row.note||"Tour stop")+'</small>';
-    if(row.url?.startsWith("https://www.dci.org/")){
+    if(row.url?.startsWith("https://www.dci.org/")||row.url?.startsWith("https://marching.musicforall.org/")){
       const link=document.createElement("a");link.href=row.url;link.target="_blank";link.rel="noopener";
       link.textContent="Official show ↗";block.append(link);
     }
@@ -169,7 +169,7 @@ function position(preferred) {
   stop();
   indexTour();
   const chosenRows=data.filter(included);
-  $("filter").textContent=chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" selected":"All performers";
+  $("filter").textContent=!performers.length?"Lineups pending":chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" selected":"All performers";
   start=Date.parse(chosenRows[0]?.date||today);
   const end=Date.parse(chosenRows.at(-1)?.date||today);
   $("timeline").max=(end-start)/DAY;
@@ -185,7 +185,7 @@ async function load(preferred) {
   const stamp=++version;
   const year=$("year").value;
   const wgi=$("circuit").value==="WGI";
-  const shows=sample?demo[year]:resultYears.has(year)?await read("../data/"+(wgi?"wgi/":"")+"seasons/"+year+".json"):[];
+  const shows=sample?demo[year]:$("circuit").value==="BOA"?boa.filter(e=>e.date.startsWith(year)):resultYears.has(year)?await read("../data/"+(wgi?"wgi/":"")+"seasons/"+year+".json"):[];
   if(!sample&&wgi&&query.get("d"))for(const e of shows)
     e.classes=e.classes.filter(cl=>cl.division===query.get("d"));
   if(stamp!==version)return;
@@ -198,6 +198,7 @@ async function load(preferred) {
     }
   }
   performers=[...new Set(data.filter(r=>!r.unassigned).map(r=>r.name))].sort();
+  $("filter").disabled=!performers.length;
   chosen=new Set([...chosen].filter(n=>performers.includes(n)));
   position(preferred);
 }
@@ -214,7 +215,13 @@ async function circuit() {
   let years=new Set();
   announced=[]; resultYears=new Set();
   if(sample)years=new Set(Object.keys(demo));
-  else if(c!=="BOA"){
+  else if(c==="BOA"){
+    const content=await read("../boa.json");
+    if(stamp!==version)return;
+    boa=content.results;
+    announced=content.schedule.filter(e=>e.date);
+    years=new Set([...boa,...announced].map(e=>e.date.slice(0,4)));
+  }else{
     const [meta,schedule]=await Promise.all([
       read(c==="DCI"?"../data/meta.json":"../data/wgi/meta.json"),
       c==="DCI"?read("../data/upcoming.json").catch(()=>[]):[]]);
@@ -223,13 +230,13 @@ async function circuit() {
     resultYears=new Set(meta.seasons.filter(s=>s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
     years=new Set([...resultYears,...announced.map(e=>e.date.slice(0,4))]);
   }
-  $("year").disabled=$("filter").disabled=!years.size;
+  $("year").disabled=!years.size;
   $("demo").hidden=!sample&&c==="DCI";
-  $("demo").textContent=sample?"FICTIONAL TOUR · PREVIEW":c==="BOA"?"BOA schedule unavailable":"WGI · Use the list for shows without locations";
+  $("demo").textContent=sample?"FICTIONAL TOUR · PREVIEW":c==="BOA"?"BOA · Dated stops only":"WGI · Use the list for shows without locations";
   for(const y of [...years].sort().reverse()) $("year").add(new Option(y,y));
-  const requested=query.get("year");
+  const requested=c===initial?query.get("year"):null;
   if(years.has(requested))$("year").value=requested;
-  await load(query.get("date"));
+  await load(c===initial?query.get("date"):null);
 }
 function choices(){
   const term=$("search").value.trim().toLowerCase();

@@ -30,6 +30,9 @@ jobs:
       - run: pip install -r scraper/requirements.txt
       - name: Run update scrape
         run: bash scraper/run_all.sh update
+      - name: Refresh BOA schedule and new finals
+        run: |
+          if [ "$(date -u +%H)" = "12" ]; then timeout 240 python scraper/boa.py || echo "::warning::BOA update unavailable"; fi
       - name: Commit results
         if: always()
         run: |
@@ -37,7 +40,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           # 1) commit ONLY scrape inputs (data/). docs/data is a build product:
           #    it must never be merged — it is rebuilt from merged inputs below.
-          git add -A data
+          git add -A data docs/boa.json
           git diff --cached --quiet || git commit -m "Data update: $(date -u +'%F %H:%M') UTC (inputs)"
           # the scrape-time build left docs/data modified in the working tree;
           # drop those changes (docs/data regenerates from merged inputs below)

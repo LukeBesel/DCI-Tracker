@@ -14,3 +14,12 @@ test('summer announcements retain future lineups, suppress ceremony labels and y
   assert.equal(merged[0].scheduled,false);
   assert.equal(appearances('2026',[],[show],()=>null).length,0);
 });
+test("venue coordinates take precedence, shows without lineups stay listed",()=>{
+ const event={name:"Finals",date:"2027-08-14",location:"Indianapolis, IN",coordinates:[39.76,-86.16],venue:"Lucas Oil Stadium"};
+ const [pending]=appearances("2027",[],[event],()=>null);
+ assert.ok(pending.unassigned);
+ assert.deepEqual(pending.xy,event.coordinates);
+ const [row]=appearances("2027",[],[{...event,lineup:["A"]}],()=>[0,0]);
+ assert.deepEqual(row.xy,event.coordinates);
+ assert.equal(row.show,event.name);
+});

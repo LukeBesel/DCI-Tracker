@@ -741,8 +741,8 @@
      back at the DCI views. The hrefs are rewritten rather than duplicated so
      every deep link keeps working. */
   const NAV_MODE = {
-    boa: { rankings: ["#/boa", "BOA"], events: null,
-           corps: null, captions: null, data: null },
+    boa: { rankings: ["#/boa", "Finals"], events: "#/boa/shows",
+           corps: ["#/boa/bands","Bands"], captions: null, data: null },
     dci: { rankings: "#/", events: "#/events", corps: ["#/corps", "Corps"],
            captions: "#/captions", data: "#/stats" },
     // WGI's Captions tab is served by the verified recaps (scrape_wgi_recaps)
@@ -756,6 +756,7 @@
     const qs = d ? `?d=${encodeURIComponent(d)}` : "";
     const map = NAV_MODE[wgi ? "wgi" : m.id];
     document.querySelectorAll("#nav a, #statsBtn").forEach(a => {
+      if(a.dataset.route==="community"){a.href="#/community?mode="+encodeURIComponent(m.id);return;}
       if (a.dataset.route === "map") {
         const circuit = wgi ? "WGI" : m.id.toUpperCase();
         const query = new URLSearchParams({c: circuit, from: "app"});
@@ -1545,7 +1546,7 @@
       })),
     ] },
     { group: "Marching Band", items: [
-      { id: "boa", label: "BOA", desc: "Tour preview · scores unavailable",
+      { id: "boa", label: "BOA", desc: "Finals, bands and 2027 schedule",
         hash: "#/boa", mark: "BOA", suffix: " - BOA" },
     ] },
   ];
@@ -1553,6 +1554,7 @@
 
   // which mode the current URL is in
   function currentMode() {
+    if(location.hash.startsWith("#/community"))return ALL_MODES.find(m=>m.id===new URLSearchParams(location.hash.split("?")[1]).get("mode"))||ALL_MODES[0];
     if (/^#\/boa\b/.test(location.hash)) return ALL_MODES.find(m => m.id === "boa");
     if (!/^#\/wgi\b/.test(location.hash)) return ALL_MODES[0];
     const d = new URLSearchParams((location.hash.split("?")[1] || "")).get("d");
@@ -1613,7 +1615,7 @@
   // The footer credits whoever's scores are actually on screen — crediting
   // DCI.org under a page of WGI results would be plainly wrong.
   const CREDIT = {
-    boa: "Independent preview · No Bands of America scores or schedules",
+    boa: `Independent coverage · <a href="https://marching.musicforall.org/results/">Bands of America / Music for All</a>`,
     "": `Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · refreshed several times an hour · minute-by-minute on show nights`,
     wgi: `Scores from <a href="https://www.wgi.org/scores/" rel="noopener">WGI</a> · WGI competes January–May`,
   };
@@ -5161,13 +5163,10 @@
 
   /* ============ router ============ */
   const routes = [
-    [/^#\/boa$/, () => {
-      setNav("rankings");
-      app.innerHTML = `<h1 class="page">Bands of America</h1>
-        <section class="card boa-plan"><div class="kicker">Tour replay</div>
-        <h2>Find your band’s next competition</h2>
-        <p>Cadence doesn’t have a BOA feed yet. See the official schedule and results at Music for All.</p>
-        <a class="plan-link" href="https://marching.musicforall.org/">Visit Bands of America →</a></section>`;
+    [/^#\/community(?:\?.*)?$/,()=>{setNav("community");return window.communityView(app);}],
+    [/^#\/boa(?:\/(shows|bands))?$/,m=>{
+      setNav(m[1]==="shows"?"events":m[1]==="bands"?"corps":"rankings");
+      return window.boaView(app,m[1]);
     }],
     // "#/" is the current season; "#/?y=1994" is that season's board
     [/^#?\/?(?:\?(.*))?$/, (m, st) => viewRankings(m[1], st)],
