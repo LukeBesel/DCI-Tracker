@@ -63,7 +63,7 @@ def _index_for_year(year: int) -> list[tuple[str, str]]:
     return out
 
 
-def _canonical_url_map() -> dict[str, str]:
+def _canonical_url_map(year: int) -> dict[str, str]:
     """normalized event name -> dci.org final-scores URL, from the calendar."""
     up_path = PARSED / "dci_upcoming.json"
     if not up_path.exists():
@@ -72,7 +72,7 @@ def _canonical_url_map() -> dict[str, str]:
     for e in json.loads(up_path.read_text()):
         u = e.get("url") or ""
         m = re.search(r"/events/([^/]+)/?", u)
-        if m and e.get("name"):
+        if m and m.group(1).startswith(f"{year}-") and e.get("name"):
             out[_norm_name(e["name"]).lower()] = \
                 f"https://www.dci.org/scores/final-scores/{m.group(1)}/"
     return out
@@ -128,7 +128,7 @@ def main(year: int) -> int:
     if not shows:
         log(f"drum-corps.net: no {year} shows in index — nothing to do")
         return 0
-    url_map = _canonical_url_map()
+    url_map = _canonical_url_map(year)
 
     events_path = PARSED / "dci_events.json"
     existing = json.loads(events_path.read_text()) if events_path.exists() else []

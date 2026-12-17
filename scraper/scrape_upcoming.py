@@ -215,7 +215,7 @@ def main():
                 if not u or u in merged or d < grace:
                     continue
                 seen = e.get("_seen") or today_s      # grandfather old entries
-                if seen >= seen_cutoff:               # recently seen → a hiccup
+                if u in season or seen >= seen_cutoff:               # recently seen → a hiccup
                     e.setdefault("_seen", today_s)
                     merged[u] = e
                 else:
