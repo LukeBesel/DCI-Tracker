@@ -320,7 +320,8 @@
     var brand = document.querySelector("header.topbar .brand") || document.querySelector(".brand");
     if (!brand) return;
     var taps = [];
-    brand.addEventListener("click", function () {
+    brand.addEventListener("click", function (event) {
+      if (!brand.querySelector("svg").contains(event.target)) return;
       var now = (window.performance && performance.now) ? performance.now() : +new Date();
       taps.push(now);
       taps = taps.filter(function (t) { return now - t < 450; }); // a quick double-tap

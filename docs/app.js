@@ -759,7 +759,7 @@
   }
 
   function setNav(route) {
-    document.querySelectorAll("#nav a").forEach(a =>
+    document.querySelectorAll("#nav a, #statsBtn").forEach(a =>
       a.classList.toggle("active", a.dataset.route === route));
     // Every view routes through here, so this is the one place that can keep
     // the footer's source credit honest: WGI pages credit WGI, everything
@@ -767,7 +767,7 @@
     // misattribute DCI's own data.
     const credit = document.getElementById("srcCredit");
     if (credit) {
-      const key = /^#\/wgi\b/.test(location.hash) ? "wgi" : "";
+      const key = currentMode().id === "boa" ? "boa" : /^#\/wgi\b/.test(location.hash) ? "wgi" : "";
       if (credit.dataset.circuit !== key) {
         credit.dataset.circuit = key;
         credit.innerHTML = CREDIT[key];
@@ -782,6 +782,8 @@
      back at the DCI views. The hrefs are rewritten rather than duplicated so
      every deep link keeps working. */
   const NAV_MODE = {
+    boa: { rankings: ["#/boa", "BOA"], events: ["planner/index.html?c=BOA&edit=1&from=app", "Planner"],
+           corps: null, captions: null, data: null },
     dci: { rankings: "#/", events: "#/events", corps: ["#/corps", "Corps"],
            captions: "#/captions", data: "#/stats" },
     // WGI's Captions tab is served by the verified recaps (scrape_wgi_recaps)
@@ -790,11 +792,23 @@
   };
   function applyNavMode() {
     const m = currentMode();
-    const wgi = m.id !== "dci";
+    const wgi = m.id.startsWith("wgi");
     const d = wgi && m.id.startsWith("wgi:") ? m.id.slice(4) : null;
     const qs = d ? `?d=${encodeURIComponent(d)}` : "";
-    const map = NAV_MODE[wgi ? "wgi" : "dci"];
-    document.querySelectorAll("#nav a").forEach(a => {
+    const map = NAV_MODE[wgi ? "wgi" : m.id];
+    document.querySelectorAll("#nav a, #statsBtn").forEach(a => {
+      if (a.dataset.route === "map") {
+        const circuit = wgi ? "WGI" : m.id.toUpperCase();
+        const query = new URLSearchParams({c: circuit, from: "app"});
+        if (d) query.set("d", d);
+        if (circuit === "DCI") {
+          query.set("tour", "1");
+          const year = new URLSearchParams(location.hash.split("?")[1]).get("y");
+          if (/^\d{4}$/.test(year)) query.set("year", year);
+        }
+        a.href = "planner/index.html?" + query;
+        return;
+      }
       const spec = map[a.dataset.route];
       if (spec === undefined) return;
       if (spec === null) { a.hidden = true; return; }
@@ -1555,28 +1569,33 @@
      every show; 1980-2023 comes from their historical pages and is the World
      Championship finals only, which the year is labelled with. */
   /* The wordmark is the circuit picker. It reads as what you're looking at —
-     "Cadence", "Cadence WGI", "Cadence WGI Percussion" — and opens a menu of
+     "Cadence - DCI", "Cadence - WGI", "Cadence - WGI Percussion" — and opens a menu of
      every mode. WGI itself is selectable (all three activities together), as
      well as each activity on its own. */
   const WGI_DIVS = ["Color Guard", "Percussion", "Winds"];
   const MODES = [
     { group: "Drum Corps", items: [
       { id: "dci", label: "DCI", desc: "Live scores & history back to 1972",
-        hash: "#/", mark: "DCI", suffix: "" },
+        hash: "#/", mark: "DCI", suffix: " - DCI" },
     ] },
     { group: "WGI · Sport of the Arts", items: [
       { id: "wgi", label: "WGI", desc: "All three activities", hash: "#/wgi",
-        mark: "WGI", wgi: true, suffix: " WGI" },
+        mark: "WGI", wgi: true, suffix: " - WGI" },
       ...WGI_DIVS.map(d => ({
         id: "wgi:" + d, label: d, hash: `#/wgi?d=${encodeURIComponent(d)}`,
-        mark: d.split(" ").map(w => w[0]).join(""), sub: true, suffix: " WGI " + d,
+        mark: d.split(" ").map(w => w[0]).join(""), sub: true, suffix: " - WGI " + d,
       })),
+    ] },
+    { group: "Marching Band", items: [
+      { id: "boa", label: "BOA", desc: "Personal planner · scores unavailable",
+        hash: "#/boa", mark: "BOA", suffix: " - BOA" },
     ] },
   ];
   const ALL_MODES = MODES.flatMap(g => g.items);
 
   // which mode the current URL is in
   function currentMode() {
+    if (/^#\/boa\b/.test(location.hash)) return ALL_MODES.find(m => m.id === "boa");
     if (!/^#\/wgi\b/.test(location.hash)) return ALL_MODES[0];
     const d = new URLSearchParams((location.hash.split("?")[1] || "")).get("d");
     return ALL_MODES.find(m => m.id === "wgi:" + d) || ALL_MODES.find(m => m.id === "wgi");
@@ -1586,9 +1605,8 @@
     const m = currentMode();
     const el = document.getElementById("brandMode");
     if (el) el.textContent = m.suffix;
-    // phones drop the word "Cadence" while a circuit is named — otherwise
-    // "Cadence WGI Percussion" wraps the header onto two lines. The mark
-    // still says whose app this is.
+    document.title = "Cadence" + m.suffix;
+    document.getElementById("updated").hidden = m.id === "boa";
     const wrap = document.getElementById("brandWrap");
     if (wrap) wrap.dataset.mode = m.id;
   }
@@ -1637,6 +1655,7 @@
   // The footer credits whoever's scores are actually on screen — crediting
   // DCI.org under a page of WGI results would be plainly wrong.
   const CREDIT = {
+    boa: "Independent planner · No Bands of America scores or schedules",
     "": `Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · refreshed several times an hour · minute-by-minute on show nights`,
     wgi: `Scores from <a href="https://www.wgi.org/scores/" rel="noopener">WGI</a> · WGI competes January–May`,
   };
@@ -5178,6 +5197,15 @@
 
   /* ============ router ============ */
   const routes = [
+    [/^#\/boa$/, () => {
+      setNav("rankings");
+      app.innerHTML = `<h1 class="page">Bands of America</h1>
+        <section class="card boa-plan"><div class="kicker">Personal planner</div>
+        <h2>Plan your next show</h2>
+        <p>Save your meeting place, performance times and travel notes on this device.
+        BOA scores and official schedules are unavailable.</p>
+        <a class="plan-link" href="planner/index.html?c=BOA&edit=1&from=app">Open BOA planner →</a></section>`;
+    }],
     // "#/" is the current season; "#/?y=1994" is that season's board
     [/^#?\/?(?:\?(.*))?$/, (m, st) => viewRankings(m[1], st)],
     [/^#\/wgi(?:\?(.*))?$/, (m, st) => viewWgi(m[1], st)],
@@ -5242,6 +5270,7 @@
     if (fab) fab.hidden = /^#\/ask$/.test(hash); // hide the shortcut on its own page
     document.querySelectorAll("#nav a").forEach(a => {
       const r = a.dataset.route;
+      if (!(r in NAV_DEFAULT)) return;
       a.setAttribute("href", r === sec ? NAV_DEFAULT[r]
         : (sessionStorage.getItem("cad-last-" + r) || NAV_DEFAULT[r]));
     });

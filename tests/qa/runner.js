@@ -730,7 +730,7 @@ section("wgi: circuit, division and class all switch", async (browser, base) => 
   await page.click("#brandBtn");
   await page.waitForTimeout(400);
   const modes = await page.$$eval(".modeitem", as => as.map(a => a.dataset.mode));
-  for (const want of ["dci", "wgi", "wgi:Color Guard", "wgi:Percussion", "wgi:Winds"])
+  for (const want of ["dci", "boa", "wgi", "wgi:Color Guard", "wgi:Percussion", "wgi:Winds"])
     if (!modes.includes(want)) bad(`circuit menu is missing "${want}": ${JSON.stringify(modes)}`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(250);
@@ -773,7 +773,7 @@ section("wgi: circuit, division and class all switch", async (browser, base) => 
   // A mode you can leave by tapping the next tab isn't a mode: every nav tab
   // must stay inside WGI, and none of them may land on "Page not found".
   for (const tab of ["Shows", "Units", "Stats", "Scoreboard"]) {
-    const el = await page.$(`#nav a:has-text("${tab}")`);
+    const el = await page.$(tab === "Stats" ? "#statsBtn" : `#nav a:has-text("${tab}")`);
     if (!el) { bad(`nav tab "${tab}" missing in WGI mode`); continue; }
     await el.click();
     await page.waitForTimeout(2200);
@@ -793,7 +793,7 @@ section("wgi: circuit, division and class all switch", async (browser, base) => 
   if (!/Scoreboard/.test(await page.textContent("h1.page")))
     bad("did not return to the DCI scoreboard");
   const home = (await page.textContent(".brand")).replace(/\s+/g, " ").trim();
-  if (/WGI/.test(home)) bad(`wordmark still says WGI on the DCI board: "${home}"`);
+  if (!home.includes("Cadence - DCI")) bad(`wordmark still says WGI on the DCI board: "${home}"`);
   const dciHrefs = await page.$$eval("#nav a", as => as.map(a => a.getAttribute("href")));
   if (dciHrefs.some(h => h.startsWith("#/wgi")))
     bad(`DCI nav still points into WGI: ${JSON.stringify(dciHrefs)}`);
@@ -901,7 +901,7 @@ section("captions is a tab of its own", async (browser, base) => {
   const wgiTabs = await visible();
   if (!wgiTabs.some(t => t.label === "Captions")) bad("WGI has caption data but no Captions tab");
   for (const t of wgiTabs)
-    if (!/^#\/wgi/.test(t.href)) bad(`WGI nav tab "${t.label}" points outside the circuit (${t.href})`);
+    if (t.label === "Map" ? !t.href.includes("c=WGI") : !/^#\/wgi/.test(t.href)) bad(`WGI nav tab "${t.label}" points outside the circuit (${t.href})`);
 
   if (page._errs.length) bad(page._errs[0]);
   await ctx.close();
