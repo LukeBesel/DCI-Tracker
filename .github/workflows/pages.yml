@@ -34,16 +34,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build isolated fictional preview
+      - name: Validate latest score archive
         run: |
           python -m pip install -r scraper/requirements.txt
-          python scripts/build_preview.py
+          python scraper/validate_data.py
       - name: Enable and configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: preview-site
+          path: docs
       - id: deployment
         uses: actions/deploy-pages@v4

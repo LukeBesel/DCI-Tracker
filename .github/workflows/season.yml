@@ -1,0 +1,91 @@
+name: Season results and schedule
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/season.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scraper/requirements.txt
+      - name: Run update scrape
+        run: bash scraper/run_all.sh update
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "dci-tracker-bot"
+          git config user.email "actions@users.noreply.github.com"
+          # 1) commit ONLY scrape inputs (data/). docs/data is a build product:
+          #    it must never be merged — it is rebuilt from merged inputs below.
+          git add -A data
+          git diff --cached --quiet || git commit -m "Data update: $(date -u +'%F %H:%M') UTC (inputs)"
+          # the scrape-time build left docs/data modified in the working tree;
+          # drop those changes (docs/data regenerates from merged inputs below)
+          git checkout -- . 2>/dev/null || true
+          git clean -fd docs/data 2>/dev/null || true
+          for i in 1 2 3 4; do
+            if ! git pull --rebase -X theirs origin main; then
+              git rebase --abort 2>/dev/null || true
+              sleep $((5 * i))
+              continue
+            fi
+            # 2) regenerate site data from the merged inputs, validate it
+            #    (never publish a broken build — the previous data stays
+            #    live), then commit and push
+            python scraper/build_data.py
+            python scraper/validate_data.py
+            git add -A data docs/data
+            git diff --cached --quiet || git commit -m "Data update: $(date -u +'%F %H:%M') UTC"
+            git push && exit 0
+            sleep $((5 * i))
+          done
+          echo "::error::could not push results after retries"
+          exit 1
+      - name: Save scrape output if push failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrape-data-${{ github.run_id }}
+          path: |
+            data/parsed
+            data/scrape_report.txt
+          retention-days: 3
+      # Dispatch instead of calling pages.yml as a nested job. A nested Pages
+      # deploy keeps this workflow in the "scrape" concurrency group while it
+      # waits, which can starve the following update runs during a Pages delay.
+      - name: Request site deploy
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="https://api.github.com/repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches"
+          for i in 1 2 3 4; do
+            code=$(curl -s -o /tmp/pages-dispatch-response -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "$api" -d '{"ref":"main"}')
+            [ "$code" = "204" ] && exit 0
+            echo "::warning::Pages dispatch got HTTP $code (attempt $i): $(head -c 200 /tmp/pages-dispatch-response)"
+            sleep $((10 * i))
+          done
+          echo "::warning::could not dispatch Pages; the next update will retry"

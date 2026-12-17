@@ -9,7 +9,7 @@ rows (Gates Open, Intermission, Encore, Scores Announced …).
 Output: data/parsed/dci_upcoming.json
   [{name, date, date_display, location, url, lineup: [corps, …]}, …]
 
-Only current-season pages are fetched; pages whose cached copy parses to
+Current and next season pages are fetched; pages whose cached copy parses to
 a date in the future (or very recent past) are re-fetched fresh so
 lineups stay current.
 """
@@ -156,8 +156,8 @@ def main():
         if xml:
             log("live sitemap failed — rebuilding from cached sitemap")
     urls = sorted(set(re.findall(r"<loc>\s*([^<]+/events/[^<]+)\s*</loc>", xml)))
-    season = [u for u in urls if re.search(rf"/events/{today.year}-", u)]
-    log(f"event sitemap lists {len(urls)} pages, {len(season)} for {today.year}")
+    season = [u for u in urls if re.search(rf"/events/(?:{today.year}|{today.year+1})-", u)]
+    log(f"event sitemap lists {len(urls)} pages, {len(season)} for {today.year}–{today.year+1}")
     if not season:
         # no cached sitemap either — keep the last good schedule
         log("no event URLs available — keeping existing upcoming.json")

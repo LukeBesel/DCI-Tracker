@@ -155,6 +155,10 @@ function draw() {
   $("next").disabled=$("timeline").value===$("timeline").max;
   $("play").disabled=+$("timeline").max===0;
   $("list").disabled=!data.length;
+  if(!data.length){
+    $("summary").textContent="No published appearances for this selection.";
+    $("note").textContent="Choose a different season or circuit.";
+  }
 }
 function position(preferred) {
   stop();
@@ -174,7 +178,10 @@ async function load(preferred) {
   stop();
   const stamp=++version;
   const year=$("year").value;
-  const shows=sample?demo[year]:resultYears.has(year)?await read("../data/seasons/"+year+".json"):[];
+  const wgi=$("circuit").value==="WGI";
+  const shows=sample?demo[year]:resultYears.has(year)?await read("../data/"+(wgi?"wgi/":"")+"seasons/"+year+".json"):[];
+  if(!sample&&wgi&&query.get("d"))for(const e of shows)
+    e.classes=e.classes.filter(cl=>cl.division===query.get("d"));
   if(stamp!==version)return;
   data=appearances(year,shows,sample?[]:announced,city=>cities[names.get(cityKey(city))]);
   if(sample&&$("circuit").value!=="DCI"){
@@ -193,23 +200,26 @@ async function circuit() {
   const c=$("circuit").value;
   localStorage.setItem("cad-tour-circuit",c);
   document.title="Cadence - "+c+" · Tour map";
-  $("exit").hidden=!fromApp;
+  $("exit").hidden=!!window.CAD_PLANNER_ONLY;
   const d=query.get("d");
   $("exit").href="../index.html#/"+(c==="DCI"?"":c.toLowerCase())+(c==="WGI"&&d?"?d="+encodeURIComponent(d):"");
   $("year").replaceChildren();
-  sample=window.CAD_PLANNER_ONLY||!fromApp||c!=="DCI";
-  let years;
-  if(!sample){
-    try{
-      const [meta,schedule]=await Promise.all([read("../data/meta.json"),read("../data/upcoming.json").catch(()=>[])]);
-      if(stamp!==version)return;
-      announced=schedule.filter(e=>e.date>=today&&e.lineup?.length);
-      resultYears=new Set(meta.seasons.filter(s=>s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
-      years=new Set([...resultYears,...announced.map(e=>e.date.slice(0,4))]);
-    }catch{ sample=true; }
-  }
+  sample=!!window.CAD_PLANNER_ONLY;
+  let years=new Set();
+  announced=[]; resultYears=new Set();
   if(sample)years=new Set(Object.keys(demo));
-  $("demo").hidden=!sample;
+  else if(c!=="BOA"){
+    const [meta,schedule]=await Promise.all([
+      read(c==="DCI"?"../data/meta.json":"../data/wgi/meta.json"),
+      c==="DCI"?read("../data/upcoming.json").catch(()=>[]):[]]);
+    if(stamp!==version)return;
+    announced=schedule.filter(e=>e.date>=today&&e.lineup?.length);
+    resultYears=new Set(meta.seasons.filter(s=>s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
+    years=new Set([...resultYears,...announced.map(e=>e.date.slice(0,4))]);
+  }
+  $("year").disabled=$("filter").disabled=!years.size;
+  $("demo").hidden=!sample&&c==="DCI";
+  $("demo").textContent=sample?"FICTIONAL TOUR · PREVIEW":c==="BOA"?"BOA schedule unavailable":"WGI · Use the list for shows without locations";
   for(const y of [...years].sort().reverse()) $("year").add(new Option(y,y));
   const requested=query.get("year");
   if(years.has(requested))$("year").value=requested;
@@ -262,7 +272,7 @@ function play(){
 }
 async function init(){
   const [atlas,places]=await Promise.all([read("atlas.json"),read("cities.json")]);
-  demo=await read("demo.json");
+  if(window.CAD_PLANNER_ONLY)demo=await read("demo.json");
   cities=places;
   names=new Map(Object.keys(cities).map(k=>[cityKey(k),k]));
   for (const [index,features] of atlas.entries()) L.geoJSON(features,{
@@ -295,7 +305,7 @@ async function init(){
   await circuit();
 }
 function failed(){
-  stop();markers.clearLayers();$("summary").textContent="Season unavailable. Choose another year or reload.";
+  stop();data=[];performers=[];chosen.clear();position();markers.clearLayers();$("summary").textContent="Season unavailable. Choose another year or reload.";
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 if("serviceWorker" in navigator && !window.Capacitor?.isNativePlatform?.())

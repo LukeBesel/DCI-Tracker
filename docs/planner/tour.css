@@ -35,7 +35,7 @@ label input,textarea{display:block;width:100%;border:1px solid #bac8d1;margin-to
 .leaflet-control-attribution{font-size:10px}
 @media(max-height:540px){header,footer{width:46vw;transform:none}header{left:2vw}footer{left:auto;right:2vw}#day{font-size:15px}.row{gap:3px}select{padding:4px}}
 .tour-marker:focus-visible .pin{outline:3px solid #02738a;outline-offset:4px}
-.pin b{min-width:26px;height:26px}
+.pin b{position:relative;overflow:hidden;min-width:26px;height:26px}
 .pin span{max-width:112px;overflow:hidden;text-overflow:ellipsis}
 #play{font-family:Arial,sans-serif}
 .pin:not(.moving) b{background:var(--team);position:relative;overflow:hidden}

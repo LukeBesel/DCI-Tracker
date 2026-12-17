@@ -5165,9 +5165,9 @@
       setNav("rankings");
       app.innerHTML = `<h1 class="page">Bands of America</h1>
         <section class="card boa-plan"><div class="kicker">Tour replay</div>
-        <h2>Follow a marching band across the season</h2>
-        <p>Choose one or more bands and play their fictional tour. BOA scores and official schedules are unavailable.</p>
-        <a class="plan-link" href="planner/index.html?c=BOA&from=app">Watch the sample tour →</a></section>`;
+        <h2>Find your band’s next competition</h2>
+        <p>Cadence doesn’t have a BOA feed yet. See the official schedule and results at Music for All.</p>
+        <a class="plan-link" href="https://marching.musicforall.org/">Visit Bands of America →</a></section>`;
     }],
     // "#/" is the current season; "#/?y=1994" is that season's board
     [/^#?\/?(?:\?(.*))?$/, (m, st) => viewRankings(m[1], st)],

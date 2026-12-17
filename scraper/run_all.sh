@@ -56,7 +56,9 @@ else
   # walled off. Attaches the official caption breakdown to mirror-filled
   # shows; every row is re-verified arithmetically by build_data, and
   # dci.org's own recap replaces it in place once the wall lifts.
-  FETCH_RETRIES=1 STEP_TIMEOUT=240 run "compsuite captions"      python scraper/scrape_compsuite.py "$YEAR"
+  if [ "${ENABLE_CS_RECAPS:-0}" = 1 ]; then
+    FETCH_RETRIES=1 STEP_TIMEOUT=240 run "compsuite captions"      python scraper/scrape_compsuite.py "$YEAR"
+  fi
   run "upcoming events"        python scraper/scrape_upcoming.py --refresh-days 10 --deadline 180
   FETCH_RETRIES=1 STEP_TIMEOUT=120 run "dci news"               python scraper/scrape_news.py
   # the deep passes (profiles + history chunks) add ~15 min — the frequent
@@ -69,7 +71,9 @@ else
   # Judge-level caption sheets for every WGI show with a recap. Finished
   # recaps parse from the fetch cache; only shows new since the last pass
   # touch the network. Each row must reconcile three ways or it is dropped.
-  FETCH_RETRIES=1 STEP_TIMEOUT=420 run "wgi caption recaps" python scraper/scrape_wgi_recaps.py
+  if [ "${ENABLE_CS_RECAPS:-0}" = 1 ]; then
+    FETCH_RETRIES=1 STEP_TIMEOUT=420 run "wgi caption recaps" python scraper/scrape_wgi_recaps.py
+  fi
   if [ "${RUN_HISTORY:-0}" = "1" ]; then
     run "corps profiles"        python scraper/scrape_corps_profiles.py
     run "dci.org history chunk" python scraper/scrape_dci.py --max-fetches 150

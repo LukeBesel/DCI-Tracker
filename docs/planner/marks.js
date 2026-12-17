@@ -1,14 +1,64 @@
-// Exact name matches only. Never substitute a parent corps or a profile photo.
-// These six candidate images were visually checked. Keep remote marks off
-// in the standalone map and until rights to each asset have been reviewed.
+// Source: https://www.dci.org/corps/ and /corps/genesis/.
+// Display current DCI identity by exact roster name, never a profile photo.
 (() => {
   const urls = new Map(Object.entries({
-    "Blue Devils": "https://upload.wikimedia.org/wikipedia/en/a/a9/Blue_devils_logo.jpg",
-    "Bluecoats": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Bluecoats_Drum_%26_Bugle_Corps_Shield_Logo.svg/330px-Bluecoats_Drum_%26_Bugle_Corps_Shield_Logo.svg.png",
-    "Boston Crusaders": "https://upload.wikimedia.org/wikipedia/en/thumb/f/f7/Boston_Crusaders_Logo.svg/330px-Boston_Crusaders_Logo.svg.png",
-    "Carolina Crown": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Carolina_Crown_Drum_and_Bugle_Corps_Crown_Logo.png",
-    "Columbus Saints": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Columbus_saints_logo.png",
-    "Carolina Gold": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Logo_with_Back-1.jpg/330px-Logo_with_Back-1.jpg"
+    "Blue Devils": "https://production.assets.dci.org/5a181124d670bd001f490b07_8xOFgbZF3ijakryaqz0UGPXLp0-uTtnG.png",
+    "Blue Knights": "https://production.assets.dci.org/664e443b03a281abe60e72a2_fG7jyZ6fFvU8vSeg0iqQCJsG_P4ce4rQ.png",
+    "Blue Stars": "https://production.assets.dci.org/5a181124d670bd001f490b0b_O-JgnhkTHqeBTb2CX2DmCYHHMzfR9WCa.png",
+    "Bluecoats": "https://production.assets.dci.org/61f832aee12c1b07ae0ee0e2_U4-72NITblZrzChQJr_T1VnKU93o9wrY.png",
+    "Boston Crusaders": "https://production.assets.dci.org/5a181124d670bd001f490b0d_-rL8mWx--vjTIXAXL829d5QRD8ANuyqN.png",
+    "Carolina Crown": "https://images.dci.org/wp-content/uploads/2026/04/carolina-crown-logo-2026-800x800-1.png",
+    "Colts": "https://production.assets.dci.org/5a181125d670bd001f490b12_kKAfWISGqTfPVu7Qvz-Q9xxUeupl2zpF.png",
+    "Crossmen": "https://images.dci.org/wp-content/uploads/2025/05/crossmen-logo-2025-800x800-1.png",
+    "Gold": "https://images.dci.org/wp-content/uploads/2025/09/gold-logo-2025-800x800-1.png",
+    "Madison Scouts": "https://production.assets.dci.org/5a181168d670bd001b2e637b_XVfT9k-W5gcOkuQ6X0dN90CVLLeqv2HY.png",
+    "Mandarins": "https://production.assets.dci.org/5a181168d670bd001b2e637c_hsc3QNRMPgTFcrZ7cGL5SZnfVa-ElLRW.png",
+    "Music City": "https://production.assets.dci.org/60745db031aad24c2a28bf82_NX3k9OaDxEwg3iY32PA_0HopnnIN4zNi.png",
+    "Pacific Crest": "https://production.assets.dci.org/5a18117cd670bd001b2e6380_ig_O2i2w44kMY9sAdB33wfyR7FxaUwnq.png",
+    "Phantom Regiment": "https://images.dci.org/wp-content/uploads/2026/08/phantom-regiment-logo-modern-600x600-1.png",
+    "Santa Clara Vanguard": "https://production.assets.dci.org/5a18117cd670bd001b2e6387_MJHtTWe9hESYCjjk5gijQHS1BiA14M6Y.png",
+    "Seattle Cascades": "https://production.assets.dci.org/663e2b1226854458d407cb02_VpDNYpkmNqpDG5Ytj_qBWPeNOOaNSe4H.png",
+    "Spartans": "https://production.assets.dci.org/5a18117cd670bd001b2e638b_jyGwm7j5R3SuNK_dQCJUOVXTpzNkXYp3.png",
+    "Spirit of Atlanta": "https://production.assets.dci.org/63db1d184f749ab6c1031403_kq1KhesMNe83jr9WLQnnVs6XIi0WPWi2.png",
+    "The Academy": "https://production.assets.dci.org/5a18117cd670bd001b2e638e_N41XtnNYfxJN3-1R6hEfHF5B49w7kAtX.png",
+    "The Battalion": "https://images.dci.org/wp-content/uploads/2026/08/battalion-logo-600x600-1.png",
+    "The Cavaliers": "https://production.assets.dci.org/5ef6c5f9694c8b6b7c436322_BG_EFfjuppP9PJoOcFk1zOl1tQoaFmCE.png",
+    "Troopers": "https://production.assets.dci.org/63db1ffdf3587c77c40c26f4_e7iiBM79ch4cFFFPGleYxCjMd54izkiu.png",
+    "7th Regiment": "https://images.dci.org/wp-content/uploads/2025/05/7th-regiment-logo-2025-800x800-1.png",
+    "Arsenal": "https://images.dci.org/wp-content/uploads/2026/10/arsenal-logo-600x600-1.png",
+    "Blue Devils B": "https://production.assets.dci.org/5a181124d670bd001f490b08_Uzne3m6mvUnKdgmHijfR1ONE_5lXRM_5.png",
+    "Blue Devils C": "https://production.assets.dci.org/5a181124d670bd001f490b09_AXISsD_WPncXtJ5q0KDxGBqLaBwRbrV5.png",
+    "Colt Cadets": "https://production.assets.dci.org/5a181124d670bd001f490b11_A4Ndqer0pihrDjJx8CSsr9chF9_69GxA.png",
+    "Columbians": "https://production.assets.dci.org/5a1b3042d670bd00c32a3462_hwL7IfrTqh2Z6YCegGpdUCjjdF1vJ-tV.png",
+    "Eclipse": "https://images.dci.org/wp-content/uploads/2026/08/eclipse-logo-600x600-1.png",
+    "Gems": "https://production.assets.dci.org/63c0e2a578e9fe9846012e52_Sy5XkWQB-ipqgaRCpLEzpZNmp7xDX4Do.png",
+    "Golden Empire": "https://production.assets.dci.org/5a181168d670bd001b2e636e_KwVnMW6Wql0eaj8y-T06Yl5Zd-0t_vDj.png",
+    "Heat Wave": "https://production.assets.dci.org/5d9b614a694c8b05762f3902_TuYpYgniLaWoaoduIsoysCg-IDQD4EU2.png",
+    "Impulse": "https://production.assets.dci.org/5a181168d670bd001b2e6373_R9dJDn02NU52v0STlbGASaWwfvlvxRG5.png",
+    "Les Stentors": "https://images.dci.org/wp-content/uploads/2025/09/stentors-logo-800x800-1.png",
+    "Memphis Blues": "https://production.assets.dci.org/64147c14bf02071332073132_8f8seLY08A04kC-OdXNkRg7WqzDnZ46P.png",
+    "Raiders": "https://production.assets.dci.org/5a18117cd670bd001b2e6383_M-wCmu1XspKtixIv688vfTOMs0dcz8ny.png",
+    "River City Rhythm": "https://production.assets.dci.org/5a18117cd670bd001b2e6385_EwteLulOtHFmWAzjvcolDGTkPzuQf6z2.png",
+    "Zephyrus": "https://production.assets.dci.org/5e8aa71b694c8b5695293482_BvFsrquBM3COVyHNDR6XSMskPuv_0F6F.png",
+    "Atlanta CV": "https://production.assets.dci.org/6515addc538cb30314083e02_RDl0siw3JAafravQ4WILxiPj1iARfBj2.png",
+    "Bushwackers Drum Corps": "https://production.assets.dci.org/6515b6a9e471c33c5807f562_ymGvhSvIhpgoM50b5D8DQ9TeaKj2kOp6.png",
+    "Cincinnati Tradition": "https://production.assets.dci.org/6515b5d0faa75784aa051262_mgL4Z8piwopCeEEL4vA4j4eB93wcssKG.png",
+    "Columbus Saints": "https://production.assets.dci.org/6515b519c5719f2f750c6523_SqqK4Cn9UhX-4QUjZPIx4UtHF7PvCAcG.png",
+    "Fusion Core": "https://production.assets.dci.org/6515b3a5c5719f2f750c6522_dEBpFd9ZsYb6wXD9Dk7KWaxApXo9pJc0.png",
+    "Govenaires": "https://production.assets.dci.org/6515b2eb538cb30314083e05_fCkEbmkpkV4JFFpAWc8-2DfGV4RcOqlF.png",
+    "Hawthorne Caballeros": "https://production.assets.dci.org/6515b1fc538cb30314083e04_ZfE4tprbZukslkzEhh1M8jL3jBYlErM1.png",
+    "Hurricanes": "https://production.assets.dci.org/6515a72064801ac41c080e22_iBnMbN1ndcNvLRtQ-z46jPPzuaW4sEzL.png",
+    "MBI": "https://images.dci.org/wp-content/uploads/2025/10/mn-brass-logo-800x800-1.png",
+    "Northern Lights": "https://images.dci.org/wp-content/uploads/2026/11/northern-lights-logo-2026-600x600-1.png",
+    "Reading Buccaneers": "https://production.assets.dci.org/6515a72364801ac41c080e23_KXplljOajr795twFBXH02vRKOaTXswT9.png",
+    "Rogues Hollow Regiment": "https://production.assets.dci.org/651b13984df3159f380878c5_AbSzwYNRS9TDSF64ejU91hVWWrhWUKXs.png",
+    "Sunrisers": "https://production.assets.dci.org/657b18c9ec350f75bd05b792_QgeuOSjQFJ6469rKksKpLGYdMMM7R6AC.png",
+    "White Sabers": "https://production.assets.dci.org/6515afb0538cb30314083e03_t2r19Qsr6NV5-mECGLkA8f2P3Sp0ejPL.png",
+    "Genesis": "https://production.assets.dci.org/5a181125d670bd001f490b16_vTp0iccgUqUXcPdxJBuDSSHGi-pVJbFB.png",
+    "Minnesota Brass": "https://images.dci.org/wp-content/uploads/2025/10/mn-brass-logo-800x800-1.png",
+    "Bushwackers": "https://production.assets.dci.org/6515b6a9e471c33c5807f562_ymGvhSvIhpgoM50b5D8DQ9TeaKj2kOp6.png",
+    "Connecticut Hurricanes": "https://production.assets.dci.org/6515a72064801ac41c080e22_iBnMbN1ndcNvLRtQ-z46jPPzuaW4sEzL.png",
+    "Northern Lights Drum & Bugle Corps": "https://images.dci.org/wp-content/uploads/2026/11/northern-lights-logo-2026-600x600-1.png"
 }));
   const codes = new Map(Object.entries({
     "7th Regiment": "7R",
@@ -72,7 +122,7 @@
       return (circuit === "DCI" && codes.get(name)) || fallback.toUpperCase();
     },
     url(name, circuit) {
-      return circuit === "DCI" && window.CadConfig?.APPROVED_MARKS?.includes(name)
+      return circuit === "DCI"
         ? urls.get(name) : null;
     },
   };

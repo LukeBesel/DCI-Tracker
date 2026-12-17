@@ -6222,5 +6222,573 @@
   ],
   "bag_policy": "Clear Bag Policy will be in effect. Outside food and Drink will NOT be permitted inside the stadium, including food and drink purchased at the festival. ACTIVITIES, EXHIBITS, & VENDORS Food Trucks Coco Bongos - Enjoy Tropical, non-alcoholic, frozen drinks in festive cups. Choose from 3 flavors: Bahama Mama, Pina Colada, and Outrageous Orange.",
   "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-barnum-festival-champions-on-parade/",
+  "name": "Barnum Festival: Champions on Parade",
+  "location": "Shelton, CT",
+  "date_display": "June 26, 2027",
+  "date": "2027-06-26",
+  "lineup": [
+   "7th Regiment",
+   "Bushwackers",
+   "Hawthorne Caballeros",
+   "Hurricanes",
+   "Reading Buccaneers",
+   "Sunrisers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-show-of-shows/",
+  "name": "Show of Shows",
+  "location": "Rockford, IL",
+  "date_display": "July 2, 2027",
+  "date": "2027-07-02",
+  "lineup": [
+   "Blue Stars",
+   "Colt Cadets",
+   "Colts",
+   "Columbus Saints",
+   "Eclipse",
+   "Madison Scouts"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-new-hampshire/",
+  "name": "DCI New Hampshire",
+  "location": "TBA, NH",
+  "date_display": "July 2, 2027",
+  "date": "2027-07-02",
+  "lineup": [
+   "7th Regiment",
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Les Stentors",
+   "Music City",
+   "Raiders",
+   "Spartans",
+   "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-tba-central-ohio/",
+  "name": "TBA Central Ohio",
+  "location": "Central, OH",
+  "date_display": "July 7, 2027",
+  "date": "2027-07-07",
+  "lineup": [
+   "Blue Stars",
+   "Bluecoats",
+   "Carolina Crown",
+   "Music City",
+   "Spirit of Atlanta",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-northwest-youth-music-games-portland/",
+  "name": "Northwest Youth Music Games Portland",
+  "location": "Portland, OR",
+  "date_display": "July 9, 2027",
+  "date": "2027-07-09",
+  "lineup": [
+   "Blue Knights",
+   "Columbians",
+   "Gems",
+   "Seattle Cascades",
+   "The Battalion",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drums-across-the-smokies/",
+  "name": "Drums Across the Smokies",
+  "location": "Sevierville, TN",
+  "date_display": "July 9, 2027",
+  "date": "2027-07-09",
+  "lineup": [
+   "Atlanta CV",
+   "Carolina Crown",
+   "Les Stentors",
+   "Music City",
+   "Spartans",
+   "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drum-corps-grand-prix/",
+  "name": "Drum Corps Grand Prix",
+  "location": "Clifton, NJ",
+  "date_display": "July 10, 2027",
+  "date": "2027-07-10",
+  "lineup": [
+   "7th Regiment",
+   "Bushwackers",
+   "Hawthorne Caballeros",
+   "Hurricanes",
+   "Raiders",
+   "Reading Buccaneers",
+   "Sunrisers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-northwest-youth-music-games-seattle/",
+  "name": "Northwest Youth Music Games Seattle",
+  "location": "Seattle, WA",
+  "date_display": "July 10, 2027",
+  "date": "2027-07-10",
+  "lineup": [
+   "Blue Knights",
+   "Columbians",
+   "Gems",
+   "Seattle Cascades",
+   "The Battalion",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drums-across-america/",
+  "name": "Drums Across America",
+  "location": "Douglasville, GA",
+  "date_display": "July 11, 2027",
+  "date": "2027-07-11",
+  "lineup": [
+   "Atlanta CV",
+   "Carolina Crown",
+   "Fusion Core",
+   "Les Stentors",
+   "Music City",
+   "Spartans",
+   "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drums-across-nebraska/",
+  "name": "Drums Across Nebraska",
+  "location": "Omaha, NE",
+  "date_display": "July 14, 2027",
+  "date": "2027-07-14",
+  "lineup": [
+   "Blue Stars",
+   "Bluecoats",
+   "Colt Cadets",
+   "Colts",
+   "Crossmen",
+   "Madison Scouts",
+   "River City Rhythm",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drums-along-the-rockies/",
+  "name": "Drums Along the Rockies",
+  "location": "Fort Collins, CO",
+  "date_display": "July 17, 2027",
+  "date": "2027-07-17",
+  "lineup": [
+   "Blue Devils",
+   "Blue Knights",
+   "Bluecoats",
+   "Boston Crusaders",
+   "Mandarins",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Seattle Cascades",
+   "The Academy",
+   "The Battalion",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-little-rock/",
+  "name": "DCI Little Rock",
+  "location": "Little Rock, AR",
+  "date_display": "July 17, 2027",
+  "date": "2027-07-17",
+  "lineup": [
+   "Carolina Crown",
+   "Les Stentors",
+   "Music City",
+   "Santa Clara Vanguard",
+   "Sky Ryders",
+   "Spartans",
+   "Spirit of Atlanta",
+   "Zephyrus"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-brass-impact/",
+  "name": "Brass Impact",
+  "location": "Olathe, KS",
+  "date_display": "July 19, 2027",
+  "date": "2027-07-19",
+  "lineup": [
+   "Blue Stars",
+   "Colt Cadets",
+   "Colts",
+   "Crossmen",
+   "Madison Scouts",
+   "Sky Ryders",
+   "The Cavaliers",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-southwestern-championship/",
+  "name": "DCI Southwestern Championship",
+  "location": "San Antonio, TX",
+  "date_display": "July 24, 2027",
+  "date": "2027-07-24",
+  "lineup": [
+   "Arsenal",
+   "Blue Devils",
+   "Blue Knights",
+   "Blue Stars",
+   "Bluecoats",
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Colts",
+   "Crossmen",
+   "Gold",
+   "Guardians",
+   "Madison Scouts",
+   "Mandarins",
+   "Music City",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "Sky Ryders",
+   "Spartans",
+   "Spirit of Atlanta",
+   "The Academy",
+   "The Cavaliers",
+   "Troopers",
+   "Zephyrus"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-st-louis/",
+  "name": "DCI St. Louis",
+  "location": "St. Louis, MO",
+  "date_display": "July 27, 2027",
+  "date": "2027-07-27",
+  "lineup": [
+   "Boston Crusaders",
+   "Gold",
+   "Les Stentors",
+   "Madison Scouts",
+   "Mandarins",
+   "Pacific Crest",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "The Battalion"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drums-on-the-ohio/",
+  "name": "Drums on the Ohio",
+  "location": "Evansville, IN",
+  "date_display": "July 28, 2027",
+  "date": "2027-07-28",
+  "lineup": [
+   "Boston Crusaders",
+   "Crossmen",
+   "Eclipse",
+   "Gold",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "The Battalion",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drums-on-parade/",
+  "name": "Drums on Parade",
+  "location": "Madison, WI",
+  "date_display": "July 30, 2027",
+  "date": "2027-07-30",
+  "lineup": [
+   "Boston Crusaders",
+   "Colt Cadets",
+   "Crossmen",
+   "Madison Scouts",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-birmingham/",
+  "name": "DCI Birmingham",
+  "location": "Birmingham, AL",
+  "date_display": "July 30, 2027",
+  "date": "2027-07-30",
+  "lineup": [
+   "Atlanta CV",
+   "Blue Knights",
+   "Fusion Core",
+   "Mandarins",
+   "Memphis Blues",
+   "Spartans",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-midwestern-classic/",
+  "name": "Midwestern Classic",
+  "location": "Northern, IL",
+  "date_display": "August 1, 2027",
+  "date": "2027-08-01",
+  "lineup": [
+   "Boston Crusaders",
+   "Colt Cadets",
+   "Columbians",
+   "Crossmen",
+   "Gold",
+   "Madison Scouts",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "River City Rhythm",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-summer-music-games-in-cincinnati/",
+  "name": "Summer Music Games in Cincinnati",
+  "location": "Cincinnati, OH",
+  "date_display": "August 3, 2027",
+  "date": "2027-08-03",
+  "lineup": [
+   "Cincinnati Tradition",
+   "Colt Cadets",
+   "Columbus Saints",
+   "Crossmen",
+   "Gold",
+   "Madison Scouts",
+   "Phantom Regiment",
+   "The Cavaliers",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-annapolis/",
+  "name": "DCI Annapolis",
+  "location": "Annapolis, MD",
+  "date_display": "August 3, 2027",
+  "date": "2027-08-03",
+  "lineup": [
+   "Blue Devils",
+   "Blue Knights",
+   "Bluecoats",
+   "Boston Crusaders",
+   "Colts",
+   "Pacific Crest",
+   "Raiders",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "Spartans"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-the-marion-open/",
+  "name": "The Marion Open",
+  "location": "Marion, OH",
+  "date_display": "August 5, 2027",
+  "date": "2027-08-05",
+  "lineup": [
+   "Colt Cadets",
+   "Columbians",
+   "Eclipse",
+   "Heat Wave",
+   "Les Stentors",
+   "Memphis Blues",
+   "Raiders",
+   "River City Rhythm"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-williamsport/",
+  "name": "DCI Williamsport",
+  "location": "Williamsport, PA",
+  "date_display": "August 7, 2027",
+  "date": "2027-08-07",
+  "lineup": [
+   "7th Regiment",
+   "Atlanta CV",
+   "Blue Stars",
+   "Bushwackers",
+   "Columbus Saints",
+   "Hawthorne Caballeros",
+   "Hurricanes",
+   "Spirit of Atlanta",
+   "Sunrisers",
+   "Troopers",
+   "White Sabers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-big-sounds-in-motion/",
+  "name": "Big Sounds in Motion",
+  "location": "Downingtown, PA",
+  "date_display": "August 8, 2027",
+  "date": "2027-08-08",
+  "lineup": [
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Colts",
+   "Hawthorne Caballeros",
+   "Music City",
+   "Reading Buccaneers",
+   "Sunrisers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-innovations-in-brass/",
+  "name": "Innovations In Brass",
+  "location": "Akron, OH",
+  "date_display": "August 9, 2027",
+  "date": "2027-08-09",
+  "lineup": [
+   "7th Regiment",
+   "Blue Devils",
+   "Blue Stars",
+   "Bluecoats",
+   "Boston Crusaders",
+   "Bushwackers",
+   "Carolina Crown",
+   "Colts",
+   "EN-CORPS by EN-RICH-MENT",
+   "Les Stentors",
+   "Raiders",
+   "Rhythm IN BLUE",
+   "Rogues Hollow Regiment",
+   "Santa Clara Vanguard",
+   "The Blue Way Middle School Honor Band"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-kentucky/",
+  "name": "DCI Kentucky",
+  "location": "TBA, KY",
+  "date_display": "August 9, 2027",
+  "date": "2027-08-09",
+  "lineup": [
+   "Atlanta CV",
+   "Blue Knights",
+   "Cincinnati Tradition",
+   "Heat Wave",
+   "Hurricanes",
+   "Impulse",
+   "Mandarins",
+   "Phantom Regiment",
+   "Spirit of Atlanta",
+   "The Cavaliers",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-open-class-world-championship-finals/",
+  "name": "DCI Open Class World Championship Finals",
+  "location": "Indianapolis, IN",
+  "date_display": "August 11, 2027",
+  "date": "2027-08-11",
+  "lineup": [
+   "7th Regiment",
+   "Blue Devils B",
+   "Colt Cadets",
+   "Columbians",
+   "Eclipse",
+   "Heat Wave",
+   "Impulse",
+   "Les Stentors",
+   "Memphis Blues",
+   "Raiders",
+   "River City Rhythm"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-world-championship-prelims/",
+  "name": "DCI World Championship Prelims",
+  "location": "Indianapolis, IN",
+  "date_display": "August 12, 2027",
+  "date": "2027-08-12",
+  "lineup": [
+   "7th Regiment",
+   "Blue Devils",
+   "Blue Devils B",
+   "Blue Knights",
+   "Blue Stars",
+   "Bluecoats",
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Colt Cadets",
+   "Colts",
+   "Columbians",
+   "Crossmen",
+   "Eclipse",
+   "Gold",
+   "Heat Wave",
+   "Impulse",
+   "Les Stentors",
+   "Madison Scouts",
+   "Mandarins",
+   "Memphis Blues",
+   "Music City",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Raiders",
+   "River City Rhythm",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "Spartans",
+   "Spirit of Atlanta",
+   "The Academy",
+   "The Battalion",
+   "The Cavaliers",
+   "Troopers"
+  ],
+  "_seen": "2026-12-17"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-world-championship-finals/",
+  "name": "DCI World Championship Finals",
+  "location": "Indianapolis, IN",
+  "date_display": "August 14, 2027",
+  "date": "2027-08-14",
+  "lineup": [],
+  "_seen": "2026-12-17"
  }
 ]

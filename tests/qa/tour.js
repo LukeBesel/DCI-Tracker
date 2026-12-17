@@ -41,6 +41,12 @@ const assert=require("node:assert/strict");
   assert.match(await p.innerText("#filter"),/2 selected/);
   await p.selectOption("#circuit","BOA");
   await p.waitForSelector("#demo");
+  assert.match(await p.innerText("#demo"),/unavailable/);
+  assert.equal(await p.locator(".pin").count(),0);
+  await p.selectOption("#circuit","WGI");
+  await p.waitForSelector("#list:enabled");
+  await p.click("#list");
+  assert.doesNotMatch(await p.innerText("#details"),/Sample|Copper Horizon/);
   assert.equal(await p.locator("#add,#editor").count(),0);
   console.log("Tour checks passed");
  }finally{await browser.close();srv.close();}
