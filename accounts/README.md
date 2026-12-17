@@ -1,8 +1,10 @@
 # Cadence Accounts
 
-The separate [Supabase project](https://supabase.com/dashboard/project/ggnjvgvtzmqqmzljpydp) was created in US East (Ohio) at a quoted $0 per month. The public scoreboard and mobile test app do not sign people in or contact this database. No real payment configuration has been installed.
+The separate [Supabase project](https://supabase.com/dashboard/project/ggnjvgvtzmqqmzljpydp) was created in US East (Ohio) at a quoted $0 per month.
 
-## Deployed
+See [production readiness and community operations](LAUNCH.md) for the separate live function, database and hosting instructions. The details below cover the isolated test integration.
+
+## Sandbox
 
 - Applied 001_accounts.sql and 002_revision.sql to an empty project. All three tables use row-level security. Anonymous users have no access. Users can edit only their own preferences. Only the service role writes membership status. Members with unexpired access can save plans. Former members can export and delete their own existing records.
 - Ran test_access.sql in a transaction. It verified access and rolled back both users. The security and performance advisors returned no findings.
