@@ -17,14 +17,29 @@ window.CadProfile=async function(root,settings=false){
   const current=await profile();
   if(!root.isConnected)return false;
   if(current.name&&!settings)return true;
-  root.innerHTML='<form class="card profileForm"><h2>Display name</h2><p></p><label>One name for all posts, groups and replies<input required minlength="3" maxlength="24" autocomplete="nickname" placeholder="Choose a name"></label><button class="tab">Save display name</button><div role="status"></div></form>';
-  const form=root.querySelector("form"),input=form.querySelector("input"),status=form.querySelector("[role=status]"),button=form.querySelector("button");
-  input.value=current.name||"";
-  input.disabled=button.disabled=!current.editable;
-  form.querySelector("p").textContent=current.editable?"Use 3–24 letters (A–Z), numbers, spaces or . _ ’ - . You can change it once every 30 days.":"You can change your name again on "+new Date(current.next_change).toLocaleString()+".";
+  root.innerHTML=`<form class="card profileForm">
+   <h2>${settings?"Your name":"What’s your name?"}</h2>
+   <label>First name<input name="first" required maxlength="24" autocomplete="given-name"></label>
+   <label>Last name (optional)<input name="last" maxlength="24" autocomplete="family-name"></label>
+   <p>Searchable in Community<br><strong></strong></p>
+   <small></small><button class="tab">Save name</button><div role="status"></div></form>`;
+  const form=root.querySelector("form"),{first,last}=form.elements,status=form.querySelector("[role=status]"),button=form.querySelector("button");
+  const parts=(current.name||"").split(" ");
+  first.value=parts.shift();last.value=parts.join(" ");
+  const name=()=>[first.value,last.value].join(" ").trim().replace(/\s+/g," ").replace(/[’‘]/g,"'");
+  function preview(){form.querySelector("strong").textContent=name()||"Your name";}
+  form.oninput=preview;preview();
+  first.disabled=last.disabled=button.hidden=!current.editable;
+  form.querySelector("small").textContent=current.editable?"3–24 characters. Change once every 30 days.":"Next change on "+new Date(current.next_change).toLocaleDateString()+".";
   form.onsubmit=async e=>{
-    e.preventDefault();button.disabled=true;
-    try{await profile(input.value.trim());location.reload();}
+    e.preventDefault();
+    if(!current.editable||button.disabled)return;
+    const proposed=name();
+    if(!first.value.trim()||proposed.length<3||proposed.length>24){
+      status.textContent="Enter a first name and use 3–24 characters in total.";return;
+    }
+    button.disabled=true;
+    try{await profile(proposed);location.reload();}
     catch(err){status.textContent=err.message;button.disabled=false;}
   };
  }catch(error){root.textContent=error.message;}

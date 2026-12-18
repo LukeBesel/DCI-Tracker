@@ -1365,7 +1365,7 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
 .stream .feedbar #team{margin:8px 0}
 .stream #feed .clip{margin-top:0}
 .stream #signin{max-width:430px;margin:24px auto}
-.stream #signin .provider{background:var(--surface-1);color:var(--text-primary)}
+.stream #signin .provider.apple{background:#121317;color:#fff}
 .stream #notice:empty{display:none}
 .stream #notice:not(:empty){margin:10px 0}
 @media(max-width:380px){.stream .streamTools button,.stream .sortBar select,.stream #filterSummary{font-size:12px;padding:7px 6px}}
@@ -1611,14 +1611,15 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
 .fileRows audio{max-width:100%}
 .stream .fileRows .music{display:inline-flex;max-width:100%;margin:8px 6px 0 0;padding:0;background:none}
 .stream .fileRows select{width:auto;max-width:100%}
-.stream .reactionTray{background:var(--surface-2);padding:6px;gap:4px;border-radius:18px}
-.stream .reactionTray button{background:var(--surface-1);color:var(--text-primary);font-size:14px;min-height:42px;padding:6px 9px;border-radius:14px}
-.stream .reactionTray button[aria-pressed=true]{background:#ffce69;color:#102744}
+.stream .reactionTray{display:flex;flex-wrap:nowrap;width:min(100%,332px);background:var(--surface-2);padding:4px;gap:2px;border-radius:28px;margin:6px 0}
+.stream .reactionTray button{flex:1;min-width:0;min-height:44px;padding:0;border:0;border-radius:50%;font-size:clamp(20px,6vw,25px);line-height:1;background:transparent}
+.stream .reactionTray button:hover,.stream .reactionTray button:focus-visible{background:var(--surface-1)}
+.stream .reactionTray button[aria-pressed=true]{background:#ffce69}
 .stream .clip .actions>button{min-height:42px;padding:5px 7px}
 .stream .postMenu{margin-left:auto}
 .stream .postMenu summary{list-style:none;cursor:pointer;padding:10px 5px}
 .stream .postMenu summary::-webkit-details-marker{display:none}
-.stream .postMenu[open]{display:flex;flex-wrap:wrap}
+
 .stream .clubTop{flex-wrap:wrap;gap:4px}
 .stream #activeRoom[hidden],.stream .reactionTray[hidden],.stream #library[hidden]{display:none}
 
@@ -1628,8 +1629,27 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
 .stream #activeRoom button{padding:7px 10px;font-size:14px}
 .stream #activeRoom button:first-child{margin-left:0}
 .stream .sortBar select{overflow:hidden;text-overflow:ellipsis}
-.stream .reactionTray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.stream .reactionTray[hidden]{display:none}
-.stream .reactionTray button{padding:5px 2px;font-size:13px}
-@media(max-width:360px){.stream .reactionTray{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body:has(.stream) .foot :is(#srcCredit,div:has(>#pushBtn)){display:none}
+.stream .streamTools{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stream .postHead{gap:8px}
+.stream .postHead>div{flex:1}
+.stream .postHead>button{font-size:13px;padding:6px 9px}
+.stream .postHead .personLink,.stream .replies p .personLink{margin:0;padding:0;background:none;color:var(--text-primary);border:none;font:inherit;text-align:left;overflow-wrap:anywhere;min-height:26px}
+.stream .personLink:hover{text-decoration:underline}
+.stream .postMenu{position:relative;align-self:flex-start;flex:none}
+.stream .postMenu summary{padding:9px;list-style:none;line-height:1;letter-spacing:1px}
+.stream .postMenu[open] summary{border-radius:15px;background:var(--surface-2)}
+.stream .postMenu>div{position:absolute;right:0;top:100%;background:var(--surface-1);border:1px solid var(--border);padding:5px;border-radius:14px;box-shadow:0 9px 22px #11263b33;z-index:3;min-width:140px}
+.stream .postMenu button{display:block;width:100%;min-height:42px;text-align:left;background:none;color:var(--text-primary)}
+.stream .postMenu button:hover{background:var(--surface-2)}
+.stream .clip:has(.postMenu[open]){overflow:visible;position:relative;z-index:2}
+.peoplePanel{width:min(440px,94vw);background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:20px;max-height:80dvh;padding:16px;overflow-wrap:anywhere}
+.peoplePanel::backdrop{background:#091b3099;backdrop-filter:blur(4px)}
+.peoplePanel>div,.peoplePanel form{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.peoplePanel h2{margin:0;font-size:22px}
+.peoplePanel form input[type=search]{margin:0;min-width:0;flex:1;width:100%}
+.peoplePanel>div button{border-radius:50%;font-size:22px;line-height:1;min-width:44px;background:var(--surface-2);color:inherit;border:none}
+.peoplePanel section>button,.peoplePanel a{display:block;padding:14px 8px;background:none;color:inherit;font-weight:650;text-align:left;width:100%;border:none;border-bottom:1px solid var(--border);border-radius:0;text-decoration:none}
+.peoplePanel a small{display:block;font-weight:500;margin-bottom:5px;color:var(--text-secondary)}
+.peoplePanel section>header{position:static;display:block;background:linear-gradient(110deg,#0b2942,#0c7066);border-radius:15px;padding:18px;color:white}
+.peoplePanel section>button:hover,.peoplePanel a:hover{background:var(--surface-2)}

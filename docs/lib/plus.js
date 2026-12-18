@@ -23,9 +23,9 @@
     card() {
       const account = window.CadConfig?.COMMERCIAL && !window.Capacitor?.isNativePlatform?.();
       return '<section class="card cardgap plusGate"><div class="kicker">CADENCE PLUS</div>'+
-        '<h2>Caption scores and judge sheets</h2><p>See how music, visual and general effect shaped the final score. Overall scores and the tour map stay free.</p>'+
+        '<h2>Caption scores and judge sheets</h2>'+
         (account ? '<a class="tab on" href="account/">$4.99 a year</a>' :
-        '<p>Detailed scoring requires an active membership. Access is unavailable in this edition.</p>')+
+        '<p>Plus reports are available on the web.</p>')+
         '</section>';
     }
   };

@@ -6,7 +6,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   const context=await browser.newContext({viewport:{width:390,height:834},serviceWorkers:"block"});
   const base="http://127.0.0.1:"+port,id="fcda0000-0000-4000-a000-000000000011";
   const p=await context.newPage();p.setDefaultTimeout(6500);
-  let reaction,role,files=[],dirs=[],logins=0;
+  let reaction,role,reported,files=[],dirs=[],logins=0;
   await context.addInitScript(()=>{
    localStorage.setItem("cad-onboard","1");localStorage.setItem("cad-rc-autoseen","1");sessionStorage.setItem("cad-rc-session","1");
    const mq=matchMedia.bind(window);window.matchMedia=q=>q.includes("display-mode: standalone")?{matches:true}:mq(q);
@@ -29,6 +29,11 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
     assert.equal(req.headers().authorization,"Bearer mock");assert.equal(req.postDataJSON().post_id,id);
     return ok([{id,group_id:"brass",nickname:"Instructor",corps:"Brass",ensemble:"Other",kind:"post",caption:"Great run!",posted:"2026-08-05",comments:0}]);
    }
+   if(path.endsWith("/byline"))return ok("member");
+   if(path.endsWith("/find_people"))return ok([{profile_id:"member",display_name:"Instructor"}]);
+   if(path.endsWith("/public_profile"))return ok({name:"Instructor",posts:[{caption:"New uniforms!",id,kind:"post",corps:"Brass",created_at:"2026-07-01"}]});
+   if(path.endsWith("/tour_comments"))return ok([{id:"test-reply",nickname:"Member",author:"person",body:"Congratulations!"}]);
+   if(path.endsWith("/reply_reports"))reported=req.postDataJSON().reply_id;
    if(path.endsWith("/tour_likes"))reaction=req.postDataJSON()?.reaction;
    if(path.endsWith("/tour_folders")){
     if(req.method()==="POST")dirs.push({...req.postDataJSON(),creator:"owner",id:"folder"});
@@ -43,18 +48,37 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   });
   await p.goto(base+"/#/community?post="+id);
   await p.waitForSelector("#signin");assert.equal(await p.locator("#feed").count(),0);
+  await p.waitForSelector(".google:enabled");
+  assert.equal(await p.isDisabled(".apple"),true);
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Login.png"});
   p.on("dialog",d=>d.accept());
   await p.click(".provider");await p.waitForSelector("#feed article");
   assert.equal(logins,1);assert.equal(p.url(),base+"/#/community?post="+id);
   assert.equal(await p.inputValue("#room"),"brass");
   await p.click('[aria-label^="React"]');
+  assert.deepEqual(await p.locator(".reactionTray button").allTextContents(),["❤️","👏","🔥","🥁","😂","🎺"]);
   for(const width of [320,1350,390]){
+
    await p.setViewportSize({width,height:834});
+   assert.equal(await p.locator(".reactionTray button").evaluateAll(items=>new Set(items.map(b=>b.offsetTop)).size),1);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Overflow at "+width);
   }
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Reactions.png"});
   await p.click('[aria-label="Standing O"]');await p.waitForSelector('[aria-label="React · 1"]');assert.equal(reaction,"clap");
+  await p.click(".postMenu summary");
+  assert.ok(await p.isVisible(".postMenu button:has-text('Report')"));
   await p.getByText("Share",{exact:true}).click();assert.equal(await p.evaluate(()=>window.shared),"https://cadencescores.com/#/community?post="+id);
+  await p.click(".postHead .personLink");await p.waitForSelector(".peoplePanel a");
+  assert.match(await p.innerText(".peoplePanel"),/New uniforms!/);
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Profile.png"});
+  await p.keyboard.press("Escape");
+  await p.getByText("People",{exact:true}).click();await p.fill(".peoplePanel input","Inst");
+  await p.click(".peoplePanel form button");await p.click(".peoplePanel section button");
+  await p.waitForSelector(".peoplePanel a");await p.keyboard.press("Escape");
+  await p.click(".actions button:has-text('Replies')");
+  await p.click(".replies .personLink");await p.waitForSelector(".peoplePanel a");await p.keyboard.press("Escape");
+  await p.click(".replies button:has-text('Report')");await p.waitForSelector(".replies p",{state:"detached"});
+  assert.equal(reported,"test-reply");
   await p.getByText("Files",{exact:true}).click();await p.click("#library summary");
   await p.fill("#library input","Warmups");await p.click("#library form button");await p.click(".libGrid button");
   await p.getByText("＋ Upload").click();assert.equal(await p.inputValue("#destination"),"folder");
@@ -66,6 +90,6 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Folders.png"});
   await p.click("#groupsBtn");await p.click("#myGroups summary");await p.getByText("Make co-owner").click();
   await p.waitForSelector('button:has-text("Revoke role")',{state:"attached"});assert.equal(role,true);
-  console.log("Installed-window simulation, private shared post, reactions, folder upload and role control passed");
+  console.log("Installed-window simulation, private shared post, profile search, reply report, reactions, folder upload and role control passed");
  }finally{await browser.close();srv.close();}
 })();

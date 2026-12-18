@@ -1,0 +1,23 @@
+#signin,#login{box-sizing:border-box;max-width:420px;margin:16px auto;padding:clamp(16px,4vw,26px);border:1px solid var(--border,#dae3eb);border-radius:22px;box-shadow:0 6px 24px #15345109}
+#signin h2,#login h2{text-align:center;font-size:23px;letter-spacing:-.65px;margin:0 0 20px}
+.authChoices .provider{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;background:white;color:#162232;border:1px solid #cbd5df;min-height:48px;font:600 15px system-ui;margin:10px 0;border-radius:14px;padding:8px;cursor:pointer}
+.authChoices .provider.apple{background:#121317;color:#fff;border-color:#333}
+.authChoices .provider:disabled{cursor:default;opacity:1}
+.authChoices .provider small{font:500 11px system-ui;color:inherit;opacity:.78}
+.authChoices .provider small:empty{display:none}
+.authChoices svg{width:20px;height:20px;flex:none}
+.authOr{display:flex;gap:12px;align-items:center;margin:16px 0;font-size:14px;color:var(--text-secondary,#576678)}
+.authOr:before,.authOr:after{content:"";height:1px;background:var(--border,#dae3eb);flex:1}
+#signin label,#login label{font:600 14px system-ui;display:block}
+#signin [hidden],#login [hidden]{display:none}
+#signin input,#login input{box-sizing:border-box;display:block;width:100%;min-height:46px;border:1px solid #899bab88;background:var(--surface-1,white);color:inherit;border-radius:12px;padding:10px 12px;margin:6px 0 12px;font:16px system-ui}
+#signin button[type=submit],#login form button:not(.provider){width:100%;min-height:46px;margin:0;background:#0b675c;color:white;border:none;border-radius:12px;font:650 16px system-ui}
+@media(max-width:380px){.authChoices .provider{font-size:14px;gap:5px}.authChoices .provider small{font-size:10px}}
+.profileForm{max-width:420px;margin:14px auto;background:var(--surface-1,white);border-radius:20px;padding:20px}
+.profileForm h2{font-size:23px;letter-spacing:-.6px;margin-top:0}
+.profileForm label{display:block;font:600 14px system-ui;margin-top:12px}
+.profileForm input{display:block;box-sizing:border-box;width:100%;font:16px system-ui;padding:11px;border:1px solid #8799af90;border-radius:12px}
+.profileForm small{display:block;margin-bottom:14px;color:var(--text-secondary,#566879)}
+.profileForm button.tab{background:#0b675c;color:#fff;display:block;width:100%;min-height:46px;font-weight:650;border:none}
+.profileForm button[hidden]{display:none}
+.profileForm strong{overflow-wrap:anywhere}

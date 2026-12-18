@@ -141,7 +141,7 @@ window.communityView=async app=>{
  page.innerHTML=`<div class="streamTools"><button id="postBtn">＋ Post</button><button id="groupsBtn" aria-expanded="false" aria-controls="clubs">Groups</button></div>
  <div role="status" id="notice"></div>
  <section class="card" id="inbox" hidden><h2>Group alerts</h2><p>New announcements appear here while Cadence is open.</p><div id="updates"></div><button id="notify">Enable device alerts</button></section>
- <form id="signin" class="card" hidden><h2>Sign in to Community</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button type="submit">Email me a sign-in link or code</button><button type="button" id="restartEmail" hidden>Start over</button></form>
+ <form id="signin" class="card" hidden><h2>Sign in to Community</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button type="submit">Send email code</button><button type="button" id="restartEmail" hidden>Start over</button></form>
  <section class="card" id="clubs" hidden><div class="clubTop"><h2>Groups</h2><button id="inboxCount">Alerts</button></div>
  <div id="starterList"></div><h3>Private groups</h3><div id="myGroups"></div>
  <details><summary>＋ Create a private group</summary><p>Share the invite code privately. You approve each request.</p>
@@ -215,6 +215,64 @@ window.communityView=async app=>{
  }
  const button=(root,label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=safe(fn);root.append(b);};
  button($("clubs").querySelector(".clubTop"),"Invite friends",()=>share());
+ function people(item=null,is_reply=false){
+  const dialog=document.createElement("dialog");
+  dialog.className="peoplePanel";
+  dialog.setAttribute("aria-label","Community profiles");
+  dialog.innerHTML='<div><h2>People</h2><button aria-label="Close profiles">×</button></div><form><input type="search" required minlength="2" maxlength="32" placeholder="Search names" aria-label="Search names"><button>Find</button></form><section aria-live="polite"></section>';
+  page.append(dialog);
+  const results=dialog.querySelector("section"),form=dialog.querySelector("form"),input=form.querySelector("input");
+  dialog.querySelector("button").onclick=()=>dialog.close();
+  dialog.onclose=()=>dialog.remove();
+  let request=0;
+  const load=async fn=>{
+   const seq=++request;
+   results.textContent="Loading…";
+   try{const render=await fn();if(request===seq&&dialog.isConnected)render();}
+   catch{if(request===seq)results.textContent="Couldn’t load profiles. Please try again.";}
+  };
+  function profile(id){
+   return load(async()=>{
+    const person=id||await db("rpc/byline","POST",{item,is_reply});
+    const data=person&&await db("rpc/public_profile","POST",{person});
+    return ()=>{
+     if(!data){results.textContent="Profile unavailable.";return;}
+     results.innerHTML='<header><h2>'+escape(data.name)+'</h2><small>Recent posts shared with everyone</small></header>';
+     if(!data.posts.length)results.insertAdjacentHTML("beforeend","<p>No posts shared yet.</p>");
+     for(const post of data.posts){
+      const a=document.createElement("a");
+      a.href="#/community?post="+post.id;
+      a.innerHTML="<small>"+escape(post.corps)+" · "+new Date(post.created_at).toLocaleDateString()+"</small>"+escape(post.caption);
+      a.onclick=()=>dialog.close();results.append(a);
+     }
+    };
+   });
+  }
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const term=input.value.trim();
+   if(term.length<2)return;
+   load(async()=>{
+    const rows=await db("rpc/find_people","POST",{term});
+    return ()=>{
+     results.replaceChildren();
+     if(!rows.length)results.textContent="No matching names.";
+     for(const row of rows)button(results,row.display_name,()=>profile(row.profile_id));
+    };
+   });
+  };
+  dialog.showModal();
+  if(item)profile();else input.focus();
+ }
+ function byline(host,name,item,reply=false){
+  host.replaceChildren();
+  button(host,name,()=>people(item,reply));
+  host.lastChild.className="personLink";
+ }
+ button(sidebar.querySelector(".streamTools"),"People",()=>people());
+ page.addEventListener("click",e=>{
+  for(const menu of page.querySelectorAll(".postMenu[open]"))if(!menu.contains(e.target))menu.open=false;
+ });
  async function roster(){
   const gs=await db("tour_groups?select=id,title,invite,owner_id");
   const user=await api("/auth/v1/user");
@@ -484,9 +542,9 @@ window.communityView=async app=>{
     localStorage.setItem("cad-community-follow",JSON.stringify([...following]));await feed();
    });
    if(!editorial){
-    head.querySelector("strong").textContent=c.nickname;
+    byline(head.querySelector("strong"),c.nickname,c.id);
     head.querySelector("small").textContent=[c.corps,c.ensemble==="Other"?"":typeLabel(c.ensemble),new Date(c.posted).toLocaleDateString()].filter(Boolean).join(" · ");
-    head.querySelector("button")?.setAttribute("aria-label",(following.has(c.corps)?"Unfollow ":"Follow ")+c.corps);
+    head.querySelector(":scope > button")?.setAttribute("aria-label",(following.has(c.corps)?"Unfollow ":"Follow ")+c.corps);
    }
    if(c.kind==="announcement"){article.classList.add("announcement");viewer.textContent="GROUP OWNER · ANNOUNCEMENT";}
    if(c.kind==="post")viewer.remove();
@@ -517,7 +575,8 @@ window.communityView=async app=>{
     trigger.setAttribute("aria-expanded",!tray.hidden);
     for(const b of tray.children){
      const k=b.dataset.key;
-     b.textContent=symbols[k]+" "+labels[k]+(counts[k]?" · "+counts[k]:"");b.setAttribute("aria-pressed",mine===k);
+     b.textContent=symbols[k];
+     b.setAttribute("aria-label",labels[k]+(counts[k]?" · "+counts[k]:""));b.setAttribute("aria-pressed",mine===k);
     }
    }
    let saving=false;
@@ -535,7 +594,7 @@ window.communityView=async app=>{
       tray.hidden=true;paint();
      }finally{saving=false;}
     });
-    tray.lastChild.dataset.key=key;tray.lastChild.setAttribute("aria-label",labels[key]);
+    tray.lastChild.dataset.key=key;
    }
    paint();
    button(actions,"Replies · "+c.comments,async event=>{
@@ -547,6 +606,12 @@ window.communityView=async app=>{
      area.replaceChildren();
      for(const r of rows.reverse()){
       const reply=document.createElement("p");reply.innerHTML="<strong>"+escape(r.nickname)+"</strong> "+escape(r.body);area.append(reply);
+      byline(reply.querySelector("strong"),r.nickname,r.id,true);
+      if(userId!==r.author)button(reply,"Report",async()=>{
+       if(!confirm("Report this reply and hide it?"))return;
+       await db("reply_reports","POST",{reply_id:r.id});reply.remove();
+       counter.textContent="Replies · "+Math.max(0,--c.comments);msg("Reply reported.");
+      });
       if(r.photo)showPhoto(reply,r.id,"Photo from "+r.nickname);
       if(c.can_delete||userId===r.author)button(reply,"Remove",async()=>{if(r.photo)await deletePhotos([r.id]);await db("tour_comments?id=eq."+r.id,"DELETE");counter.textContent="Replies · "+(--c.comments);await replies();});
      }
@@ -565,10 +630,11 @@ window.communityView=async app=>{
     }
     await replies();
    });
-   button(actions,"Share",()=>share(c.id));
-   const menu=document.createElement("details");menu.className="postMenu";menu.innerHTML='<summary aria-label="Post options">•••</summary>';actions.append(menu);
-   button(menu,"Report",async()=>{if(signed()&&confirm("Flag this post for review and hide it?")){await db("tour_reports","POST",{clip_id:c.id});article.remove();}});
-   if(c.can_delete)button(menu,"Delete",async()=>{if(!confirm("Delete this post?"))return;
+   const menu=document.createElement("details");menu.className="postMenu";menu.innerHTML='<summary aria-label="Post options">•••</summary>';head.append(menu);
+   const options=document.createElement("div");menu.append(options);
+   button(options,"Share",()=>{menu.open=false;return share(c.id);});
+   button(options,"Report",async()=>{if(signed()&&confirm("Flag this post for review and hide it?")){await db("tour_reports","POST",{clip_id:c.id});article.remove();msg("Post reported.");}});
+   if(c.can_delete)button(options,"Delete",async()=>{if(!confirm("Delete this post?"))return;
     const photos=(await db("tour_comments?clip_id=eq."+c.id+"&photo=eq.true&select=id")).map(r=>r.id);
     if(c.kind==="photo")photos.push(c.id);
     if(photos.length)await deletePhotos(photos);

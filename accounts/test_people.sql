@@ -1,0 +1,30 @@
+begin;
+insert into auth.users(id) values ('aaa10000-0000-4000-8000-000000000001'),('aaa10000-0000-4000-8000-000000000002');
+set local role authenticated;
+set local request.jwt.claim.sub='aaa10000-0000-4000-8000-000000000001';
+select public.display_profile('Test Person');
+do $$
+declare g uuid;v uuid;r uuid;person uuid;private_reply uuid;
+begin
+ insert into public.tour_groups(title) values ('QA group') returning id into g;
+ insert into public.tour_clips(corps,caption,group_id,kind) values('Band','Private',g,'post') returning id into v;
+ insert into public.tour_comments(clip_id,body) values(v,'Private') returning id into private_reply;
+ insert into public.tour_clips(corps,caption,kind) values('Band','Shared','post') returning id into v;
+ insert into public.tour_comments(clip_id,body) values(v,'Reply') returning id into r;
+ perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000002',true);
+ perform public.display_profile('Test Friend');
+ select profile_id into strict person from public.find_people('test person') where display_name='Test Person';
+ if public.byline(r,true) is distinct from person or public.byline(v,false) is distinct from person or public.byline(private_reply,true) is not null then raise exception 'bad author';end if;
+ if public.public_profile(person)->'posts'->0->>'caption' is distinct from 'Shared' or jsonb_array_length(public.public_profile(person)->'posts')<>1 then raise exception 'profile leak';end if;
+ begin insert into public.reply_reports(reply_id) values(private_reply);raise exception 'private report';exception when insufficient_privilege then null;end;
+ insert into public.reply_reports(reply_id) values(r);
+ if exists(select from public.tour_comments where id=r) then raise exception 'reply still visible';end if;
+ insert into public.tour_reports(clip_id) values(v);
+ if exists(select from public.shared_post(v)) or jsonb_array_length(public.public_profile(person)->'posts')<>0 then raise exception 'post still visible';end if;
+ perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000001',true);
+ if exists(select from public.reply_reports where reply_id=r) or not exists(select from public.tour_comments where id=r) then raise exception 'report privacy';end if;
+end $$;
+reset role;
+set local role anon;
+do $$ begin if has_function_privilege('public.find_people(text)','execute') or has_function_privilege('public.public_profile(uuid)','execute') or has_table_privilege('public.reply_reports','select') then raise exception 'guest';end if;end $$;
+rollback;
