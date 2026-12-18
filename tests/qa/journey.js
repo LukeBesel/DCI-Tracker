@@ -30,6 +30,47 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
  assert.ok(await p.evaluate(()=>Number(document.querySelector("#timeline").value)<5));
  await p.click("#filter");await p.fill("#search","Boston");await p.locator("#choices label").first().click();await p.click("#apply");
  assert.match(await p.innerText("#leaders"),/Castleton/);
- console.log("Persistent marker, score trend and training origin passed");
+ // Step actual playback frames through a crowded venue on a phone. A line
+ // can only lose one logo per frame, and its anchor must stay stationary.
+ await p.setViewportSize({width:390,height:844});
+ await p.goto(base+"&year=2027&date=2027-08-11");
+ await p.waitForSelector(".pin");
+ const result=await p.evaluate(()=>{
+  const raf=window.requestAnimationFrame,caf=window.cancelAnimationFrame;
+  let frame,clock=performance.now(),joins=0,peak=0,paused=false;
+  window.requestAnimationFrame=fn=>{frame=fn;return 1;};
+  window.cancelAnimationFrame=()=>{frame=null;};
+  try{
+   play();
+   for(let step=0;step<400&&frame;step++){
+    clock+=16;frame(clock);
+    for(const line of arrivals){
+     const {head,inside,waiting}=line;
+     peak=Math.max(peak,inside.length+waiting.length);
+     if(waiting.some(m=>m.el.hidden))throw Error("Waiting logo vanished");
+     if(waiting.slice(1).some(m=>m.pin.style.opacity))throw Error("Simultaneous merge");
+     if(inside.length>1&&head.count?.textContent!=="+"+(inside.length-1))throw Error("Wrong count");
+     const box=head.pin.querySelector("b").getBoundingClientRect();
+     const center=box.x+box.width/2;
+     if(line.last){
+      const change=inside.length-line.last.count;
+      if(change>1||change<0)throw Error("Skipped arrival");
+      if(Math.abs(center-line.last.center)>1)throw Error("Anchor moved");
+      joins+=change;
+     }
+     line.last={center,count:inside.length};
+     if(!paused&&line.elapsed>30){
+      const pin=waiting[0].pin,at=pin.style.transform;
+      play();
+      if(frame||pin.style.transform!==at)throw Error("Pause moved logo");
+      play();paused=true;
+     }
+    }
+   }
+   return {joins,peak,paused,finished:!timer,stack:Math.max(...movers.map(m=>m.party?.length||0))};
+  }finally{stop();window.requestAnimationFrame=raf;window.cancelAnimationFrame=caf;}
+ });
+ assert.ok(result.peak>=10&&result.joins>=8&&result.paused&&result.finished&&result.stack>=10,JSON.stringify(result));
+ console.log("Markers, trends, origins and sequential arrivals passed",result);
  }finally{await browser.close();srv.close();}
 })();

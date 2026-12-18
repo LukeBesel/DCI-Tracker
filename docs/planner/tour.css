@@ -185,4 +185,4 @@ footer .row:first-child{gap:4px;margin-bottom:0}
 #play svg{display:block;pointer-events:none}
 #play:not(.playing) .pauseIcon,#play.playing .startIcon,.tour-marker[hidden]{display:none!important}
 #map .pin.stack{display:flex;align-items:center;border-radius:99px;background:#fff;padding:2px;box-shadow:0 1px 6px #14284452}
-#map .pin.stack .extra{display:grid;place-items:center;min-width:23px;height:20px;padding:0 4px;margin-left:2px;background:#123e36;color:#fff;font:700 11px/1 system-ui;border-radius:12px}
+#map .pin.stack .extra{position:absolute;left:100%;top:50%;transform:translateY(-50%);border:1px solid white;display:grid;place-items:center;min-width:23px;height:20px;padding:0 4px;margin-left:2px;background:#123e36;color:#fff;font:700 11px/1 system-ui;border-radius:12px}

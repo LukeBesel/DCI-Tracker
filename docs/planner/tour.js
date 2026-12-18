@@ -158,7 +158,26 @@ function projectRoutes(){
 // Hold the arrival briefly, then split the individual markers before travel.
 // Key by actual venue, never by the screen distance between different stops.
 const arrivalHold=0.38*DAY;
-function groupArrivals(time){
+// Keep the playback clock on the show date until every venue has received
+// its line. Separate venues can receive corps concurrently.
+let arrivals=[];
+function showParty(head,members){
+ const extra=members.length-1;
+ head.party=extra?members:null;
+ head.pin.classList.toggle("stack",!!extra);
+ if(extra){
+  if(!head.count){
+   head.count=document.createElement("strong");head.count.className="extra";
+   head.pin.append(head.count);
+  }
+  head.count.textContent="+"+extra;
+  head.el.title=members.length+" corps · "+head.a.location;
+  head.el.style.zIndex=1600;
+ }else if(head.count){head.count.remove();head.count=null;}
+ head.el.setAttribute("aria-label",head.el.title);
+}
+function groupArrivals(time,queue=false){
+ arrivals=[];
  const groups=new Map();
  for(const m of movers){
   const {a,b}=m;
@@ -169,32 +188,79 @@ function groupArrivals(time){
  }
  const visible=[];
  for(const members of groups.values()){
-  const head=members.find(m=>m.pin.classList.contains("show"))||members[0];
-  visible.push(head);
+  // Preserve the visible anchor when a second wave arrives or a group splits.
+  for(const m of members){m.line.hidden=false;if(!queue)m.labelGap=0;}
+  const visibleHere=members.filter(m=>!m.el.hidden);
+  const head=visibleHere.find(m=>m.party)||
+   visibleHere.sort((a,b)=>Math.hypot(a.dx,a.dy)-Math.hypot(b.dx,b.dy))[0]||members[0];
+  const labeled=members.find(m=>m.label);
+  if(labeled&&labeled!==head){
+   head.label=labeled.label;head.el.append(head.label);labeled.label=null;
+  }
+  const inside=[head],waiting=[];
   for(const m of members){
-   m.el.hidden=m!==head;
-   if(m!==head){m.dx=0;m.dy=0;continue;}
-   const extra=members.length-1;
-   m.party=extra?members:null;
-   m.pin.classList.toggle("stack",!!extra);
-   if(extra){
-    if(!m.count){
-     m.count=document.createElement("strong");m.count.className="extra";
-     m.pin.append(m.count);
-    }
-    m.count.textContent="+"+extra;
-    m.el.title=members.length+" corps · "+m.a.location;
-    m.el.style.zIndex=1600;
-   }else if(m.count){m.count.remove();m.count=null;}
-   m.el.setAttribute("aria-label",m.el.title);
+   const entering=m!==head&&queue&&!m.el.hidden;
+   if(entering){
+    waiting.push(m);
+    showParty(m,[m]);
+   }else if(m!==head){
+    inside.push(m);
+   }
+   m.el.hidden=m!==head&&!entering;
+   if(!m.el.hidden)visible.push(m);
+   else m.party=null;
+  }
+  showParty(head,inside);
+  if(waiting.length){
+   const distance=m=>Math.hypot(m.dx-head.dx-badgeSize/2-15,m.dy-head.dy);
+   for(const m of members)m.line.hidden=true;
+   head.labelGap=Math.max(...waiting.map(m=>m.dy-head.dy),0);
+   waiting.sort((a,b)=>distance(a)-distance(b));
+   arrivals.push({head,inside,waiting,elapsed:0});
   }
  }
  return visible;
 }
+function advanceArrivals(dt){
+ for(const line of arrivals){
+  const {head,waiting,inside}=line;
+  const m=waiting[0];
+  line.elapsed+=dt;
+  const t=Math.min(1,line.elapsed/Math.max(105,170/Math.sqrt(speed)));
+  const ease=t*t*(3-2*t);
+  // Only this logo moves. Keep the other waiting logos at their last
+  // separated screen offsets so they never jump when a neighbor leaves.
+  const target=head.dx+(head.count?badgeSize/2+15:0);
+  const dx=m.dx+(target-m.dx)*ease,dy=m.dy+(head.dy-m.dy)*ease;
+  place(m,dx,dy,1-.65*ease);
+  m.el.style.zIndex=1700;
+  m.pin.style.opacity=String(1-ease*ease);
+  if(t===1){
+   m.el.hidden=true;m.pin.style.opacity="";
+   inside.push(waiting.shift());line.elapsed=0;
+   showParty(head,inside);
+   if(!waiting.length)head.line.hidden=false;
+   visibleMovers=visibleMovers.filter(other=>other!==m);
+  }
+ }
+ arrivals=arrivals.filter(line=>line.waiting.length);
+}
+function place(m,dx,dy,scale=1){
+ const x=m.x-m.anchor.x,y=m.y-m.anchor.y;
+ m.pin.style.transform="translate3d("+(x+dx)+"px,"+(y+dy)+"px,0) translate(-50%,-50%) scale("+scale+")";
+ const len=Math.hypot(dx,dy);
+ m.line.style.width=(len>badgeSize/2+1?len:0)+"px";
+ m.line.style.transform="translate("+x+"px,"+y+"px) rotate("+Math.atan2(dy,dx)+"rad)";
+ if(m.label)m.label.style.transform="translate("+(x+dx)+"px,"+(y+dy+badgeSize/2+4+(m.labelGap||0))+"px) translateX(-50%)";
+}
 let visibleMovers=[],departed=false;
 function animateMap(time,dt=0){
  const afterHold=time>start+Number($("timeline").value)*DAY+arrivalHold;
- if(!dt||afterHold!==departed){
+ if(!arrivals.length&&(!dt||afterHold!==departed)){
+  // Departures emerge at the visible stack, including its collision offset.
+  if(dt)for(const head of visibleMovers)for(const m of head.party||[]){
+   m.dx=head.dx+(m===head?0:badgeSize/2+15);m.dy=head.dy;
+  }
   visibleMovers=groupArrivals(time);
   departed=afterHold;
  }
@@ -212,6 +278,11 @@ function animateMap(time,dt=0){
    const xy=map.unproject(L.point(m.x,m.y).add(map.getPixelOrigin()));
    m.trail.setLatLngs([...m.completed,xy]);
   }
+ }
+ if(arrivals.length){
+  for(const m of visibleMovers)place(m,m.dx,m.dy);
+  advanceArrivals(0);
+  return;
  }
  // Relax touching badges in place. Preserve their separation between days,
  // never re-sort positions or fit the camera while playing.
@@ -233,16 +304,16 @@ function animateMap(time,dt=0){
  }
  const blend=dt?1-Math.exp(-dt/85):1;
  for(const m of visibleMovers){
+  if(m.labelGap)m.labelGap*=1-blend;
   m.dx+=(m.rx-m.dx)*blend;m.dy+=(m.ry-m.dy)*blend;
-  const x=m.x-m.anchor.x,y=m.y-m.anchor.y;
-  m.pin.style.transform="translate3d("+(x+m.dx)+"px,"+(y+m.dy)+"px,0) translate(-50%,-50%)";
-  const len=Math.hypot(m.dx,m.dy);
-  m.line.style.width=(len>radius?len:0)+"px";
-  m.line.style.transform="translate("+x+"px,"+y+"px) rotate("+Math.atan2(m.dy,m.dx)+"rad)";
-  if(m.label)m.label.style.transform="translate("+(x+m.dx)+"px,"+(y+m.dy+radius+3)+"px) translateX(-50%)";
+  place(m,m.dx,m.dy);
  }
 }
 function draw(continuous=false){
+ if(!continuous){
+  arrivals=[];
+  for(const m of movers)m.pin.style.opacity="";
+ }
  const time=start+Number($("timeline").value)*DAY,date=iso(time);
  $("day").textContent=new Date(time).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
  const now=stops.filter(r=>r.date===date),next=stops.find(r=>r.date>date);
@@ -285,7 +356,7 @@ function draw(continuous=false){
  if(stops.length&&$("play").disabled)$("summary").textContent="One tour date · Select more corps to play";
  renderInsights(time,date);
  if(!continuous||reduce.matches)animateMap(time+fraction*DAY);
- else {visibleMovers=groupArrivals(time);departed=false;}
+ else {visibleMovers=groupArrivals(time,true);departed=false;}
 }
 function position(preferred) {
   stop();
@@ -384,17 +455,26 @@ function updateApply(){
 function play(){
   if(timer)return stop();
   if($("play").disabled)return;
-  if($("next").disabled)chooseDay(0);
+  if($("next").disabled&&!arrivals.length)chooseDay(0);
   $("play").classList.add("playing");$("play").setAttribute("aria-label","Pause tour");
   let last=performance.now();
   function tick(now){
     const dt=Math.max(1,Math.min(70,now-last));last=now;
+    if(arrivals.length){
+      advanceArrivals(dt);
+      if(!arrivals.length&&$("next").disabled){stop();return;}
+      timer=requestAnimationFrame(tick);
+      return;
+    }
     fraction+=dt*speed/1480;
     if(fraction>=1){
-      fraction-=1;
+      fraction=0;
       $("timeline").value=+$("timeline").value+1;
-      if(+$("timeline").value>=+$("timeline").max){fraction=0;draw();stop();return;}
       draw(true);
+      if($("next").disabled&&!arrivals.length){
+       if(!reduce.matches)animateMap(start+(+$("timeline").value)*DAY,dt);
+       stop();return;
+      }
     }
     if(!reduce.matches)animateMap(start+(+$("timeline").value+fraction)*DAY,dt);
     timer=requestAnimationFrame(tick);

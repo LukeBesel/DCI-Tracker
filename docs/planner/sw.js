@@ -1,5 +1,5 @@
 importScripts("./marks.js");
-const key="cad-tour-shell-14";
+const key="cad-tour-shell-15";
 const assets=["index.html","tour.css","tour.js","insights.js","practice.json","atlas.json","cities.json","vendor/leaflet.css","vendor/leaflet.js","config.js","marks.js","schedule.js","manifest.webmanifest","icon-192.png","icon-512.png","../lib/public-data.js","../lib/picker.js","../lib/picker.css"];
 const scope=self.registration.scope;
 const urls=assets.map(a=>new URL(a,scope).href).concat(CadMarks.assets);
