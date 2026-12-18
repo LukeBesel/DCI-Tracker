@@ -4804,6 +4804,7 @@
 
     app.innerHTML = h`
       <h1 class="page">Settings</h1>
+      ${sessionStorage.getItem("cad-session")?'<div class="card setcard"><h2>Cadence account</h2><button class="tab" id="cadSignOut" type="button">Sign out</button></div>':""}
 
       ${(window.CadInstall && !window.CadInstall.standalone()) ? `
       <div class="card setcard" id="installCard">
@@ -4954,6 +4955,7 @@
     });
 
     // add to home screen
+    document.getElementById("cadSignOut")?.addEventListener("click",window.cadSignOut);
     const installOpen = document.getElementById("installOpen");
     if (installOpen) installOpen.addEventListener("click", () => { if (window.CadInstall) window.CadInstall.open(); });
 

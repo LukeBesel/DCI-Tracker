@@ -19,25 +19,43 @@ const assert=require("node:assert/strict");
  await p.click('#mapBtn');await p.waitForSelector("#year option[value='2027']",{state:"attached"});
  assert.equal(await p.inputValue("#circuit"),"BOA");await p.selectOption("#year","2026");await p.waitForSelector(".pin");
  // Local owner session. Intercept every backend call so the test cannot publish.
- let post,filter;
+ let post,filter,joined;
  await p.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**",route=>{
    const req=route.request(),path=new URL(req.url()).pathname;
    let json=[];
    if(path.endsWith("/user"))json={id:"owner"};
    if(path.endsWith("/tour_groups"))json=[{id:"group",title:"Brass",owner_id:"owner",invite:"sample"}];
+   if(path.endsWith("/join_starter"))joined=req.postDataJSON().room;
+   if(path.endsWith("/tour_groups")&&joined)json.push({id:joined,title:"DCI Tour Talk",owner_id:null});
    if(path.endsWith("/tour_clips")){post={...req.postDataJSON(),id:"test",posted:new Date().toISOString(),likes:0,comments:0};json=[post];}
    if(path.endsWith("/member_stream")){
      filter=req.postDataJSON();
      if(post)json=[post];
-     else if(!filter.room)json=[{kind:"post",ensemble:"DCI World Class",corps:"Bluecoats",nickname:"Local test",posted:new Date().toISOString(),caption:"Show day",likes:0,comments:0}];
+     else if(!filter.room)json=[{id:"cb000000-0000-4000-8000-000000000001",kind:"post",ensemble:"Other",corps:"Cadence",nickname:"Cadence",posted:new Date().toISOString(),caption:"Welcome to Cadence! We’re opening Community for fans and performers across DCI, BOA and WGI. What’s the first show you remember seeing live?",likes:0,comments:0},{kind:"post",ensemble:"DCI World Class",corps:"Bluecoats",nickname:"Local test",posted:new Date().toISOString(),caption:"Show day",likes:0,comments:0}];
    }
    return route.fulfill({json});
  });
  await p.addInitScript(()=>sessionStorage.setItem("cad-session","mock"));
  await p.goto("http://127.0.0.1:"+port+"/index.html#/community?mode=wgi");
  await p.waitForSelector("#feed article");
- assert.ok((await p.locator("#feed article").boundingBox()).y<250);
+ assert.ok((await p.locator("#feed article").first().boundingBox()).y<250);
  assert.equal(filter.ensemble_type,"");
+ assert.equal(await p.locator("#authBtn,#inboxCount:visible").count(),0);
+ await p.waitForSelector(".launchArt");
+ if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Feed.png"});
+ await p.click("#groupsBtn");await p.waitForSelector("#starterList article");
+ assert.equal(await p.locator("#starterList article").count(),4);
+ for(const width of [320,1350,390]){
+  await p.setViewportSize({width,height:844});
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Groups-"+width+".png"});
+ }
+ await p.locator("#starterList button").first().click();
+ await p.waitForSelector("#feed .empty");
+ assert.equal(filter.room,"ca000000-0000-4000-8000-000000000001");
+ await p.click("#postBtn");assert.equal(await p.inputValue("#kind"),"post");assert.equal(await p.locator('#kind option[value="pdf"]').evaluate(o=>o.disabled),true);
+ await p.selectOption("#room","");await p.waitForSelector("#feed article");
+
  for(const division of ["Percussion","Color Guard","Winds"]){
    await p.click("#filterSummary");
    await p.selectOption("#ensemble",{label:"WGI – "+division});
@@ -60,7 +78,7 @@ const assert=require("node:assert/strict");
  await p.check("#postVideo [type=checkbox]");await p.click("#postVideo button");
  await p.waitForSelector(".announcement");assert.equal(post.group_id,"group");
  await p.getByText("Replies · 0").click();await p.waitForSelector(".replies form");
- await p.click("#brandBtn");await p.click('#modeMenu [href="#/settings"]');await p.waitForSelector("#themeSeg");
+ await p.click("#brandBtn");await p.click('#modeMenu [href="#/settings"]');await p.waitForSelector("#themeSeg");await p.waitForSelector("#cadSignOut");
  console.log("BOA, WGI, owner announcement, music picker and replies passed");
  }finally{await browser.close();srv.close();}
 })();

@@ -1541,3 +1541,52 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
  #wgResults{grid-column:1/-1;min-width:0}
  #wgiBody .boardTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;margin:0}
 }
+
+/* Community feed and group directory */
+.stream .streamTools{display:grid;grid-template-columns:1fr 1fr}
+.stream .streamTools button{border-radius:22px;font-weight:730}
+.stream .streamTools #groupsBtn[aria-expanded=true]{background:var(--accent-wash)}
+.stream #clubs{padding:0;border:none;background:none;box-shadow:none;margin:0}
+.stream .clubTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stream .clubTop h2{font-size:24px;margin:0;letter-spacing:-.6px}
+.stream #inboxCount,.stream .clubButtons button+button{color:var(--text-secondary);background:none;border:0;font-size:13px;padding:5px 9px;min-height:36px}
+.stream #starterList{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#starterList article,#clubs details,#myGroups article{background:var(--surface-1);border:1px solid var(--border);border-radius:17px;padding:12px}
+#starterList article{display:grid;align-items:center;grid-template-columns:54px 1fr auto;gap:12px}
+#starterList h4{font-size:16px;margin:0 0 3px;letter-spacing:-.35px}
+#starterList small{font-size:13px;color:var(--text-secondary);display:block;line-height:1.35}
+.clubArt,.launchArt{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#153263,#0b7973);color:white}
+.clubArt{display:grid;place-items:center;border-radius:16px;aspect-ratio:1}
+.clubArt svg{width:58%;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#starterList article:nth-child(2) .clubArt,.feedbackArt{background:linear-gradient(125deg,#452260,#bd415a)}
+#starterList article:nth-child(3) .clubArt{background:linear-gradient(125deg,#253273,#8566ca)}
+#starterList article:nth-child(4) .clubArt{background:linear-gradient(125deg,#853124,#d17122)}
+.stream .clubButtons{display:grid}
+.stream .clubButtons button,#myGroups button{font-size:14px;border-radius:22px;min-height:37px;padding:7px 14px}
+#clubs details,#myGroups article{margin:8px 0;overflow-wrap:anywhere}
+#clubs summary{padding:3px 0}
+#clubs h3{margin:22px 0 10px}
+#myGroups h3{margin:0;display:inline-block;margin-right:10px}
+#myGroups p{font:13px/1.5 monospace;padding:10px;background:var(--surface-2);border-radius:10px}
+.stream .postHead img{border-radius:50%}
+.stream .clip .postHead{margin-bottom:10px;overflow-wrap:anywhere}
+.stream .clip .actions{border-top:1px solid var(--border);padding-top:8px;margin:6px 0 0;gap:3px}
+.stream .clip .actions button{background:transparent}
+.stream .clip .actions button:hover,.stream .replies p{background:var(--surface-2)}
+.stream .replies p{border-radius:16px;padding:10px 13px;overflow-wrap:anywhere}
+.stream .clip>p{margin:12px 0;overflow-wrap:anywhere;font-size:16px}
+.launchArt{padding:22px;border-radius:14px;font-size:clamp(23px,3vw,36px);font-weight:850;letter-spacing:-.045em;line-height:1.15}
+.launchArt small{display:block;font-size:11px;letter-spacing:2px;color:#ffdb83;margin-bottom:12px}
+.launchArt:after,.clubArt:after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 108% 125%,transparent 0 14px,#ffffff20 15px 16px,transparent 17px 28px)}
+@media(max-width:370px){
+ #starterList article{grid-template-columns:42px 1fr auto;gap:7px;padding:9px}
+ #starterList h4{font-size:14px}
+ #starterList small{font-size:12px}
+ .stream .clubButtons button{padding:6px 10px}
+}
+@media(max-width:849px){
+ .stream .streamSide #filters:not([open]) summary{padding-inline:6px;text-align:center;list-style:none}
+ .stream .streamSide #filters:not([open]) summary::-webkit-details-marker{display:none}
+ .stream .streamSide #filters:not([open]) summary:after{content:" ▾"}
+}
+.stream #activeRoom{font-size:15px;font-weight:750;margin-bottom:10px;overflow-wrap:anywhere}

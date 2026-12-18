@@ -85,6 +85,17 @@ const mark=(n,type)=>{
 const ensembleTypes=["DCI World Class","DCI Open Class","DCI All-Age","DCI Other","BOA","WGI Color Guard","WGI Percussion","WGI Winds","Other"];
 const typeLabel=t=>t.replace(/^(DCI|WGI) /,"$1 – ");
 const typeOptions=ensembleTypes.map(t=>'<option value="'+t+'">'+typeLabel(t)+'</option>').join("");
+const starters=[
+ ["DCI Tour Talk","Show nights, drum corps and life on the road","M4 19h5l10-5v20L9 29H4z M19 20l15-10v28L19 28 M9 29l3 8h6"],
+ ["BOA Band Room","Regional weekends and marching band traditions","M10 32V12l23-5v20M10 18l23-5M10 32a5 4 0 1 1-10 0a5 4 0 1 1 10 0M33 27a5 4 0 1 1-10 0a5 4 0 1 1 10 0"],
+ ["WGI After Hours","Color guard, percussion and winds","M5 38L16 4M15 7C24 2 27 14 38 9L32 27C20 31 19 19 9 25"],
+ ["Rookie Corner","First seasons, audition tips and questions","M21 3l5 12 13 1-10 9 3 13-11-7-12 7 3-13-10-9 14-1z"]
+].map(([title,about,path],i)=>({id:"ca000000-0000-4000-8000-00000000000"+(i+1),title,about,path}));
+const isOpen=id=>starters.some(g=>g.id===id);
+window.cadSignOut=async()=>{
+ try{await api("/auth/v1/logout?scope=local","POST");}
+ finally{sessionStorage.removeItem("cad-session");location.reload();}
+};
 let inbox=[],seenAlerts=new Set();
 async function checkInbox(){
  const token=sessionStorage.getItem("cad-session");
@@ -126,13 +137,15 @@ window.communityView=async app=>{
   }
   if(!page.isConnected||token!==sessionStorage.getItem("cad-session"))return;
  }
- page.innerHTML=`<div class="streamTools"><button id="postBtn">＋ Post</button><button id="groupsBtn">Groups</button><button id="inboxCount">Alerts</button><button id="authBtn">Sign out</button></div>
+ page.innerHTML=`<div class="streamTools"><button id="postBtn">＋ Post</button><button id="groupsBtn" aria-expanded="false" aria-controls="clubs">Groups</button></div>
  <div role="status" id="notice"></div>
  <section class="card" id="inbox" hidden><h2>Group alerts</h2><p>New announcements appear here while Cadence is open.</p><div id="updates"></div><button id="notify">Enable device alerts</button></section>
  <form id="signin" class="card" hidden><h2>Sign in to Community</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button type="submit">Email me a sign-in link or code</button><button type="button" id="restartEmail" hidden>Start over</button></form>
- <section class="card" id="clubs" hidden><h2>Private groups</h2><p>Share the code privately. Owners approve each request. Only approved members can see group posts.</p><div id="myGroups"></div>
- <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form>
- <form id="join"><label>Invite code<input required name="code"></label><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><button>Request access</button></form></section>
+ <section class="card" id="clubs" hidden><div class="clubTop"><h2>Groups</h2><button id="inboxCount">Alerts</button></div>
+ <div id="starterList"></div><h3>Private groups</h3><div id="myGroups"></div>
+ <details><summary>＋ Create a private group</summary><p>Share the invite code privately. You approve each request.</p>
+ <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form></details><details><summary>Join with an invite code</summary>
+ <form id="join"><label>Invite code<input required name="code"></label><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><button>Request access</button></form></details></section>
  <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><label>Ensemble type<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label><label>Corps or band<input name="corps" list="names" maxlength="110" required></label>
  <label>Post type<select name="kind" id="kind"><option value="video">Video</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
  <label>Caption or update<textarea name="caption" maxlength="240" required placeholder="What’s happening?" rows="3"></textarea></label>
@@ -146,7 +159,7 @@ window.communityView=async app=>{
  <div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
  <details id="filters"><summary id="filterSummary">Filters</summary><form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
  <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
- </details><section id="feed"></section><button hidden id="more">More posts</button>`;
+ </details><div id="activeRoom" hidden></div><section id="feed"></section><button hidden id="more">More posts</button>`;
  let offset=0,version=0,groups=[],audience="",category="all",userId="";
  const msg=text=>{if(page.isConnected){$("notice").textContent=text;if(text)$("notice").scrollIntoView({block:"nearest"});}};
  const safe=fn=>async e=>{e?.preventDefault();const target=e?.currentTarget;if(target?.dataset.busy)return;
@@ -173,9 +186,23 @@ window.communityView=async app=>{
  const sidebar=document.createElement("aside");sidebar.className="streamSide";
  const flow=document.createElement("div");flow.className="streamBody";
  sidebar.append(page.querySelector(".streamTools"),$("room").parentElement,$("filters"));
- flow.append($("notice"),$("inbox"),$("clubs"),$("postVideo"),$("feed"),$("more"));
+ flow.append($("notice"),$("inbox"),$("clubs"),$("postVideo"),$("activeRoom"),$("feed"),$("more"));
  page.replaceChildren(sidebar,flow);
- $("authBtn").onclick=safe(async()=>{if(!signed())return;try{await api("/auth/v1/logout","POST");}finally{sessionStorage.removeItem("cad-session");location.reload();}});
+ function directory(open){
+  $("clubs").hidden=!open;
+  $("groupsBtn").textContent=open?"← Feed":"Groups";
+  $("groupsBtn").setAttribute("aria-expanded",open);
+  $("inbox").hidden=$("postVideo").hidden=true;
+  $("feed").hidden=open;
+  $("activeRoom").hidden=open||!$("room").value;
+  $("more").hidden=open||!hasMore;
+  $("room").parentElement.hidden=$("filters").hidden=open;
+  $("filters").open=false;
+ }
+ let hasMore=false;
+ async function enterRoom(id){
+  directory(false);$("room").value=id;category="all";$("ensemble").value="";$("team").value="";$("sort").value="new";await feed();
+ }
  const button=(root,label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=safe(fn);root.append(b);};
  async function roster(){
   const gs=await db("tour_groups?select=id,title,invite,owner_id");
@@ -184,11 +211,28 @@ window.communityView=async app=>{
   if(!page.isConnected)return;
   userId=user.id;groups=gs;const prev=$("room").value;
   $("room").replaceChildren(new Option("Everyone",""));$("myGroups").replaceChildren();
+  const list=$("starterList");list.replaceChildren();
+  for(const g of starters){
+   const joined=groups.some(x=>x.id===g.id);
+   const card=document.createElement("article");list.append(card);
+   card.innerHTML=`<div class="clubArt"><svg viewBox="-2 0 46 42" aria-hidden="true"><path d="${g.path}"/></svg></div><div><h4>${g.title}</h4><small>${g.about}</small></div><div class="clubButtons"></div>`;
+   const buttons=card.lastChild;
+   button(buttons,joined?"Open":"Join",async()=>{
+    if(!joined){await db("rpc/join_starter","POST",{room:g.id});await roster();}
+    if(!groups.some(x=>x.id===g.id))throw Error("Refresh Groups to check your membership.");
+    await enterRoom(g.id);
+   });
+   if(joined)button(buttons,"Leave",async()=>{
+    if(!confirm("Leave "+g.title+"?"))return;
+    await db("tour_members?group_id=eq."+g.id+"&user_id=eq."+user.id,"DELETE");await roster();await feed();
+   });
+  }
   for(const g of groups){
    $("room").add(new Option(g.title,g.id));
+   if(isOpen(g.id))continue;
    const area=document.createElement("article");$("myGroups").append(area);
    area.innerHTML="<h3>"+escape(g.title)+"</h3>";
-   button(area,"View group",async()=>{$("room").value=g.id;$("clubs").hidden=true;category="all";$("ensemble").value="";$("team").value="";await feed();});
+   button(area,"Open",()=>enterRoom(g.id));
    if(g.owner_id===user.id){
     const code=document.createElement("p");code.textContent="Invite · "+g.invite;area.append(code);
     for(const m of requests.filter(m=>m.group_id===g.id)){
@@ -201,7 +245,7 @@ window.communityView=async app=>{
   }
   if(groups.some(g=>g.id===prev))$("room").value=prev;
  }
- $("groupsBtn").onclick=safe(async()=>{if(signed()){$("clubs").hidden=!$("clubs").hidden;$("postVideo").hidden=true;if(!$("clubs").hidden)await roster();}});
+ $("groupsBtn").onclick=safe(async()=>{if(signed()){directory($("clubs").hidden);if(!$("clubs").hidden)await roster();}});
  $("create").onsubmit=safe(async e=>{await db("tour_groups","POST",{title:e.target.elements.namedItem("title").value.trim()});e.target.reset();await roster();});
  $("join").onsubmit=safe(async e=>{const a=e.target.elements;await db("rpc/request_tour_group","POST",{code:a.code.value.trim(),alias_name:a.nickname.value.trim()});e.target.reset();msg("Request sent. Refresh Groups after approval.");});
 
@@ -225,12 +269,16 @@ window.communityView=async app=>{
  $("kind").onchange=types;
  $("postBtn").onclick=()=>{
   if(!signed())return;
-  $("clubs").hidden=$("inbox").hidden=true;audience=$("room").value;
+  if(!$("clubs").hidden)directory(false);audience=$("room").value;
   $("audience").textContent="Post to "+$("room").selectedOptions[0].textContent;
-  for(const o of $("kind").options)o.disabled=(["pdf","audio","announcement"].includes(o.value)&&!audience)||(o.value==="announcement"&&!groups.some(g=>g.id===audience&&g.owner_id===userId));
+  for(const o of $("kind").options)o.disabled=(["pdf","audio","announcement"].includes(o.value)&&(!audience||isOpen(audience)))||(o.value==="announcement"&&!groups.some(g=>g.id===audience&&g.owner_id===userId));
   $("postType").value=$("ensemble").value==="DCI"||$("ensemble").value==="WGI"?"":$("ensemble").value;
   options($("postType").value);
-  $("kind").value="video";types();$("postVideo").hidden=!$("postVideo").hidden;
+  if(isOpen(audience)){
+   $("postType").value="Other";
+   $("postVideo").elements.corps.value=$("room").selectedOptions[0].textContent;
+  }else if(starters.some(g=>g.title===$("postVideo").elements.corps.value))$("postVideo").elements.corps.value="";
+  $("kind").value=isOpen(audience)?"post":"video";types();$("postVideo").hidden=!$("postVideo").hidden;
  };
  $("inboxCount").onclick=safe(async()=>{
   if(!signed())return;
@@ -239,7 +287,7 @@ window.communityView=async app=>{
   await checkInbox();await roster();
   $("updates").textContent=inbox.length?"":"You’re caught up.";
   for(const r of inbox)button($("updates"),r.title+" · "+new Date(r.posted).toLocaleDateString(),async()=>{
-   $("room").value=r.group_id;$("team").value="";$("ensemble").value="";category="announcement";$("sort").value="new";
+   directory(false);$("room").value=r.group_id;$("team").value="";$("ensemble").value="";category="announcement";$("sort").value="new";
    $("inbox").hidden=true;
    await feed();sessionStorage.setItem("seen-"+r.group_id,r.posted);await checkInbox();
   });
@@ -273,24 +321,41 @@ window.communityView=async app=>{
   const stamp=++version;
   if(!more){offset=0;$("feed").replaceChildren();$("more").hidden=true;$("postVideo").hidden=true;}
   const room=$("room").value||null;
-  if(!room&&["announcement","music"].includes(category))category="all";
-  for(const chip of $("categories").children){chip.hidden=!room&&["music","announcement"].includes(chip.dataset.kind);chip.classList.toggle("selected",chip.dataset.kind===category);}
+  $("activeRoom").hidden=!room||!$("clubs").hidden;
+  $("activeRoom").textContent=room?$("room").selectedOptions[0].text+" · "+(isOpen(room)?"Open group":"Private group"):"";
+  if((!room||isOpen(room))&&["announcement","music"].includes(category))category="all";
+  for(const chip of $("categories").children){chip.hidden=(!room||isOpen(room))&&["music","announcement"].includes(chip.dataset.kind);chip.classList.toggle("selected",chip.dataset.kind===category);}
   $("team").oninput();
   $("filters").open=false;
   $("filterSummary").textContent=[typeLabel($("ensemble").value),$("team").value.trim(),category==="all"?"":category].filter(Boolean).join(" · ")||"All circuits";
   const clips=await db("rpc/member_stream","POST",{ensemble_type:$("ensemble").value,room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
   if(!page.isConnected||stamp!==version||token!==sessionStorage.getItem("cad-session"))return;
   if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No posts here yet</h2><p>Start a conversation or post a clip you recorded. Follow your favorite performers to build your feed.</p></div>';
-  offset+=clips.length;$("more").hidden=clips.length<12;
+  offset+=clips.length;hasMore=clips.length===12;$("more").hidden=!hasMore||!$("clubs").hidden;
   for(const c of clips){
    const article=document.createElement("article");article.className="card clip";
    const file=["pdf","audio"].includes(c.kind);
    article.innerHTML='<div class="postHead">'+mark(c.corps,c.ensemble)+'<div><strong>'+escape(c.corps)+'</strong><small>'+escape(c.nickname)+' · '+escape(typeLabel(c.ensemble))+' · '+new Date(c.posted).toLocaleDateString()+'</small></div></div><div class="watch"></div><p>'+escape(c.caption)+'</p><div class="actions"></div><div class="replies" hidden></div>';
    const head=article.querySelector(".postHead"),viewer=article.querySelector(".watch"),actions=article.querySelector(".actions");
-   button(head,following.has(c.corps)?"Following":"+ Follow",async e=>{
+   const editorial=/^cb000000-0000-4000-8000-00000000000[1-6]$/.test(c.id);
+   if(editorial){
+    head.innerHTML='<img width="42" height="42" src="icons/icon-192.png" alt=""><div><strong>Cadence</strong><small>Launch post · '+new Date(c.posted).toLocaleDateString()+'</small></div>';
+    if(!room){
+     const welcome=c.id.endsWith("1");
+     const banner=document.createElement("div");
+     banner.className="launchArt"+(welcome?"":" feedbackArt");
+     banner.innerHTML=welcome?"<small>DCI &nbsp; / &nbsp; BOA &nbsp; / &nbsp; WGI</small>Welcome to the stands.":"<small>COMMUNITY</small>What’s missing on show day?";
+     viewer.before(banner);
+    }
+   }else button(head,following.has(c.corps)?"Following":"+ Follow",async e=>{
     if(following.has(c.corps))following.delete(c.corps);else following.add(c.corps);
     localStorage.setItem("cad-community-follow",JSON.stringify([...following]));await feed();
    });
+   if(!editorial){
+    head.querySelector("strong").textContent=c.nickname;
+    head.querySelector("small").textContent=[c.corps,typeLabel(c.ensemble),new Date(c.posted).toLocaleDateString()].join(" · ");
+    head.querySelector("button").setAttribute("aria-label",(following.has(c.corps)?"Unfollow ":"Follow ")+c.corps);
+   }
    if(c.kind==="announcement"){article.classList.add("announcement");viewer.textContent="GROUP OWNER · ANNOUNCEMENT";}
    if(c.kind==="post")viewer.remove();
    if(file){
