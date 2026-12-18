@@ -772,7 +772,10 @@
         const query = new URLSearchParams({from:"app",tour:"1"});
         const year = new URLSearchParams(location.hash.split("?")[1]).get("y");
         if (/^\d{4}$/.test(year)) query.set("year",year);
-        a.href = "planner/index.html?" + query;
+        // Pages redirects index.html. Link straight to the directory so
+        // installed workers never have to serve a redirected navigation.
+        a.href = (window.Capacitor?.isNativePlatform?.() || location.protocol === "file:"
+          ? "planner/index.html?" : "planner/?") + query;
         return;
       }
       const spec = map[a.dataset.route];

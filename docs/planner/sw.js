@@ -1,6 +1,6 @@
 importScripts("./marks.js");
-const key="cad-tour-shell-17";
-const assets=["index.html","tour.css","tour.js","insights.js","practice.json","atlas.json","cities.json","vendor/leaflet.css","vendor/leaflet.js","config.js","marks.js","schedule.js","manifest.webmanifest","icon-192.png","icon-512.png","../lib/public-data.js","../lib/picker.js","../lib/picker.css"];
+const key="cad-tour-shell-18";
+const assets=["./","tour.css","tour.js","insights.js","practice.json","atlas.json","cities.json","vendor/leaflet.css","vendor/leaflet.js","config.js","marks.js","schedule.js","manifest.webmanifest","icon-192.png","icon-512.png","../lib/public-data.js","../lib/picker.js","../lib/picker.css"];
 const scope=self.registration.scope;
 const urls=assets.map(a=>new URL(a,scope).href).concat(CadMarks.assets);
 self.addEventListener("install",e=>e.waitUntil((async()=>{
@@ -11,7 +11,8 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
   const previous=(await caches.keys()).filter(k=>/^cad-tour-shell-\d+$/.test(k)&&k!==key);
   const legacy=await Promise.all(previous.map(async k=>{
-    const old=await (await caches.open(k)).match(scope+"index.html");
+    const cache=await caches.open(k);
+    const old=await cache.match(scope) || await cache.match(scope+"index.html");
     return old&&/My stops|id=["']add["']/.test(await old.text());
   }));
   await self.clients.claim();
@@ -25,8 +26,13 @@ self.addEventListener("activate",e=>e.waitUntil((async()=>{
 })()));
 self.addEventListener("fetch",e=>{
   const url=new URL(e.request.url);
+  // Old links and installed shortcuts still request index.html. Do not
+  // substitute a cached redirected response for a manual navigation.
+  if(e.request.mode==="navigate" && url.origin+url.pathname===scope+"index.html"){
+    e.respondWith(Response.redirect(scope+url.search,302));
+    return;
+  }
   url.search="";
-  if(url.href===scope)url.pathname+="index.html";
   if(e.request.method!=="GET"||!urls.includes(url.href))return;
   // Never let cached HTML or scripts pin the app to the retired planner.
   e.respondWith((async()=>{

@@ -1,5 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
+if(window.Capacitor?.isNativePlatform?.() || location.protocol==="file:")$("exit").href="../index.html#/";
 const query = new URLSearchParams(location.search);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const iso = ms => new Date(ms).toISOString().slice(0,10);
