@@ -532,6 +532,20 @@ def build_seasons(events):
     return season_index
 
 
+def dca_finals(ev) -> bool:
+    # The Ontario circuit (ODCA) and DCA are different organizations.
+    name = (ev.get("name") or "").lower()
+    if ev.get("source") == "dcx" and (ev.get("location") or "").strip().endswith(" DCA"):
+        if name in {"open class & class a finals", "finals", "dca class a & open class championships"}:
+            return True
+    return bool(re.match(r"^dca (?:(?:world )?championships?\b|(?:class a & open class )?finals$)", name, re.I))
+
+
+def division_priority(name: str) -> int:
+    # Separate Division II and III sheets are not head-to-head scores.
+    return 0 if re.search(r"division iii\b", name or "", re.I) else 1
+
+
 def is_champ_finals(ev) -> bool:
     """True when this event crowns a champion. Requires the real
     championships ("World Championship..." / "DCI Championship...") — July
@@ -543,6 +557,8 @@ def is_champ_finals(ev) -> bool:
     n = (ev.get("name") or "").lower()
     if "semi" in n or "prelim" in n or "quarter" in n:
         return False
+    if dca_finals(ev):
+        return True
     # side championships crown their own divisions, not the DCI title —
     # the archive labels their sections as the top division, so exclude by
     # name. DCI's OWN Division II/III finals DO crown (the Open Class
@@ -557,10 +573,9 @@ def is_champ_finals(ev) -> bool:
     # "DCI Open Class champion" for six seasons)
     if re.fullmatch(r"(dci\s+)?(world|open) class finals", n):
         return (ev.get("year") or 0) >= OPEN_CLASS_RENAMED
-    # the DCA championship IS the All-Age title
-    if "dca championship" in n:
-        return True
-    if ev.get("source") == "dcx" and "dci" not in n:
+    # Madison's 2002 DCI finals have the circuit in the location only.
+    if ev.get("source") == "dcx" and "dci" not in n and not re.search(
+            r"\bDCI$", (ev.get("location") or "").strip(), re.I):
         return False
     return "world championship" in n or "dci championship" in n
 
@@ -570,7 +585,6 @@ def build_champions(events):
     # Division II and III finals both crown into the unified "Open Class" —
     # II is the senior division, so its winner takes the year's title even
     # when III's field scored higher on its own sheet.
-    pri_of = lambda name: 0 if re.search(r"division iii\b", (name or "").lower()) else 1
     champ_pri: dict[tuple, int] = {}
     for ev in events:
         if not is_champ_finals(ev):
@@ -586,14 +600,14 @@ def build_champions(events):
                 cls = "Open Class"
             if "all-age" in n or "all age" in n:
                 cls = "All-Age"
-            elif cls == "All-Age" and "dca championship" not in n:
+            elif cls == "All-Age" and not dca_finals(ev):
                 # a senior-circuit group riding a DCI championship bill is not
                 # the DCA title — only DCA's own championship crowns All-Age
                 continue
-            if "dca championship" in n and cls != "All-Age":
+            if dca_finals(ev) and cls != "All-Age":
                 continue  # DCA's bill crowns the All-Age title, nothing else
             cur = champs[ev["year"]].get(cls)
-            pri = pri_of(ev.get("name"))
+            pri = division_priority(ev.get("name"))
             cur_pri = champ_pri.get((ev["year"], cls), -1)
             if cur is None or pri > cur_pri or (pri == cur_pri and (res[0]["score"] or 0) > (cur["score"] or 0)):
                 top = res[0]["score"]
@@ -1159,6 +1173,7 @@ def build_records(events):
     main_classes = ("World Class", "Open Class", "All-Age")
     per_year = defaultdict(lambda: defaultdict(list))   # cls -> year -> rows
     finals = defaultdict(dict)                          # cls -> year -> rows
+    priority = {}
     # record-book scores for the DCI classes stop at each season's
     # championship — post-finals exhibition scores are not DCI records
     champ_end = champ_end_dates(events)
@@ -1183,14 +1198,19 @@ def build_records(events):
                     fcls = "Open Class"
                 if "all-age" in n or "all age" in n:
                     fcls = "All-Age"
-                elif cls == "All-Age" and "dca championship" not in n:
+                elif cls == "All-Age" and not dca_finals(ev):
                     continue  # senior group on a DCI bill — not the DCA title
+                if dca_finals(ev) and fcls != "All-Age":
+                    continue
                 if fcls not in main_classes:
                     continue
                 rows = sorted(res, key=lambda r: -(r["score"] or 0))
                 rows = [[r["corps"], r["score"]] for r in rows][:15]
                 cur = finals[fcls].get(ev["year"])
-                if cur is None or rows[0][1] > cur[0][1]:
+                key = (fcls, ev["year"])
+                rank = division_priority(n)
+                if cur is None or (rank, rows[0][1]) > (priority[key], cur[0][1]):
+                    priority[key] = rank
                     finals[fcls][ev["year"]] = rows
     # seasons whose championship finals never scraped still have a documented
     # champion (public record) — give the record book a one-row finals entry

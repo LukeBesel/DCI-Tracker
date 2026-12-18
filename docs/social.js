@@ -341,7 +341,7 @@ window.communityView=async app=>{
  new MutationObserver(syncComposer).observe(composer,{attributes:true,attributeFilter:["hidden"]});syncComposer();
  CadMedia.attachPreview($("postVideo").elements.photo);
  let directVideo=false;
- db("rpc/video_uploads_enabled","POST",{}).then(enabled=>{
+ if(window.CadConfig?.DIRECT_VIDEO===true)db("rpc/video_uploads_enabled","POST",{}).then(enabled=>{
   if(!page.isConnected||enabled!==true)return;
   directVideo=true;
   $("kind").querySelector('[value="video"]').textContent="Video";

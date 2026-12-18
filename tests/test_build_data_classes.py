@@ -318,3 +318,31 @@ class ChampionshipAnchorTests(unittest.TestCase):
         ])
         for name in ("ODCA Championships", "Kitchener Show"):
             self.assertEqual(list(classes_of(events, name)), ["Open Class"], name)
+
+
+def test_archive_final_boundaries():
+    def championship(name, location=""):
+        return build_data.is_champ_finals(dict(name=name, year=2002, location=location, source="dcx"))
+    assert not championship("ODCA Championships", "Brantford ONT Canada ODCA")
+    assert not championship("DCA World Championship Prelims")
+    assert not championship("Finals", "Rochester NY")
+    assert championship("World Championships Finals", "Madison WI DCI")
+    assert championship("DCA Class A & Open Class Finals")
+    assert championship("DCA World Championships - Finals")
+    assert championship("Finals", "Rochester NY DCA")
+
+
+def test_actual_finals_and_champions_agree():
+    events = build_data.load_events()
+    champs = build_data.build_champions(events)
+    with patch.object(build_data, "write_json") as writer:
+        build_data.build_records(events)
+        records = writer.call_args.args[1]
+    world = records["World Class"]["finals"]
+    assert len(world["2002"]) == 12
+    assert {name for name, score in world["1996"] if score == 97.4} == {"Blue Devils", "Phantom Regiment"}
+    assert records["Open Class"]["finals"]["2002"][0][0] == "Magic of Orlando"
+    assert records["All-Age"]["finals"]["2008"][0][0] == "Reading Buccaneers"
+    for cls, record in records.items():
+        for season, rows in record["finals"].items():
+            assert rows[0][0] in champs[season][cls]["corps"].split(" & "), (cls, season)

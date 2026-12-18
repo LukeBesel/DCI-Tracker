@@ -1863,3 +1863,73 @@ body:has(.postShell[open]){overflow:hidden}
 :is(.archive,.threadLook) a[target="_blank"]:not(.memberEra,.honorList a)::after,.honorList section small::after {
   content:"→";display:inline-block;transform:rotate(-45deg);margin-left:.3em;font-size:14px;line-height:1
 }
+
+/* History uses the same section switcher on every deep link. */
+.archive{max-width:1040px}
+.archive h1.page{font-size:clamp(24px,4vw,36px);letter-spacing:-.035em;margin:4px 0}
+.archive .heritageLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:10px 0 14px;background:var(--surface-1)}
+.archive .heritageLinks a{font-size:clamp(12px,3.45vw,15px);line-height:1.1;padding:4px 0;overflow-wrap:anywhere}
+.archive .heritageLinks a[aria-current]{background:#103958;box-shadow:inset 0 -3px #edaf36}
+.archive .historyFeature{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#0d223c 20%,#0c5261 80%,#207c75);padding:18px}
+.archive .historyFeature::before{content:"";position:absolute;z-index:-1;inset:-45% -12% -45% 44%;transform:rotate(28deg);background:radial-gradient(ellipse at center,transparent 40%,#ffcf6670 41%,transparent 42%),repeating-linear-gradient(90deg,#fff3 0 1px,transparent 1px 30px);mask-image:linear-gradient(90deg,transparent,#000)}
+.archive .historyFeature h2{font-size:clamp(21px,4vw,30px);letter-spacing:-.03em;line-height:1.14;margin:10px 0}
+.archive .historyFeature small{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#aeeae0}
+.archive .historyFeature p{max-width:80%}
+.archive .historyFeature a{font-weight:700}
+.archive .guestHeading select{flex:none;min-width:5.6em}
+.archive .threadFilters select{max-width:43%;min-width:0}
+.historyBody .threadFilters select:first-child{flex:1;max-width:60%}
+.archive .threadFilters input{background:var(--surface-1);width:100%}
+.archive .threadFilters{margin-block:10px}
+.archive summary,.archiveProfile summary{font-size:15px;font-weight:700;cursor:pointer}
+.archive .milestones summary{padding:13px 2px;border-top:1px solid var(--border)}
+.milestones summary span{float:right;font-weight:500;font-size:13px;color:var(--muted)}
+.milestones ol{list-style:none;margin:0;padding:4px 0}
+.milestones li{display:grid;grid-template-columns:56px 1fr;gap:8px}
+.milestones li div{border-left:2px solid var(--border);padding-left:16px;position:relative}
+.milestones li div::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:#dfa127}
+.milestones li a{font-weight:700}
+.catalog,.mediaGrid,.historyStats,.lookPair{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.archive :is(.catalog,.mediaGrid) .card{margin:0;padding:15px;min-width:0}
+.catalogName,.finalsRow,.finalsYear header,.yearEnds{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.catalogName strong,.finalsRow>span:not(.corpslogo){flex:1;overflow-wrap:anywhere}
+.catalogName{min-height:40px;font-size:17px}
+.museumRow{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:8px;border-top:1px solid var(--border);padding-top:9px}
+.museumRow small{flex-basis:100%;font-weight:650;color:var(--muted)}
+.museumRow a,.archiveProfile a{font-size:14px;font-weight:650;padding:9px 0;text-decoration:underline;text-underline-offset:3px}
+.archiveProfile{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-1);color:var(--text-primary)}
+.archiveProfile p{font-size:14px;margin:10px 0}
+.historyStats,.lookPair{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.historyStats button{font:inherit;text-align:left;border:0;padding:14px;font-size:13px;color:white;background:linear-gradient(135deg,#0c2943,#125976);border-radius:14px;cursor:pointer}
+.historyStats button+button{background:linear-gradient(135deg,#083c3f,#09655d)}
+.historyStats button b{display:block;font-size:clamp(23px,5vw,32px);letter-spacing:-.04em;color:#ffdc87}
+.historyStats button small{color:#fff}
+.historyBars{height:106px;position:relative;overflow-x:auto;display:flex;gap:3px;align-items:end;scroll-snap-type:x proximity;scrollbar-width:thin}
+.historyBars button{flex:0 0 46px;height:100%;padding:0 3px;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border:0;cursor:pointer;color:var(--text-primary);font-weight:650;scroll-snap-align:center}
+.historyBars button span{padding:6px 0;font-size:12px}
+.historyBars i{background:linear-gradient(#288b85,#135864);border-radius:5px 5px 0 0}
+.historyBars button:is(:hover,[aria-pressed=true]) i{background:#e6a227}
+.yearEnds,.finalsYear header span{font-size:13px;color:var(--muted)}
+.finalsYear header strong{font-size:20px}
+.finalsRow{padding:10px 0;border-bottom:1px solid var(--border);font-weight:700;font-variant-numeric:tabular-nums}
+.finalsRow b{font-size:18px;color:var(--text-primary)}
+.mediaGrid .card div{padding:12px 0;border-top:1px solid var(--border);font-size:15px;font-weight:650}
+.lookPair>div{min-width:0;text-align:center;font-size:14px}
+.lookPair select{width:100%;padding:8px 3px;border:1px solid var(--border);background:var(--surface-2);color:inherit;border-radius:10px;min-height:44px}
+.lookPair svg{display:block;width:100%;height:166px;padding:12px;background:linear-gradient(130deg,#faf6eb,#cfdee7);border-radius:12px;margin:10px 0}
+.lookPair a{display:inline-block;padding-top:8px}
+@media(min-width:760px){
+ .archive .heritageLinks{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .archive:has(.historyFeature){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .archive:has(.historyFeature)>*{min-width:0;margin:0;grid-column:1/-1}
+ .archive:has(.historyFeature)>section{grid-column:auto}
+ .archive:has(.historyFeature)>section:last-child{grid-column:1/-1}
+ .archive .historyFeature{display:flex;flex-direction:column;justify-content:center;padding:30px}
+ .archive .threadGrid .card{margin:0}
+ .finalsYear{padding:16px 24px}
+}
+.showShelf{display:grid;max-height:260px;overflow:auto;overscroll-behavior:contain;margin-block:8px}
+.showShelf>div,.showShelf>a{display:grid;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.showShelf a[target],.winningShow a{font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.productionShelf summary,.archiveProfile details summary{padding:12px 0;border-top:1px solid var(--border)}
+.winningShow{margin-top:10px}

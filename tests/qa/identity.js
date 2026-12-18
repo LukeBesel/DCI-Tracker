@@ -113,6 +113,13 @@ const assert=require("node:assert/strict");
   assert.deepEqual(dimensions,[3840,2560,true]);
   assert.equal(clips,0);
   pilot=true;
+  await p.reload();await p.waitForSelector("#postBtn");
+  assert.equal(await p.locator('#videoField input[type=file]').count(),0);
+  // Only the isolated pilot fixture opts into the future uploader.
+  await p.route("**/lib/config.js*",async route=>{
+   const response=await route.fetch();
+   await route.fulfill({response,body:(await response.text()).replace("DIRECT_VIDEO: false","DIRECT_VIDEO: true")});
+  });
   await p.reload();
   await p.waitForSelector('#videoField input[type=file]',{state:"attached"});
   await p.click("#postBtn");await p.click("#tagMore");await p.selectOption("#kind","video");

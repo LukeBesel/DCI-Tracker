@@ -218,11 +218,13 @@ function profile(box,name,guard=false){
 }
 const profiles=new Map(["Bluecoats","Boston Crusaders","Colts","Carolina Crown","Crossmen","Phantom Regiment","Blue Devils","Mandarins","Santa Clara Vanguard","Cavaliers","Bridgemen","Jersey Surf"].map(n=>[n,n==="Cavaliers"?"the-cavaliers":n.toLowerCase().replaceAll(" ","-")]));
 function browse(app,query){
- app.innerHTML=`<section class="archive uniforms"><a href="#/history">← Drum corps history</a>
+ app.innerHTML=`<section class="archive uniforms">
  <h1 class="page">Uniform archive</h1>${CadHeritage.nav("uniforms")}
  <p>Choose a year to explore a look. Dates follow the museum catalog. Photos open at the source.</p>
  <div class="threadFilters"><input type="search" placeholder="Find a group or year" aria-label="Find a group or year">
  <select aria-label="Collection"><option value="">All groups</option><option>Corps</option><option>Guard</option><option>Band</option></select></div>
+ <details class="card compareLooks"><summary>Compare jacket illustrations</summary>
+ <div class="lookPair"></div></details>
  <p role="status"></p><div class="threadGrid"></div>
  <section class="card threadSources"><h2>Explore the collections</h2>
  ${link(gallery,"MPAM + DCX Museum · Uniforms")}
@@ -230,6 +232,19 @@ function browse(app,query){
  ${link("https://mpamdcx.org/index.cfm?roomid=902&view=assets&option=Headware","MPAM + DCX · Headwear")}
  ${link("https://www.wdchof.org/who-we-are/","World Drum Corps Hall of Fame · Who we are")}</section></section>`;
  const q=app.querySelector("input"),type=app.querySelector("select"),grid=app.querySelector(".threadGrid");
+ const samples=entries.filter(r=>r.look);
+ for(const year of ["1990","2007"]){
+  const side=document.createElement("div");
+  const pick=document.createElement("select");
+  pick.setAttribute("aria-label","Compare jacket "+(year==="1990"?"one":"two"));
+  for(const [i,row] of samples.entries())pick.add(new Option(row.name+" · "+row.date,i,false,row.name==="Colts"&&row.date===year));
+  const preview=document.createElement("div");
+  pick.onchange=()=>{
+   const row=samples[pick.selectedIndex];
+   preview.innerHTML=sketch(row.look)+"<strong>"+CCViz.esc(row.name)+"</strong><small>"+CCViz.esc(row.date+" · "+row.look[3])+"</small>"+link(row.photo,"Original photo");
+  };
+  pick.onchange();side.append(pick,preview);app.querySelector(".lookPair").append(side);
+ }
  q.value=new URLSearchParams(query).get("q")||"";
  function draw(){
   const groups=new Map();

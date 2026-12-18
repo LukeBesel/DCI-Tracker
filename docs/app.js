@@ -729,7 +729,7 @@
     // misattribute DCI's own data.
     const credit = document.getElementById("srcCredit");
     if (credit) {
-      const key = currentMode().id === "boa" ? "boa" : /^#\/wgi\b/.test(location.hash) ? "wgi" : "";
+      const key = currentMode().id === "history" ? "history" : currentMode().id === "boa" ? "boa" : /^#\/wgi\b/.test(location.hash) ? "wgi" : "";
       if (credit.dataset.circuit !== key) {
         credit.dataset.circuit = key;
         credit.innerHTML = window.CadConfig?.PREVIEW ? "Interactive preview · All results, routes and performers are fictional." : CREDIT[key];
@@ -766,7 +766,7 @@
     if(d)filters.set("d",d);
     if(wgi && /^\d{4}$/.test(selection.get("y")))filters.set("y",selection.get("y"));
     const qs = filters.size ? "?" + filters.toString() : "";
-    const map = NAV_MODE[wgi ? "wgi" : m.id];
+    const map = NAV_MODE[wgi ? "wgi" : m.id] || NAV_MODE.dci;
     document.querySelectorAll("#nav a, #statsBtn, #mapBtn").forEach(a => {
       if(a.dataset.route==="community"){a.href="#/community";return;}
       if (a.dataset.route === "map") {
@@ -1182,7 +1182,7 @@
       ["2022",165,"World and Open Class adopted the same limit for DCI’s 50th anniversary.", "directors-meet-in-indy-expand-ensemble-size-limit"]
     ];
     app.innerHTML=`<div class="archive">
-      <a href="#/">← Scoreboard</a><h1 class="page">Drum corps history</h1>
+      <h1 class="page">History &amp; Archives</h1>
       ${CadHeritage.nav("history")}
       <div class="archiveCredit">Early results from <a href="https://www.mpamuseum.org/" target="_blank" rel="noopener">MPAM + DCX Museum</a></div>
       ${fact?`<section class="card historyFeature"><small>${fact.label} · ${fmtDateY(fact.date)}</small>
@@ -1194,6 +1194,7 @@
         <input type="range" min="0" max="${years.length-1}" aria-label="Browse seasons">
         <button type="button" aria-label="Next season">›</button></div>
         <div class="eraDetail" aria-live="polite"></div></section>
+      ${CadArchive.milestones()}
       ${CadHeritage.timeline()}
       <section class="card"><h2>How big could a corps be?</h2>
         <p>Maximum members allowed under DCI rules.</p>
@@ -1223,8 +1224,9 @@
           <a href="#/event/${year}/${best.index}">${esc(best.e.name)} →</a>`:""}
           <p><a href="#/events?y=${year}">All ${year} shows →</a></p>
           <div class="heritageMore">
+            <a href="#/history/finals?y=${year}">Championships →</a>
             ${CadUniforms.hasYear(year)?`<a href="#/uniforms?q=${year}">${year} uniforms →</a>`:""}
-            ${CadHeritage.hasYear(year)?`<a href="#/honors?q=${year}">${year} inductees →</a>`:""}
+            <a href="#/honors">Halls of Fame →</a>
           </div>
           ${shows.length?`<details><summary>Original DCX records (${shows.length})</summary><div class="guestList">${shows.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.date_display||e.date)} · ${esc(e.name)}</a>`).join("")}</div></details>`:""}`;
       }catch{if(rev===revision)detail.textContent="This season is unavailable. Try another year.";}
@@ -1667,11 +1669,15 @@
       { id: "boa", label: "BOA", desc: "Finals, bands and 2027 schedule",
         hash: "#/boa", mark: "BOA", suffix: " - BOA" },
     ] },
+    { group: "Explore", items: [
+      { id:"history", label:"History & Archives", desc:"Corps, uniforms and Halls of Fame", hash:"#/history", mark:"H", suffix:" - History" },
+    ] },
   ];
   const ALL_MODES = MODES.flatMap(g => g.items);
 
   // which mode the current URL is in
   function currentMode() {
+    if(/^#\/(history|uniforms|honors)\b/.test(location.hash))return ALL_MODES.find(m=>m.id==="history");
     if(location.hash.startsWith("#/community"))return ALL_MODES.find(m=>m.id===sessionStorage.getItem("cad-last-circuit"))||ALL_MODES[0];
     if (/^#\/boa\b/.test(location.hash)) return ALL_MODES.find(m => m.id === "boa");
     if (!/^#\/wgi\b/.test(location.hash)) return ALL_MODES[0];
@@ -1682,7 +1688,7 @@
   function paintBrandMode() {
     const m = currentMode();
     const el = document.getElementById("brandMode");
-    if(!location.hash.startsWith("#/community"))sessionStorage.setItem("cad-last-circuit",m.id);
+    if(m.id!=="history"&&!location.hash.startsWith("#/community"))sessionStorage.setItem("cad-last-circuit",m.id);
     const suffix = location.hash.startsWith("#/community") ? " - Community" : m.suffix;
     if (el) el.textContent = suffix;
     document.title = "Cadence" + suffix;
@@ -1698,8 +1704,6 @@
         ? g.items.filter(i => !i.sub).map(i => modeItemHtml(i, here)).join("") +
           `<div class="modesub">${g.items.filter(i => i.sub).map(i => modeItemHtml(i, here)).join("")}</div>`
         : g.items.map(i => modeItemHtml(i, here)).join(""))).join("") +
-      '<a class="modeitem" href="#/history" role="menuitem"><span class="mi-mark" aria-hidden="true">◷</span><span class="mi-txt">History<small>Timeline and Halls of Fame</small></span></a>' +
-      '<a class="modeitem" href="#/uniforms" role="menuitem"><span class="mi-mark" aria-hidden="true">◇</span><span class="mi-txt">Uniforms<small>Corps, bands and guards</small></span></a>' +
       '<a class="modeitem" href="#/settings" role="menuitem"><span class="mi-mark" aria-hidden="true">⚙</span><span class="mi-txt">Settings<small>Appearance, favorites and alerts</small></span></a>';
   }
   function modeItemHtml(m, here) {
@@ -1738,6 +1742,7 @@
   // The footer credits whoever's scores are actually on screen — crediting
   // DCI.org under a page of WGI results would be plainly wrong.
   const CREDIT = {
+    history: 'Independent archive · <a href="https://mpamdcx.org/">MPAM + DCX Museum</a> · <a href="#/history/media">Sources</a>',
     boa: `Independent coverage · <a href="https://marching.musicforall.org/results/">Bands of America / Music for All</a>`,
     "": `Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · Update times vary by show`,
     wgi: `Scores from <a href="https://www.wgi.org/scores/" rel="noopener">WGI</a> · WGI competes January–May`,
@@ -2612,7 +2617,7 @@
     const titles = [];
     for (const [yr, byCls] of Object.entries(champs))
       for (const [cls, w] of Object.entries(byCls))
-        if (w.corps === detail.name) titles.push(`${yr} ${cls}`);
+        if (w.corps.split(" & ").includes(detail.name)) titles.push(`${yr} ${cls}`);
     const byYear = new Map();
     perfs.forEach(p => { (byYear.get(p.y) || byYear.set(p.y, []).get(p.y)).push(p); });
     const years = [...byYear.keys()].sort();
@@ -2676,6 +2681,7 @@
           <button id="corpFav" class="ch-btn${FAVS.has(detail.name) ? " on" : ""}">${favLabel()}</button>
           <button id="corpCard" class="ch-btn" title="Share this corps' season card">${SHARE_SVG} Share</button>
         </div>
+        <div id="archiveProfile"></div>
         <section class="threadCard card" id="corpsLooks"></section>
       </div>`;
     // profile card: who this corps is, straight from Wikipedia
@@ -2722,6 +2728,7 @@
       ${profHtml ? `<div class="corps-prof" style="margin-top:14px">${profHtml}</div>` : ""}`;
 
     CadUniforms.profile(document.getElementById("corpsLooks"),detail.name);
+    CadArchive.profile(document.getElementById("archiveProfile"),slug,detail.name);
     // hero action buttons — favorite (in-place rank), share, and season card
     const fb = document.getElementById("corpFav");
     if (fb) fb.onclick = () => {
@@ -5333,6 +5340,7 @@
     [/^#\/events(?:\?(.*))?$/, (m, st) => viewEvents(m[1], st)],
     [/^#\/uniforms(?:\?(.*))?$/, m=>{setNav("history");CadUniforms.browse(app,m[1]);}],
     [/^#\/honors(?:\?(.*))?$/, m=>{setNav("history");CadHeritage.honors(app,m[1]);}],
+    [/^#\/history\/(corps|finals|media)(?:\?(.*))?$/, (m,st)=>{setNav("history");return CadArchive.view(app,m[1],m[2],data,st);}],
     [/^#\/history(?:\?y=\d{4})?$/, (_,st)=>viewArchive(st)],
     [/^#\/news$/, viewNews],
     [/^#\/predictions$/, viewPredictions],
