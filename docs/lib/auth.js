@@ -8,11 +8,37 @@ window.CadAuth = (() => {
   const encode = bytes => btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
   async function begin(provider, account) {
     const verifier = encode(crypto.getRandomValues(new Uint8Array(48)));
+    const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+    const popup=standalone&&window.BroadcastChannel&&window.open("about:blank","_blank");
     const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));
     const url = new URL("authorize",base);
     url.search = new URLSearchParams({provider,redirect_to:new URL("auth/callback/",root).href,
       code_challenge:encode(new Uint8Array(digest)),code_challenge_method:"s256"});
-    sessionStorage.setItem(key,JSON.stringify({verifier,account,at:Date.now()}));
+    const returnHash=location.hash.startsWith("#/community?")?location.hash:"#/community";
+    const pending={verifier,account,returnHash,at:Date.now()};
+    sessionStorage.setItem(key,JSON.stringify(pending));
+    if(popup){
+      // Only the original app can redeem the code. No tokens go through the channel.
+      const channel=crypto.randomUUID(),bus=new BroadcastChannel(channel);
+      const timer=setTimeout(()=>bus.close(),600000);
+      bus.onmessage=async e=>{
+        if(JSON.parse(sessionStorage.getItem(key)||"null")?.verifier!==verifier)return;
+        clearTimeout(timer);
+        sessionStorage.removeItem(key);
+        try{
+          await redeem(pending,e.data);
+          bus.postMessage("ok");
+          if(location.href===destination(pending).href)location.reload();
+          else location.replace(destination(pending));
+        }catch{bus.postMessage("error");}
+        finally{bus.close();}
+      };
+      popup.sessionStorage.removeItem(key);
+      popup.sessionStorage.setItem("cad-return",channel);
+      popup.opener=null;
+      popup.location.replace(url);
+      return;
+    }
     location.assign(url);
   }
   async function mount(form, account=false) {
@@ -59,10 +85,34 @@ window.CadAuth = (() => {
       }
       return;
     }
+    const channel=sessionStorage.getItem("cad-return");
+    if(channel){
+      sessionStorage.removeItem("cad-return");
+      const bus=new BroadcastChannel(channel),result=document.getElementById("result");
+      result.textContent="Returning to Cadence…";
+      const fail=()=>{bus.close();result.textContent="Return to the Cadence app and try signing in with an email code.";};
+      const timer=setTimeout(fail,15000);
+      bus.onmessage=e=>{
+        clearTimeout(timer);
+        if(e.data!=="ok")return fail();
+        result.textContent="Signed in. You can close this window and return to Cadence.";
+        bus.close();window.close();
+      };
+      bus.postMessage(code);
+      return;
+    }
     const pending=JSON.parse(sessionStorage.getItem(key)||"null");
     sessionStorage.removeItem(key);
-    const target=new URL(pending?.account?"account/":"#/community",root);
+    const target=destination(pending);
     document.getElementById("back").href=target;
+    await redeem(pending,code);
+    location.replace(target);
+  }
+  function destination(pending){
+    const hash=pending?.returnHash;
+    return new URL(pending?.account?"account/":hash?.startsWith("#/community?")?hash:"#/community",root);
+  }
+  async function redeem(pending,code){
     if(!pending?.verifier || !code || Date.now()-pending.at>600000)throw Error("Expired");
     const res=await fetch(base+"token?grant_type=pkce",{method:"POST",cache:"no-store",
       headers:{apikey,"Content-Type":"application/json"},
@@ -71,7 +121,6 @@ window.CadAuth = (() => {
     const data=await res.json();
     if(!data.access_token || !data.user?.id)throw Error("Invalid session");
     sessionStorage.setItem("cad-session",data.access_token);
-    location.replace(target);
   }
   return {mount,finish,emailPath,instructions};
 })();

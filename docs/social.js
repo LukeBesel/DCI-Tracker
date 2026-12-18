@@ -147,10 +147,10 @@ window.communityView=async app=>{
  <details><summary>＋ Create a private group</summary><p>Share the invite code privately. You approve each request.</p>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form></details><details><summary>Join with an invite code</summary>
  <form id="join"><label>Invite code<input required name="code"></label><button>Request access</button></form></details></section>
- <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Ensemble type<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label><label>Corps or band<input name="corps" list="names" maxlength="110" required></label>
+ <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Ensemble type<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label><label>Performer (optional)<input name="corps" list="names" maxlength="110"></label>
  <label>Post type<select name="kind" id="kind"><option value="photo">Photo</option><option value="video">Video</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
  <label>Caption or update<textarea name="caption" maxlength="240" required placeholder="What’s happening?" rows="3"></textarea></label>
- <div id="musicField" hidden><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
+ <div id="musicField" hidden><label>Folder<select id="destination"><option value="">Unfiled</option></select></label><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
  <label id="photoField" hidden>Photo · JPEG, PNG or WebP<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
  <div id="videoField">
  <label>Upload a clip · MP4 or WebM · 10 minutes, 50 MB max<input name="video" type="file" accept="video/mp4,video/webm"></label>
@@ -161,7 +161,7 @@ window.communityView=async app=>{
  <div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
  <details id="filters"><summary id="filterSummary">Filters</summary><form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
  <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="photo">Photos</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
- </details><div id="activeRoom" hidden></div><section id="feed"></section><button hidden id="more">More posts</button>`;
+ </details><div id="activeRoom" hidden></div><section class="card" id="library" hidden></section><section id="feed"></section><button hidden id="more">More posts</button>`;
  let offset=0,version=0,groups=[],audience="",category="all",userId="";
  const msg=text=>{if(page.isConnected){$("notice").textContent=text;if(text)$("notice").scrollIntoView({block:"nearest"});}};
  const safe=fn=>async e=>{e?.preventDefault();const target=e?.currentTarget;if(target?.dataset.busy)return;
@@ -181,6 +181,7 @@ window.communityView=async app=>{
  });
  if(!token){
   const form=$("signin");
+  if(location.hash.includes("?post="))form.querySelector("h2").textContent="Sign in to see this post";
   page.replaceChildren($("notice"),form);
   form.hidden=false;window.CadAuth.mount(form);return;
  }
@@ -188,9 +189,10 @@ window.communityView=async app=>{
  const sidebar=document.createElement("aside");sidebar.className="streamSide";
  const flow=document.createElement("div");flow.className="streamBody";
  sidebar.append(page.querySelector(".streamTools"),$("room").parentElement,$("filters"));
- flow.append($("notice"),$("inbox"),$("clubs"),$("postVideo"),$("activeRoom"),$("feed"),$("more"));
+ flow.append($("notice"),$("inbox"),$("clubs"),$("postVideo"),$("activeRoom"),$("library"),$("feed"),$("more"));
  page.replaceChildren(sidebar,flow);
  function directory(open){
+  $("library").hidden=true;
   $("clubs").hidden=!open;
   $("groupsBtn").textContent=open?"← Feed":"Groups";
   $("groupsBtn").setAttribute("aria-expanded",open);
@@ -205,11 +207,18 @@ window.communityView=async app=>{
  async function enterRoom(id){
   directory(false);$("room").value=id;category="all";$("ensemble").value="";$("team").value="";$("sort").value="new";await feed();
  }
+ async function share(post){
+  const url="https://cadencescores.com/#/community"+(post?"?post="+post:"");
+  if(navigator.share)try{return await navigator.share({title:"Cadence",url});}catch(err){if(err.name==="AbortError")return;}
+  try{await navigator.clipboard.writeText(url);msg("Link copied. Sign-in is required.");}
+  catch{prompt("Copy this Cadence link",url);}
+ }
  const button=(root,label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=safe(fn);root.append(b);};
+ button($("clubs").querySelector(".clubTop"),"Invite friends",()=>share());
  async function roster(){
   const gs=await db("tour_groups?select=id,title,invite,owner_id");
   const user=await api("/auth/v1/user");
-  const requests=await db("tour_members?select=group_id,user_id,nickname,approved");
+  const requests=await db("tour_members?select=group_id,user_id,nickname,approved,coowner");
   if(!page.isConnected)return;
   userId=user.id;groups=gs;const prev=$("room").value;
   $("room").replaceChildren(new Option("Everyone",""));$("myGroups").replaceChildren();
@@ -235,15 +244,26 @@ window.communityView=async app=>{
    const area=document.createElement("article");$("myGroups").append(area);
    area.innerHTML="<h3>"+escape(g.title)+"</h3>";
    button(area,"Open",()=>enterRoom(g.id));
-   if(g.owner_id===user.id){
-    const code=document.createElement("p");code.textContent="Invite · "+g.invite;area.append(code);
-    for(const m of requests.filter(m=>m.group_id===g.id)){
-     const row=document.createElement("div");area.append(row);row.textContent=m.nickname+" · "+m.user_id.slice(0,8)+" ";
+   const owner=g.owner_id===user.id;
+   const deputy=requests.some(m=>m.group_id===g.id&&m.user_id===user.id&&m.coowner);
+   if(owner||deputy){
+    const manage=document.createElement("details");
+    manage.innerHTML="<summary>Members & invites</summary>";area.append(manage);
+    button(manage,"Copy invite code",async()=>{try{await navigator.clipboard.writeText(g.invite);msg("Invite code copied. Share it privately.");}catch{prompt("Private invite code",g.invite);}});
+    for(const m of requests.filter(m=>m.group_id===g.id&&m.user_id!==user.id)){
+     const row=document.createElement("div");manage.append(row);row.textContent=m.nickname+(m.coowner?" · Co-owner ":" ");
      const q="tour_members?group_id=eq."+g.id+"&user_id=eq."+m.user_id;
      if(!m.approved)button(row,"Approve",async()=>{await db(q,"PATCH",{approved:true});await roster();});
-     button(row,m.approved?"Remove":"Decline",async()=>{await db(q,"DELETE");await roster();});
+     if(owner&&m.approved)button(row,m.coowner?"Revoke role":"Make co-owner",async()=>{
+      if(!confirm((m.coowner?"Revoke co-owner access for ":"Allow approvals and removals by ")+m.nickname+"?"))return;
+      await db("rpc/set_coowner","POST",{room:g.id,person:m.user_id,enabled:!m.coowner});await roster();
+     });
+     if(owner||!m.coowner)button(row,m.approved?"Remove":"Decline",async()=>{
+      if(confirm("Remove "+m.nickname+" from this group?")){await db(q,"DELETE");await roster();}
+     });
     }
-   }else button(area,"Leave group",async()=>{if(confirm("Leave this group?")){await db("tour_members?group_id=eq."+g.id+"&user_id=eq."+user.id,"DELETE");await roster();await feed();}});
+   }
+   if(!owner)button(area,"Leave group",async()=>{if(confirm("Leave this group?")){await db("tour_members?group_id=eq."+g.id+"&user_id=eq."+user.id,"DELETE");await roster();await feed();}});
   }
   if(groups.some(g=>g.id===prev))$("room").value=prev;
  }
@@ -266,22 +286,33 @@ window.communityView=async app=>{
   const kind=$("kind").value;
   $("photoField").hidden=kind!=="photo";
   $("videoField").hidden=kind!=="video";
+  $("postVideo").elements.link.disabled=kind!=="video";
   $("musicField").hidden=!["pdf","audio"].includes(kind);
   $("postVideo").elements.music.accept=kind==="pdf"?"application/pdf":"audio/mpeg,audio/mp4";
  }
  $("kind").onchange=types;
  $("postBtn").onclick=()=>{
   if(!signed())return;
-  if(!$("clubs").hidden)directory(false);audience=$("room").value;
+  if(!$("clubs").hidden)directory(false);
+  if(audience!==$("room").value||!$("library").hidden)$("postVideo").reset();
+  audience=$("room").value;
+  $("destination").replaceChildren(new Option("Unfiled",""));
+  if(audience&&!isOpen(audience)&&$("library").hidden){
+   const group=audience,select=$("destination");
+   db("tour_folders?group_id=eq."+group+"&order=title").then(rows=>{
+    if(page.isConnected&&group===audience&&$("library").hidden)select.replaceChildren(new Option("Unfiled",""),...rows.map(d=>new Option(d.title,d.id)));
+   }).catch(()=>msg("Folders unavailable. Open Files to retry."));
+  }
   $("audience").textContent="Post to "+$("room").selectedOptions[0].textContent;
   for(const o of $("kind").options)o.disabled=(["pdf","audio","announcement"].includes(o.value)&&(!audience||isOpen(audience)))||(o.value==="announcement"&&!groups.some(g=>g.id===audience&&g.owner_id===userId));
   $("postType").value=$("ensemble").value==="DCI"||$("ensemble").value==="WGI"?"":$("ensemble").value;
+  if(!$("postType").value)$("postType").value="Other";
   options($("postType").value);
   if(isOpen(audience)){
    $("postType").value="Other";
    $("postVideo").elements.corps.value=$("room").selectedOptions[0].textContent;
   }else if(starters.some(g=>g.title===$("postVideo").elements.corps.value))$("postVideo").elements.corps.value="";
-  $("kind").value=isOpen(audience)?"post":"video";types();$("postVideo").hidden=!$("postVideo").hidden;
+  $("kind").value="post";types();$("postVideo").hidden=!$("postVideo").hidden;
  };
  $("inboxCount").onclick=safe(async()=>{
   if(!signed())return;
@@ -317,9 +348,11 @@ window.communityView=async app=>{
    if(!/^[\w-]{11}$/.test(youtube||""))throw Error("Use a YouTube watch, Shorts or youtu.be link.");
   }else if(kind==="video")await CadMedia.video(video);
   const picture=kind==="photo"?await CadMedia.photo(photo):null;
-  const [clip]=await db("tour_clips","POST",{corps:corps.trim(),caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
+  const folder=file?$("destination").value:null;
+  if(!caption.trim())throw Error("Write a caption first.");
+  const [clip]=await db("tour_clips","POST",{folder_id:folder||null,corps:corps.trim()||$("room").selectedOptions[0].textContent,caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
   if(picture||file||kind==="video"&&!youtube)try{await api("/storage/v1/object/"+(picture?"cadence-photos/":file?"cadence-scores/":"cadence-clips/")+clip.id,"POST",picture||(file?music:video));}catch(error){await db("tour_clips?id=eq."+clip.id,"DELETE");throw error;}
-  e.target.reset();e.target.hidden=true;category="all";$("ensemble").value="";$("team").value="";$("sort").value="new";await feed();
+  e.target.reset();e.target.hidden=true;if(file&&!$("library").hidden)return library(audience,folder);category="all";$("ensemble").value="";$("team").value="";$("sort").value="new";await feed();
  });
  async function showPhoto(host,id,alt){
   const img=document.createElement("img");img.alt=alt;img.className="sharedPhoto";host.append(img);
@@ -329,20 +362,107 @@ window.communityView=async app=>{
   }catch{img.replaceWith("Photo unavailable");}
  }
  const deletePhotos=prefixes=>api("/storage/v1/object/cadence-photos","DELETE",{prefixes});
- async function feed(more=false){
+ function fileControl(viewer,c){
+  viewer.className="music";
+  button(viewer,c.kind==="pdf"?"Download PDF":"Play audio",async()=>{
+   const result=await api("/storage/v1/object/sign/cadence-scores/"+c.id,"POST",{expiresIn:120});
+   const url=base+"/storage/v1"+result.signedURL;
+   if(c.kind==="pdf"){const a=document.createElement("a");a.target="_blank";a.rel="noopener";a.href=url+"&download="+encodeURIComponent(c.caption+".pdf");a.click();}
+   else{const player=document.createElement("audio");player.controls=true;player.src=url;viewer.replaceChildren(player);await player.play();}
+  });
+ }
+ async function library(room,folder=null){
+  if(!page.isConnected||room!==$("room").value||!$("clubs").hidden)return;
+  const panel=$("library"),stamp=++version;
+  panel.hidden=false;panel.textContent="Loading files…";
+  $("feed").hidden=$("more").hidden=$("postVideo").hidden=true;
+  let dirs,files;
+  try{[dirs,files]=await Promise.all([db("tour_folders?group_id=eq."+room+"&order=title"),db("rpc/group_library","POST",{room})]);}
+  catch(error){if(stamp===version){panel.textContent="Files unavailable. ";button(panel,"Back to posts",()=>feed());}throw error;}
+  if(!page.isConnected||stamp!==version||room!==$("room").value||panel.hidden)return;
+  const current=dirs.find(d=>d.id===folder);
+  if(!current)folder=null;
+  panel.innerHTML='<div class="libHead"><h2></h2></div><div class="libGrid"></div><div class="fileRows"></div>';
+  const header=panel.firstChild,grid=panel.children[1],list=panel.lastChild;
+  header.firstChild.textContent=current?.title||"Group files";
+  button(header,current?"All folders":"Posts",()=>current?library(room):feed());
+  button(header,"＋ Upload",()=>{
+   $("postVideo").hidden=true;$("postBtn").click();
+   $("kind").value="pdf";types();
+   $("destination").replaceChildren(new Option("Unfiled",""),...dirs.map(d=>new Option(d.title,d.id)));
+   $("destination").value=folder||"";
+   $("postVideo").scrollIntoView({block:"nearest"});
+  });
+  const owner=groups.some(g=>g.id===room&&g.owner_id===userId);
+  if(!current||owner||current.creator===userId){
+   const edit=document.createElement("details");
+   edit.innerHTML='<summary>'+(current?"Manage folder":"＋ New folder")+'</summary><form><input required maxlength="60" placeholder="Folder name" aria-label="Folder name"><button>'+(current?"Rename":"Create")+'</button></form>';
+   const input=edit.querySelector("input");input.value=current?.title||"";
+   edit.querySelector("form").onsubmit=safe(async()=>{
+    const title=input.value.trim();
+    if(!title||dirs.some(d=>d.id!==folder&&d.title.toLowerCase()===title.toLowerCase()))throw Error("Choose a unique folder name.");
+    if(current)await db("tour_folders?id=eq."+folder,"PATCH",{title});
+    else await db("tour_folders","POST",{group_id:room,title});
+    await library(room,folder);
+   });
+   if(current&&!files.some(f=>f.folder_id===folder))button(edit,"Delete empty folder",async()=>{
+    if(confirm("Delete this empty folder?")){await db("tour_folders?id=eq."+folder,"DELETE");await library(room);}
+   });
+   grid.before(edit);
+  }
+  if(!current)for(const d of dirs){
+   const n=files.filter(f=>f.folder_id===d.id).length;
+   button(grid,d.title,()=>library(room,d.id));
+   const count=document.createElement("small");count.textContent=n===1?"1 file":n+" files";grid.lastChild.append(count);
+  }
+  const visible=files.filter(f=>f.folder_id===folder);
+  if(!visible.length)list.textContent=current?"No files yet. Upload a PDF or practice track.":dirs.length?"":"Create a folder or upload your first PDF or track.";
+  else if(!current)list.innerHTML="<h3>Unfiled</h3>";
+  for(const f of visible){
+   const row=document.createElement("article");list.append(row);
+   row.innerHTML="<strong>"+escape(f.caption)+"</strong><small>"+escape(f.nickname)+" · "+f.kind.toUpperCase()+"</small><div></div>";
+   fileControl(row.lastChild,f);
+   if(f.can_move&&dirs.length){
+    const move=document.createElement("select");move.setAttribute("aria-label","Move "+f.caption);
+    move.add(new Option("Move to…","",true,true));move.options[0].disabled=true;
+    if(folder)move.add(new Option("Unfiled","root"));
+    for(const d of dirs)if(d.id!==folder)move.add(new Option(d.title,d.id));
+    move.onchange=safe(async()=>{
+     await db("tour_clips?id=eq."+f.id,"PATCH",{folder_id:move.value==="root"?null:move.value});
+     await library(room,folder);
+    });row.append(move);
+   }
+  }
+ }
+ async function feed(more=false,post=null){
+  $("library").hidden=true;$("library").replaceChildren();
+  $("feed").hidden=!$("clubs").hidden;
+  if(!post&&location.hash.includes("?post="))history.replaceState(null,"","#/community");
   const stamp=++version;
   if(!more){offset=0;$("feed").replaceChildren();$("more").hidden=true;$("postVideo").hidden=true;}
+  const shared=post?await db("rpc/shared_post","POST",{post_id:post}):null;
+  if(stamp!==version||!page.isConnected)return;
+  if(shared?.length)$("room").value=shared[0].group_id||"";
   const room=$("room").value||null;
   $("activeRoom").hidden=!room||!$("clubs").hidden;
-  $("activeRoom").textContent=room?$("room").selectedOptions[0].text+" · "+(isOpen(room)?"Open group":"Private group"):"";
+  $("activeRoom").replaceChildren();
+  if(room){
+   const title=document.createElement("span");
+   title.textContent=$("room").selectedOptions[0].text+" · "+(isOpen(room)?"Open":"Private");
+   $("activeRoom").append(title);
+  }
+  if(room&&!isOpen(room))button($("activeRoom"),"Files",()=>library(room));
+  if(post){$("activeRoom").hidden=false;button($("activeRoom"),"Full feed",()=>feed());}
   if((!room||isOpen(room))&&["announcement","music"].includes(category))category="all";
   for(const chip of $("categories").children){chip.hidden=(!room||isOpen(room))&&["music","announcement"].includes(chip.dataset.kind);chip.classList.toggle("selected",chip.dataset.kind===category);}
   $("team").oninput();
   $("filters").open=false;
   $("filterSummary").textContent=[typeLabel($("ensemble").value),$("team").value.trim(),category==="all"?"":category].filter(Boolean).join(" · ")||"All circuits";
-  const clips=await db("rpc/member_stream","POST",{ensemble_type:$("ensemble").value,room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
+  const clips=shared||await db("rpc/member_stream","POST",{ensemble_type:$("ensemble").value,room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
+  const totals=clips.length?await db("rpc/reactions","POST",{ids:clips.map(c=>c.id)}).catch(()=>[]):[];
   if(!page.isConnected||stamp!==version||token!==sessionStorage.getItem("cad-session"))return;
   if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No posts here yet</h2><p>Start a conversation or post a clip you recorded. Follow your favorite performers to build your feed.</p></div>';
+  if(post&&!clips.length)$("feed").innerHTML='<div class="card empty">Post unavailable. Private posts require approved membership.</div>';
   offset+=clips.length;hasMore=clips.length===12;$("more").hidden=!hasMore||!$("clubs").hidden;
   for(const c of clips){
    const article=document.createElement("article");article.className="card clip";
@@ -359,27 +479,19 @@ window.communityView=async app=>{
      banner.innerHTML=welcome?"<small>DCI &nbsp; / &nbsp; BOA &nbsp; / &nbsp; WGI</small>Welcome to the stands.":"<small>COMMUNITY</small>What’s missing on show day?";
      viewer.before(banner);
     }
-   }else button(head,following.has(c.corps)?"Following":"+ Follow",async e=>{
+   }else if(c.ensemble!=="Other")button(head,following.has(c.corps)?"Following":"+ Follow",async e=>{
     if(following.has(c.corps))following.delete(c.corps);else following.add(c.corps);
     localStorage.setItem("cad-community-follow",JSON.stringify([...following]));await feed();
    });
    if(!editorial){
     head.querySelector("strong").textContent=c.nickname;
-    head.querySelector("small").textContent=[c.corps,typeLabel(c.ensemble),new Date(c.posted).toLocaleDateString()].join(" · ");
-    head.querySelector("button").setAttribute("aria-label",(following.has(c.corps)?"Unfollow ":"Follow ")+c.corps);
+    head.querySelector("small").textContent=[c.corps,c.ensemble==="Other"?"":typeLabel(c.ensemble),new Date(c.posted).toLocaleDateString()].filter(Boolean).join(" · ");
+    head.querySelector("button")?.setAttribute("aria-label",(following.has(c.corps)?"Unfollow ":"Follow ")+c.corps);
    }
    if(c.kind==="announcement"){article.classList.add("announcement");viewer.textContent="GROUP OWNER · ANNOUNCEMENT";}
    if(c.kind==="post")viewer.remove();
    if(c.kind==="photo"){viewer.className="picture";showPhoto(viewer,c.id,c.caption);}
-   if(file){
-    viewer.className="music";
-    button(viewer,c.kind==="pdf"?"Download sheet music":"Play practice audio",async()=>{
-     const result=await api("/storage/v1/object/sign/cadence-scores/"+c.id,"POST",{expiresIn:120});
-     const url=base+"/storage/v1"+result.signedURL;
-     if(c.kind==="pdf"){const a=document.createElement("a");a.target="_blank";a.rel="noopener";a.href=url+"&download=score.pdf";a.click();}
-     else{const player=document.createElement("audio");player.controls=true;player.src=url;viewer.replaceChildren(player);await player.play();}
-    });
-   }
+   if(file)fileControl(viewer,c);
    if(c.youtube)viewer.style.backgroundImage='linear-gradient(#0002,#0006),url(https://i.ytimg.com/vi/'+c.youtube+'/hqdefault.jpg)';
    if(c.kind==="video")button(viewer,"▶ Play video",async()=>{
     if(c.youtube){
@@ -389,12 +501,45 @@ window.communityView=async app=>{
      const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=base+"/storage/v1"+signed.signedURL;viewer.replaceChildren(video);await video.play();
     }
    });
-   button(actions,(c.liked?"♥ ":"♡ ")+c.likes,async e=>{
-    if(!signed())return;const b=e.currentTarget;
-    if(c.liked)await db("tour_likes?clip_id=eq."+c.id,"DELETE");else await db("tour_likes","POST",{clip_id:c.id});
-    c.likes+=c.liked?-1:1;c.liked=!c.liked;b.textContent=(c.liked?"♥ ":"♡ ")+c.likes;
-   });
-   button(actions,"Replies · "+c.comments,async()=>{
+   const symbols={heart:"❤️",clap:"👏",fire:"🔥",wow:"🥁",laugh:"😂",love:"🎺"};
+   const labels={heart:"Love",clap:"Standing O",fire:"On fire",wow:"Clean beats",laugh:"Haha",love:"Encore"};
+   const tally=totals.find(r=>r.id===c.id);
+   let mine=tally?.mine||(c.liked?"heart":null);
+   const counts=tally?.counts||{heart:c.likes||0};
+   const tray=document.createElement("div");tray.className="reactionTray";tray.hidden=true;actions.before(tray);
+   button(actions,"",()=>{tray.hidden=!tray.hidden;paint();});
+   const trigger=actions.lastChild;
+   function paint(){
+    const total=Object.values(counts).reduce((a,b)=>a+b,0);
+    const top=Object.keys(counts).filter(k=>counts[k]>0).sort((a,b)=>counts[b]-counts[a]).slice(0,2);
+    trigger.textContent=(symbols[mine]||top.map(k=>symbols[k]).join("")||"♡")+" "+total;
+    trigger.setAttribute("aria-label","React · "+total);
+    trigger.setAttribute("aria-expanded",!tray.hidden);
+    for(const b of tray.children){
+     const k=b.dataset.key;
+     b.textContent=symbols[k]+" "+labels[k]+(counts[k]?" · "+counts[k]:"");b.setAttribute("aria-pressed",mine===k);
+    }
+   }
+   let saving=false;
+   for(const key of Object.keys(symbols)){
+    button(tray,"",async()=>{
+     if(saving)return;saving=true;
+     try{
+      const q="tour_likes?clip_id=eq."+c.id;
+      const next=key===mine?null:key;
+      if(!next)await db(q,"DELETE");
+      else if(mine)await db(q,"PATCH",{reaction:key});
+      else await db("tour_likes","POST",{clip_id:c.id,reaction:key});
+      if(mine)counts[mine]=Math.max(0,(counts[mine]||1)-1);
+      mine=next;if(mine)counts[mine]=(counts[mine]||0)+1;
+      tray.hidden=true;paint();
+     }finally{saving=false;}
+    });
+    tray.lastChild.dataset.key=key;tray.lastChild.setAttribute("aria-label",labels[key]);
+   }
+   paint();
+   button(actions,"Replies · "+c.comments,async event=>{
+    const counter=event.currentTarget;
     if(!signed())return;
     const area=article.querySelector(".replies");area.hidden=!area.hidden;if(area.hidden)return;
     async function replies(){
@@ -403,7 +548,7 @@ window.communityView=async app=>{
      for(const r of rows.reverse()){
       const reply=document.createElement("p");reply.innerHTML="<strong>"+escape(r.nickname)+"</strong> "+escape(r.body);area.append(reply);
       if(r.photo)showPhoto(reply,r.id,"Photo from "+r.nickname);
-      if(c.can_delete||userId===r.author)button(reply,"Remove",async()=>{if(r.photo)await deletePhotos([r.id]);await db("tour_comments?id=eq."+r.id,"DELETE");await replies();});
+      if(c.can_delete||userId===r.author)button(reply,"Remove",async()=>{if(r.photo)await deletePhotos([r.id]);await db("tour_comments?id=eq."+r.id,"DELETE");counter.textContent="Replies · "+(--c.comments);await replies();});
      }
      const form=document.createElement("form");
      form.innerHTML='<input name="body" aria-label="Reply" maxlength="240" placeholder="Write a reply…"><label>Attach a photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><button>Reply</button>';
@@ -414,14 +559,16 @@ window.communityView=async app=>{
       const [row]=await db("tour_comments","POST",{clip_id:c.id,body,photo:!!photo},true);
       if(photo)try{await api("/storage/v1/object/cadence-photos/"+row.id,"POST",photo);}
       catch(err){await db("tour_comments?id=eq."+row.id,"DELETE");throw err;}
-      await replies();
+      counter.textContent="Replies · "+(++c.comments);await replies();
      });
      area.append(form);
     }
     await replies();
    });
-   button(actions,"Report",async()=>{if(signed()&&confirm("Flag this post for review and hide it?")){await db("tour_reports","POST",{clip_id:c.id});article.remove();}});
-   if(c.can_delete)button(actions,"Delete",async()=>{if(!confirm("Delete this post?"))return;
+   button(actions,"Share",()=>share(c.id));
+   const menu=document.createElement("details");menu.className="postMenu";menu.innerHTML='<summary aria-label="Post options">•••</summary>';actions.append(menu);
+   button(menu,"Report",async()=>{if(signed()&&confirm("Flag this post for review and hide it?")){await db("tour_reports","POST",{clip_id:c.id});article.remove();}});
+   if(c.can_delete)button(menu,"Delete",async()=>{if(!confirm("Delete this post?"))return;
     const photos=(await db("tour_comments?clip_id=eq."+c.id+"&photo=eq.true&select=id")).map(r=>r.id);
     if(c.kind==="photo")photos.push(c.id);
     if(photos.length)await deletePhotos(photos);
@@ -440,8 +587,11 @@ window.communityView=async app=>{
  $("followTeam").onclick=safe(async()=>{const name=$("team").value.trim();if(!name)return;if(following.has(name))following.delete(name);else following.add(name);localStorage.setItem("cad-community-follow",JSON.stringify([...following]));await feed();});
  $("team").oninput=()=>{$("followTeam").hidden=!$("team").value.trim();$("followTeam").textContent=following.has($("team").value.trim())?"Unfollow":"+ Follow performer";};
  poll();
- await safe(()=>feed())();
- if(token)await safe(roster)();
+ const post=new URLSearchParams(location.hash.split("?")[1]).get("post");
+ if(post)await safe(roster)();
+ if(!page.isConnected)return;
+ await safe(()=>feed(false,/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(post)?post:null))();
+ if(!post&&page.isConnected)await safe(roster)();
  const [bands,dc,wgi]=await Promise.all([
   boa().catch(()=>({results:[]})),
   CadPublic("data/rankings.json",()=>fetch("data/rankings.json").then(r=>r.json())).catch(()=>({standings:{}})),

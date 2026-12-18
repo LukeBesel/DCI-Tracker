@@ -1,9 +1,4 @@
-/* Cadence — "Add to Home Screen" helper.
-   Makes installing the PWA obvious (iOS has no native install prompt, so people
-   can't find it), and occasionally nudges visitors who haven't installed yet.
-   Detects standalone so it never nags anyone who already added it.
-   Namespaced (.in-* / cad-install-* localStorage / window.CadInstall) and
-   reuses the app's CSS variables, so it follows the chosen light/dark theme. */
+/* Install instructions open on demand from Settings or Get the App. */
 (function () {
   "use strict";
   var UA = navigator.userAgent || "";
@@ -17,8 +12,6 @@
     try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
     catch (e) { return false; }
   }
-  function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function nativePrompt() { return window.__cadInstallEvent || null; }
 
   var ICON = "icons/icon-192.png";
@@ -57,7 +50,6 @@
       ".in-actions{display:flex;gap:10px;margin-top:14px;}",
       ".in-later{flex:1;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:11px;padding:11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}",
       ".in-later:hover{border-color:var(--muted);}",
-      ".in-never{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;padding:6px;display:block;margin:8px auto 0;}"
     ].join("\n");
     var st = document.createElement("style"); st.id = "in-style"; st.textContent = css;
     document.head.appendChild(st);
@@ -88,9 +80,8 @@
   }
 
   var overlay = null;
-  function onKey(e) { if (e.key === "Escape") close(false); }
-  function close(snooze) {
-    if (snooze) lset("cad-install-snooze", String(Date.now() + 10 * 864e5)); // 10 days
+  function onKey(e) { if (e.key === "Escape") close(); }
+  function close() {
     if (overlay) { overlay.remove(); overlay = null; }
     document.removeEventListener("keydown", onKey, true);
   }
@@ -98,7 +89,7 @@
   function open() {
     if (standalone()) return; // already installed
     injectStyles();
-    if (overlay) close(false);
+    if (overlay) close();
     var native = nativePrompt();
     var body = native
       ? '<button class="in-install" id="in-go">Install Cadence</button>' +
@@ -115,45 +106,26 @@
       '<div class="in-htext"><div class="in-title">Add Cadence to your Home Screen</div>' +
       '<div class="in-sub">Open it like a real app — full screen, offline-ready, and score alerts.</div></div></div>' +
       body +
-      '<div class="in-actions"><button class="in-later" type="button">Maybe later</button></div>' +
-      '<button class="in-never" type="button">Don’t show this again</button>' +
+      '<div class="in-actions"><button class="in-later" type="button">Done</button></div>' +
       "</div>";
     document.body.appendChild(overlay);
-    overlay.querySelector(".in-back").addEventListener("click", function () { close(true); });
-    overlay.querySelector(".in-x").addEventListener("click", function () { close(true); });
-    overlay.querySelector(".in-later").addEventListener("click", function () { close(true); });
-    overlay.querySelector(".in-never").addEventListener("click", function () { lset("cad-install-snooze", String(Date.now() + 3650 * 864e5)); close(false); });
+    overlay.querySelector(".in-back").addEventListener("click", function () { close(); });
+    overlay.querySelector(".in-x").addEventListener("click", function () { close(); });
+    overlay.querySelector(".in-later").addEventListener("click", function () { close(); });
     var go = overlay.querySelector("#in-go");
     if (go) go.addEventListener("click", function () {
       var ev = nativePrompt();
       if (!ev) return;
       window.__cadInstallEvent = null;
       ev.prompt();
-      ev.userChoice && ev.userChoice.then(function () { close(false); });
+      ev.userChoice && ev.userChoice.then(function () { close(); });
     });
     document.addEventListener("keydown", onKey, true);
   }
 
-  // occasional nudge for people who haven't installed
-  function maybeNudge() {
-    if (standalone()) return;                              // installed → never
-    try { if (sessionStorage.getItem("cad-install-session")) return; } catch (e) {}
-    var visits = +(lget("cad-install-visits") || 0);
-    if (visits < 2) return;                                // don't nag first-timers
-    if (Date.now() < +(lget("cad-install-snooze") || 0)) return; // snoozed
-    if (document.querySelector(".rc-overlay,.sr-overlay,.ar-overlay,.cad-ov,.in-ov,.ob-ov")) return; // don't stack
-    try { sessionStorage.setItem("cad-install-session", "1"); } catch (e) {}
-    open();
-  }
-
   // capture the Android/desktop native prompt as early as possible
   addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__cadInstallEvent = e; });
-  addEventListener("appinstalled", function () { window.__cadInstallEvent = null; close(false); });
-
-  // count this visit, then consider a nudge a few seconds in (after the app
-  // settles and any recap/championship popup has had first dibs)
-  lset("cad-install-visits", String(+(lget("cad-install-visits") || 0) + 1));
-  if (!standalone()) setTimeout(function () { try { maybeNudge(); } catch (e) {} }, 7000);
+  addEventListener("appinstalled", function () { window.__cadInstallEvent = null; close(); });
 
   window.CadInstall = {
     open: open, standalone: standalone,

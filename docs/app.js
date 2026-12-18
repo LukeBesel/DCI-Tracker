@@ -1641,7 +1641,7 @@
   // DCI.org under a page of WGI results would be plainly wrong.
   const CREDIT = {
     boa: `Independent coverage · <a href="https://marching.musicforall.org/results/">Bands of America / Music for All</a>`,
-    "": `Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · refreshed several times an hour · minute-by-minute on show nights`,
+    "": `Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · Update times vary by show`,
     wgi: `Scores from <a href="https://www.wgi.org/scores/" rel="noopener">WGI</a> · WGI competes January–May`,
   };
 
@@ -1754,33 +1754,28 @@
     const unitLink = r => "#/wgi/unit/"+encodeURIComponent(wgiSlug(r.corps))+wgiQS(ctx);
     const board = window.CadBoard;
     body.innerHTML = opening+`<div class="card">
-      <select id="wgDivisionClass" class="ctrl" aria-label="Competition class">${classesInDiv.map(c =>
-        `<option value="${esc(link(null,c))}" ${c===cls?"selected":""}>${esc(c)}</option>`).join("")}</select>
-      <div class="chiprow" id="wgiCls">${classesInDiv.map(c =>
-        `<a class="yearopt ${c===cls?"on":""}" href="${link(null,c)}">${esc(c)}</a>`).join("")}</div>
+      <div class="wgBar">
+        <select id="wgDivisionClass" class="ctrl" aria-label="Competition class" title="${esc(cls)}">${classesInDiv.map(c =>
+          `<option data-full="${esc(c)}" value="${esc(link(null,c))}" ${c===cls?"selected":""}>${esc(c.replace("Independent ","Ind. ").replace("Scholastic ","Sch. ").replace("Marching ","M. ").replace("Concert ","C. "))}</option>`).join("")}</select>
         <input class="ctrl" type="search" id="wgFind" placeholder="Find a unit" aria-label="Find a unit">
-      <div class="boardTools">
-        <button class="tab" id="wgBest" aria-pressed="true">Season best</button>
-        <button class="tab" id="wgLatest" aria-pressed="false">Latest score</button>
-        <button class="tab" id="wgStars" aria-pressed="false">★ Following</button>
+        <button class="tab" id="wgStars" aria-pressed="false" aria-label="Following only" title="Following only">★</button>
       </div>
       <div id="wgResults"></div></div>${wgiEventsCard(season, division, year, finalsOnly)}`;
     const el=id=>document.getElementById(id);
     el("wgDivisionClass").onchange=e=>{location.hash=e.target.value;};
-    let latest=false, starred=false;
+    let starred=false;
     function draw(){
       const query=el("wgFind").value.toLowerCase().trim();
       const sorted=[...history.values()].map(list=>{
         const best=list.reduce((a,b)=>a.score>b.score?a:b);
-        return {...(latest?list.at(-1):best),values:list.map(r=>r.score)};
+        return {...best,values:list.map(r=>r.score)};
       }).sort((a,b)=>b.score-a.score||a.corps.localeCompare(b.corps));
       let rank=0;
       sorted.forEach((r,i)=>{if(!i||sorted[i-1].score!==r.score)rank=i+1;r.rank=rank;});
       const rows=sorted.filter(r=>r.corps.toLowerCase().includes(query)&&(!starred||board.follows(r.corps,division)));
-      const label=latest?"Latest score":"Season best";
+      const label="Highest scores";
       el("wgResults").innerHTML=(!starred&&!query?board.podium(rows,division,label,unitLink):"")+
-        `<p class="evdone">${rows.length} units · ${latest?"Latest score":"Season best"} across rounds</p>`+
-        (rows.length?`<div class="tscroll"><table class="boardRows"><thead><tr><th>#</th><th>Unit and show</th><th class="traceCol">Season</th><th class="num">Score</th><th aria-label="Follow"></th></tr></thead>
+        (rows.length?`<div class="tscroll"><table class="boardRows"><thead><tr><th>#</th><th>Unit and show</th><th class="traceCol">Season</th><th class="num" title="Highest score across rounds">High</th><th aria-label="Follow"></th></tr></thead>
         <tbody>${rows.map(r=>`<tr><td class="rank">${board.badge(r.rank)}</td>
           <td><div class="teamLine">${board.icon(r.corps,division,true)}<div><a href="${unitLink(r)}"><strong>${esc(r.corps)}</strong></a>
           <time>${esc(fmtDateY(r.date)||r.display||"Date unavailable")}</time><small>${esc(r.event)}</small></div></div></td>
@@ -1789,10 +1784,8 @@
           <td>${board.star(r.corps,division)}</td></tr>`).join("")}</tbody></table></div>`:
           '<p class="empty">'+(starred?"Star a unit in the full standings to follow it here.":"No matching units.")+'</p>');
       if(rows.length)collapseRows(el("wgResults").querySelector("tbody"),10,"units");
-      for(const [id,value] of [["wgBest",!latest],["wgLatest",latest],["wgStars",starred]])el(id).setAttribute("aria-pressed",value);
+      el("wgStars").setAttribute("aria-pressed",starred);
     }
-    el("wgBest").onclick=()=>{latest=false;draw();};
-    el("wgLatest").onclick=()=>{latest=true;draw();};
     el("wgStars").onclick=()=>{starred=!starred;draw();};
     el("wgFind").oninput=draw;
     body.addEventListener("click",e=>{if(starred&&e.target.closest("[data-star]"))setTimeout(()=>{if(!stale())draw();},0);});

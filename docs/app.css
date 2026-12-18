@@ -1414,9 +1414,6 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
 .boardRows tr:hover{background:var(--surface-2)}
 .scoreTrace{width:78px;height:28px;color:#0c9686}
 .boardRows .rank{font-size:14px;font-weight:bold}
-#wgiCls{display:flex;flex-wrap:wrap;gap:6px}
-#wgiCls .yearopt{padding:8px 11px;font-size:14px}
-#wgiCls .yearopt.on{background:#ffcc61;color:#16233d}
 #wgiBody>.card{margin-bottom:16px}
 .boa{max-width:1080px}
 .boa #boaRows .line{padding:9px 0;border-bottom:1px solid var(--border);margin:0}
@@ -1470,9 +1467,9 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
  .boa #boaRows>details{margin:0}
 }
 @media(max-width:849px){
- .streamSide{display:grid;grid-template-columns:1fr minmax(98px,33%);gap:7px;align-items:center;margin-bottom:10px}
+ .streamSide{display:grid;grid-template-columns:minmax(0,1fr) minmax(98px,33%);gap:7px;align-items:center;margin-bottom:10px}
  .streamSide .streamTools,.streamSide #filters[open]{grid-column:1/-1}
- .streamSide .sortBar{margin:0}
+ .streamSide .sortBar{margin:0;min-width:0}
  .streamSide #filters:not([open]){margin:0}
  .streamSide #filters:not([open]) summary{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
  .streamSide #filters[open]{grid-row:3}
@@ -1490,22 +1487,18 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
 .boaTitle p,.boaNote{font-size:13px;color:var(--text-secondary);margin:0}
 .boa #boaRows h2{white-space:normal;overflow:visible;line-height:1.25}
 .boa #boaRows h2+p{font-size:14px;color:var(--text-secondary);margin:4px 0}
-#wgDivisionClass{display:none}
-@media(min-width:850px){#wgFind{float:right;width:min(35%,380px);margin-top:10px}#wgResults{clear:both}}
 .winner{padding:12px 16px}
 .winner .teamLine{min-height:32px;margin:5px 0}
 .winner .teamIcon{width:32px;height:32px}
 .winner .heroScore{font-size:27px}
 .winner time{margin-top:3px}
 @media(max-width:849px){
- .podium,#wgiCls{display:none}
- #wgDivisionClass{display:block;width:100%;padding:6px 9px;min-height:36px}
+ .podium{display:none}
  #wgiBody>.card,.boa #boaRows .card{padding:10px;margin-block:8px}
  .boardTools{gap:5px;margin:6px 0}
  .boardTools .tab,.boa .boardTools button{font-size:13px;padding:6px;min-height:36px;flex:1 0 auto}
  .boa .boardTools button{flex:0 0 auto}
  .boa .boardTools #findBand,#wgFind{min-height:38px;padding:6px 9px;flex:1 1 120px}
- #wgResults .evdone{font-size:12px;margin:5px 0}
  .boardRows td,.boardRows th{padding:7px 2px}
  .boardRows .teamLine{gap:5px;overflow-wrap:anywhere;white-space:normal}
  .boardRows .teamIcon{display:inline-flex;width:25px;height:25px;flex:none}
@@ -1534,13 +1527,6 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
 .seasonNote a{display:inline-block;font-weight:bold}
 .boa #boaYear{border:0;border-bottom:2px solid var(--gold);border-radius:0;background:transparent;color:inherit;min-height:34px;padding:2px}
 .boa #boaYear option{background:var(--surface-1)}
-@media(max-width:849px){
- #wgiBody>.card:has(#wgResults){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
- #wgiBody #wgFind{padding:6px 8px;min-height:36px}
- #wgDivisionClass,#wgFind{width:100%;min-width:0;grid-row:1;margin:0;font-size:14px}
- #wgResults{grid-column:1/-1;min-width:0}
- #wgiBody .boardTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;margin:0}
-}
 
 /* Community feed and group directory */
 .stream .streamTools{display:grid;grid-template-columns:1fr 1fr}
@@ -1604,3 +1590,46 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
 .boa #boaRows>details.card>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;margin:0 3px}
 .boa #boaRows>details.card[open]>summary::before{transform:rotate(45deg)}
 .boa #boaRows>details.card>summary .teamLine{min-width:0;overflow-wrap:anywhere}
+
+.wgBar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 40px;gap:6px;align-items:center;margin-bottom:8px}
+.wgBar .ctrl,.wgBar #wgStars{margin:0;width:100%;min-width:0;height:40px;font-size:14px;padding:6px 8px}
+.wgBar #wgStars{font-size:20px;line-height:1}
+.wgBar #wgStars[aria-pressed=true]{background:#ffce69;color:#102744}
+@media(min-width:700px){.wgBar{grid-template-columns: minmax(220px,1fr) 2fr 44px}.wgBar .ctrl{font-size:16px}}
+.stream #activeRoom,.libHead,.reactionTray,.stream #library form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stream #activeRoom button:first-child,.libHead h2{margin:0 0 0 auto}
+.libHead h2{flex:1;font-size:18px;min-width:90px}
+.stream #library,.stream .postHead{overflow-wrap:anywhere}
+.stream #library details{margin:12px 0}
+.stream #library form input{flex:1;min-width:100px}
+.stream .libGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}
+.stream .libGrid button{background:var(--surface-2);color:var(--text-primary);text-align:left;padding:14px;border-radius:14px;overflow-wrap:anywhere}
+.libGrid button:before{content:"";display:block;width:27px;height:21px;background:linear-gradient(#ffdb82,#efaa21);clip-path:polygon(0 0,40% 0,55% 18%,100% 18%,100% 100%,0 100%);border-radius:4px;margin-bottom:10px}
+.libGrid small,.fileRows small{display:block;font-weight:500;color:var(--text-secondary);margin-top:4px}
+.fileRows{margin-top:14px}
+.fileRows article{border-top:1px solid var(--border);padding:14px 0}
+.fileRows audio{max-width:100%}
+.stream .fileRows .music{display:inline-flex;max-width:100%;margin:8px 6px 0 0;padding:0;background:none}
+.stream .fileRows select{width:auto;max-width:100%}
+.stream .reactionTray{background:var(--surface-2);padding:6px;gap:4px;border-radius:18px}
+.stream .reactionTray button{background:var(--surface-1);color:var(--text-primary);font-size:14px;min-height:42px;padding:6px 9px;border-radius:14px}
+.stream .reactionTray button[aria-pressed=true]{background:#ffce69;color:#102744}
+.stream .clip .actions>button{min-height:42px;padding:5px 7px}
+.stream .postMenu{margin-left:auto}
+.stream .postMenu summary{list-style:none;cursor:pointer;padding:10px 5px}
+.stream .postMenu summary::-webkit-details-marker{display:none}
+.stream .postMenu[open]{display:flex;flex-wrap:wrap}
+.stream .clubTop{flex-wrap:wrap;gap:4px}
+.stream #activeRoom[hidden],.stream .reactionTray[hidden],.stream #library[hidden]{display:none}
+
+.stream .face{font-size:22px;color:#0b685d;background:linear-gradient(145deg,#e8f9ef,#b6e1d8)}
+.stream .clip>p,.stream .replies p{overflow-wrap:anywhere}
+.stream #activeRoom span{flex:1;min-width:60px}
+.stream #activeRoom button{padding:7px 10px;font-size:14px}
+.stream #activeRoom button:first-child{margin-left:0}
+.stream .sortBar select{overflow:hidden;text-overflow:ellipsis}
+.stream .reactionTray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stream .reactionTray[hidden]{display:none}
+.stream .reactionTray button{padding:5px 2px;font-size:13px}
+@media(max-width:360px){.stream .reactionTray{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body:has(.stream) .foot :is(#srcCredit,div:has(>#pushBtn)){display:none}

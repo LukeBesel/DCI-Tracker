@@ -26,7 +26,8 @@ const assert=require("node:assert/strict");
    assert.equal(await rows.first().locator(".placeBadge").innerText(),"1");
    if(wgi){
     assert.deepEqual(await p.locator(".boardRows .placeBadge").evaluateAll(nodes=>nodes.slice(0,6).map(n=>+n.textContent)),[1,2,3,4,4,6]);
-    await p.click("#wgLatest");assert.match(await p.locator("#wgResults .evdone").innerText(),/latest score/i);
+    assert.equal(await p.locator("#wgLatest,#wgBest").count(),0);
+    assert.equal(await p.locator(".wgBar > *").evaluateAll(els=>new Set(els.map(e=>e.offsetTop)).size),1);
     await p.fill("#wgFind","Etude");
     assert.equal(await p.locator(".boardRows tbody tr").count(),1);
    }else{

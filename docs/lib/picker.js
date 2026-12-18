@@ -26,13 +26,13 @@
    const fragment=document.createDocumentFragment();
    let group="",count=0;
    for(const o of control.options){
-    if(o.hidden||o.parentElement.hidden||!o.label.toLowerCase().includes(input.value.toLowerCase().trim()))continue;
-    const level=wgi?o.label.match(/(World|Open|Regional A|A)$/)?.[1]:o.closest("optgroup")?.label;
+    if(o.hidden||o.parentElement.hidden||!(o.dataset.full||o.label).toLowerCase().includes(input.value.toLowerCase().trim()))continue;
+    const level=wgi?(o.dataset.full||o.label).match(/(World|Open|Regional A|A)$/)?.[1]:o.closest("optgroup")?.label;
     if(level&&level!==group){
      const label=document.createElement("h3");label.textContent=level;fragment.append(label);group=level;
     }
     const b=document.createElement("button");b.type="button";
-    b.disabled=o.matches(":disabled");b.textContent=o.label||"All";
+    b.disabled=o.matches(":disabled");b.textContent=(o.dataset.full||o.label)||"All";
     b.setAttribute("aria-pressed",o.selected);
     b.onclick=()=>{
      const changed=!o.selected;
