@@ -33,7 +33,34 @@ function classify(events){
  }));
 }
 const palette=name=>[...name].reduce((v,c)=>(v*31+c.codePointAt(0))%360,7);
-const read=async url=>window.CadPublic?CadPublic(url.replace(/^\.\.\//,""),()=>readLocal(url)):readLocal(url);
+// The planner worker has its own scope. Save only the public snapshots
+// actually used by this tour, including data obtained from GitHub Pages.
+const savedInputs=new Set();
+async function read(url){
+  const path=url.replace(/^\.\.\//,"");
+  if(!/^data\/(?:meta|upcoming|seasons\/\d{4})\.json$/.test(path))return readLocal(url);
+  const valid=value=>path==="data/meta.json"?Array.isArray(value?.seasons):
+    Array.isArray(value)&&value.every(e=>typeof e?.date==="string");
+  let cache;
+  try{cache=await caches.open("cad-tour-data-1");}catch{/* Storage may be disabled. */}
+  const key=new URL(url,location.href).href;
+  try{
+    const local=()=>readLocal(url);
+    let result=window.CadPublic?await CadPublic(path,local):await local();
+    if(!valid(result))result=await local();
+    if(!valid(result))throw Error("Invalid tour data");
+    savedInputs.delete(path);
+    if(cache)try{await cache.put(key,Response.json(result));}catch{/* Keep online playback available. */}
+    return result;
+  }catch(error){
+    const saved=await cache?.match(key);
+    if(!saved)throw error;
+    const result=await saved.json();
+    if(!valid(result))throw error;
+    savedInputs.add(path);
+    return result;
+  }
+}
 const readLocal=async url=>{
   const r=await fetch(url);
   if(!r.ok) throw Error("Unavailable");
@@ -374,7 +401,7 @@ function draw(continuous=false){
  const count=data.filter(r=>included(r)&&r.date===date&&!r.unassigned).length;
  $("summary").textContent=!count&&now.some(r=>r.unassigned)?"Lineup pending · "+traveling+" in transit":count+(now.some(r=>r.scheduled)?" scheduled":" performing")+" · "+traveling+" estimated in transit";
  const venues=stops.filter(r=>r.venue).length,centers=stops.filter(r=>r.xy&&!r.venue).length;
- $("note").textContent=[venues&&venues+" venues",centers&&centers+" city centers",stops.length-venues-centers&&(stops.length-venues-centers)+" unplaced","Travel estimated"].filter(Boolean).join(" · ");
+ $("note").textContent=[savedInputs.size&&"Saved data",venues&&venues+" venues",centers&&centers+" city centers",stops.length-venues-centers&&(stops.length-venues-centers)+" unplaced","Travel estimated"].filter(Boolean).join(" · ");
  $("prev").disabled=+$("timeline").value===0;
  $("next").disabled=+$("timeline").value===+$("timeline").max;
  $("timeline").disabled=$("play").disabled=+$("timeline").max===0;

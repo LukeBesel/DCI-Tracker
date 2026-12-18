@@ -1,25 +1,104 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy and account controls · Cadence</title>
+<meta name="description" content="How Cadence uses Google sign-in, Community profiles, posts, alerts and account data, and how to request deletion.">
+<title>Cadence Privacy Policy</title>
 <style>
-body{font:1.025rem/1.6 system-ui,sans-serif;color:#182e42;max-width:42rem;margin:auto;padding:2rem 6vw 5rem}
-a{color:#00635a}header a{display:inline-flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.35rem;text-decoration:none}
-h1,h2{line-height:1.25;letter-spacing:-.025em}h2{font-size:1.25rem;margin-top:2rem}
+:root{color-scheme:light dark;--paper:#fff;--ink:#142c40;--muted:#475e70;--link:#00685d;--rule:#d8e3e6;--tint:#eff7f6}
+@media(prefers-color-scheme:dark){:root{--paper:#101c28;--ink:#edf4fa;--muted:#b3c7d5;--link:#7de0cd;--rule:#35485b;--tint:#192f3b}}
+*{box-sizing:border-box}
+body{margin:auto;max-width:47rem;padding:1.4rem clamp(1rem,5vw,2.5rem) 4rem;background:var(--paper);color:var(--ink);font:1.04rem/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--link);text-underline-offset:.18em}
+a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+header a{display:inline-flex;align-items:center;gap:.65rem;font-weight:750;font-size:1.3rem;text-decoration:none;color:inherit}
+h1,h2{line-height:1.18;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,2.65rem);margin:1.6rem 0 .6rem}
+h2{font-size:1.4rem;margin:0 0 .8rem}
+p{margin:.65rem 0}
+.intro{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin:1.25rem 0;background:var(--tint);padding:.65rem 1rem;border-radius:.7rem}
+nav a{font-size:.94rem;font-weight:600;padding:.4rem 0}
+section{padding:1.55rem 0 1.1rem;scroll-margin-top:.5rem}
+section+section{border-top:1px solid var(--rule)}
+li{margin-bottom:.7rem}ul,ol{padding-left:1.3rem}
+@media print{nav{display:none}h2{break-after:avoid}body{color:black;background:white}}
 </style>
-<header><a href="../"><img src="../icons/icon-192.png" width="42" height="42" alt="">Cadence</a></header>
+</head>
+<body>
+<header><a href="../"><img src="../icons/icon-192.png" width="40" height="40" alt="">Cadence</a></header>
 <main>
-<h1>Privacy and account controls</h1>
-<p>Cadence is an independent fan project by Lucas Besel. You can browse overall scores and the tour map without an account.</p>
-<h2>Signing in</h2>
-<p>Cadence uses Supabase to sign you in, store your account and control access to Community and Plus. If you choose Google, Google shares your account identifier, email and basic profile information with the sign-in service. Your email is not your Community display name. Cadence uses your sign-in identity to connect you to your profile, groups and saved content.</p>
-<h2>Who sees your posts</h2>
-<p>Signed-in members can search for you by name or username. By default they can view your profile, photo, instruments, marching history and main feed posts. In Community, choose Account and Edit profile to make these private to approved followers. You can limit each marching entry separately. Check your existing followers when switching to private.</p>
-<p>Group posts and files follow group membership. Replies and reactions use the audience of the original post. Other members can save copies. Previously issued image links can continue working briefly after a privacy change. Share only material you have permission to post.</p>
-<h2>Storage and services</h2>
-<p>Supabase stores your profile, posts, uploaded images, files, connections, group memberships, reports and saved items. Cadence uses this information to display content, enforce access, show activity and investigate reports. Site hosting providers process web requests. Embedded video playback uses YouTube. Stripe processes web billing when available. Cadence stores subscription status and saved plans.</p>
-<p>Your device stores preferences, favorites and session information. A post draft may stay in the current tab until submitted or the tab closes. Optional score alerts register your browser push endpoint and score preferences with the alert service. Turn them off in Settings to request removal.</p>
-<h2>Removing information</h2>
-<p>Edit your profile or remove your photo from Account. Use the post menu to delete your posts or report content. To request account deletion, open <a href="../#/community">Community</a>, choose Account, then Request account deletion. The operator reviews requests manually. Account removal does not cancel a separate billing agreement or erase copies already downloaded by others.</p>
-</main></html>
+<h1>Cadence Privacy Policy</h1>
+<p class="intro">Cadence is an independent marching arts project by Lucas Besel. You can browse overall scores and the tour map without signing in. Community and personal account features require an account.</p>
+<nav aria-label="Privacy topics">
+<a href="#google">Google sign-in</a>
+<a href="#community">Community</a>
+<a href="#device">Device &amp; alerts</a>
+<a href="#services">Other services</a>
+<a href="#billing">Plus</a>
+<a href="#controls">Retention &amp; deletion</a>
+<a href="#contact">Contact</a>
+</nav>
+
+<section id="google">
+<h2>Google sign-in and account data</h2>
+<p>When you choose <strong>Continue with Google</strong>, Google authenticates you and sends identity information to Supabase, the service Cadence uses to manage accounts. Supabase stores your Google account identifier, email address and email verification status. It can also receive and store your Google profile name and profile picture URL as part of that sign-in record.</p>
+<p>Cadence uses the sign-in record to recognize your account on return visits, check your verified email and issue a session. Your Cadence account ID connects that session to your Community profile, group permissions, saved items and any Plus access. The Community name and photo are ones you choose in Cadence. The app does not automatically publish your Google name, picture or email on your profile.</p>
+<p>The Google sign-in flow in Cadence uses identity information. It does not read Gmail messages, contacts, calendars or Google Drive files. If you prefer email sign-in, Supabase uses the address you enter to send and verify a one-time code.</p>
+<p>Supabase handles authentication for Cadence. If you use web checkout, your account email, which may come from Google, and Cadence account ID also go to Stripe as described <a href="#billing">below</a>.</p>
+</section>
+
+<section id="community">
+<h2>What other members can see</h2>
+<p>Cadence stores Community information in Supabase. Signed-in members can look you up by display name or username. The first name and optional last name you enter form your display name. Cadence checks names for uniqueness and restricted wording.</p>
+<ul>
+<li><strong>Profile and posts.</strong> By default, members can see your profile photo, bio, instruments, marching history and main feed posts. History can include custom ensembles, years, roles and sections. Members can search for your ensemble by name when the entry is set to <strong>Profile viewers</strong> and they can see your profile. Entries set to Followers or Only me are excluded from ensemble search.</li>
+<li><strong>Private profiles.</strong> In Community → Account → Edit profile, turn on Private profile to limit those details and main feed posts to approved followers. Existing followers keep access. Your name, username and follower and following counts remain visible to other members who can view your profile summary. Each history entry can be limited further to followers or just you.</li>
+<li><strong>Groups.</strong> Cadence records join requests, membership and roles so group managers can control access. Group members can see shared content. Private groups also show a member roster. Private group managers review requests. Posts, announcements, photos, PDFs and audio shared with a group follow group access rules even if your own profile is private.</li>
+<li><strong>Replies and reactions.</strong> These follow the audience of the post you interact with. Your name and contributions can appear there even with a private profile. Sharing a post link still requires the recipient to sign in and have access.</li>
+</ul>
+<p>Cadence saves follow requests, connections, blocks, bookmarks, posts, show and ensemble tags, replies, reactions and associated times to build feeds, show activity and remember your choices. Member searches, filters and followed ensembles are sent to Supabase to find matching results. Reports record the reporting account and the item or account flagged for review.</p>
+<p>Cadence converts uploaded photos to JPEG on your device and can store a smaller feed preview. Profile pictures are cropped separately. Direct video uploads are off. You can share a YouTube link. Check photos and files for personal information before sharing.</p>
+</section>
+
+<section id="device">
+<h2>On your device and in notifications</h2>
+<p>Cadence stores settings, favorites, ensemble follows and predictions in browser or app storage. Public scores and app files can be cached for offline use. An unpublished text draft can stay in the current tab after you close the composer.</p>
+<p>Google sign-in uses a temporary code and verifier to return you to the app. Cadence keeps session information in browser storage. An installed app can retain a refresh token between launches to keep you signed in. On shared devices, use Settings → Sign out and close the tab. Signing out does not clear all local preferences or drafts.</p>
+<p>If you enable <strong>score alerts</strong>, the app sends your browser’s push endpoint, subscription keys, favorite corps, alert scope and class preferences to the Supabase alert service. It uses these to select and deliver alerts through your browser’s push provider. Turning alerts off requests removal of the registration. You can also revoke notification permission in your browser or device settings.</p>
+<p>Group announcements are checked while Cadence is open. If you enable group device alerts, notification text may appear on your lock screen. In Edit profile, <strong>Show activity notifications</strong> controls whether you see your own Activity list. It does not hide your replies or reactions from others.</p>
+</section>
+
+<section id="services">
+<h2>Website requests and other services</h2>
+<p>Cloudflare serves cadencescores.com. Cadence also requests public score files from GitHub and uses Supabase for authentication, database queries, file storage and access checks. When your device contacts these services, they receive technical information such as your IP address, browser details and requested resource to deliver the response.</p>
+<p>YouTube can receive a request for the video thumbnail, including the video ID, when a post appears. Pressing Play loads YouTube’s embedded player. Opening a venue in Google Maps sends the venue search to Google. The tour map illustrates estimated corps travel from schedules. It does not track your device’s GPS position.</p>
+<p>External sites handle your visits under their own policies.</p>
+</section>
+
+<section id="billing">
+<h2>Cadence Plus and saved plans</h2>
+<p>New subscriptions are currently closed. When web checkout is available, Stripe collects payment details on its checkout page. Cadence sends Stripe your account email and Cadence account ID to link the customer and subscription to you. Cadence stores Stripe customer and subscription IDs, membership status, access expiry and cancellation information in Supabase to manage access and display billing status.</p>
+<p>When you request a protected report or comparison, Cadence checks your session and eligibility and processes the report path or the season and corps you select. If you save a season plan, Supabase stores the show titles, locations, times, travel estimates and notes you enter so you can reopen or export them.</p>
+</section>
+
+<section id="controls">
+<h2>Storage, retention and deletion</h2>
+<p>Cadence uses HTTPS, account checks, database access policies and private storage buckets for Community uploads. Photos and group files are delivered through time-limited links. Anyone holding an issued link may still access it until expiry. Removing access cannot recall downloaded or shared copies.</p>
+<p>Signing out or clearing site data does not delete your online account, posts, uploads or saved plans. Browser settings let you clear local preferences, session data and cached files. Google sign-in details remain part of the Supabase account record across sessions. Cadence has no in-app timer that deletes an account or its content after inactivity.</p>
+<ol>
+<li><strong>Edit or remove individual items.</strong> Change your display name in Settings. Use Community → Account to edit your profile, remove your picture or manage connections. Use your post menu to delete a post. Saved season plans have separate removal controls.</li>
+<li><strong>Disconnect Google.</strong> Remove Cadence from your <a href="https://myaccount.google.com/connections">Google account connections</a> to revoke the connection. This does not delete information already stored by Cadence. If Google is your only way to sign in, request account deletion before disconnecting.</li>
+<li><strong>Request account deletion.</strong> Sign in, open <a href="../#/community">Community</a>, choose Account, then Request account deletion and confirm. This asks for removal of your account and associated Google sign-in data. Cadence records the account ID, profile ID and request time for manual review. Submitting the request does not immediately remove the account or its content. Deleting an account can also remove groups it owns and other members’ posts in those groups. Co-owners do not automatically inherit ownership. The request does not cancel a Stripe subscription. Manage billing separately if you have a subscription.</li>
+</ol>
+</section>
+
+<section id="contact">
+<h2>Questions and reports</h2>
+<p>For general questions about Cadence, use the <a href="https://github.com/LukeBesel/DCI-Tracker/issues">Cadence issue tracker</a>. Issues are public. Keep email addresses, sign-in codes, payment information and private account details out of them. Use the in-app deletion request for your account and the Report controls for Community content.</p>
+</section>
+</main>
+<footer><a href="../">Return to Cadence</a></footer>
+</body>
+</html>

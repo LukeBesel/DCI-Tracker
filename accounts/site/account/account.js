@@ -8,7 +8,7 @@ async function request(path,body,method=body?"POST":"GET",extra={}){
   if(token)headers.Authorization="Bearer "+token;
   const res=await fetch(base+path,{method,headers,cache:"no-store",body:body?JSON.stringify(body):undefined});
   if(res.status===401){CadAuth.clear();location.reload();throw Error("Sign in again.");}
-  if(!res.ok)throw Error(res.status===503?"Checkout is not configured. No charge was made.":res.status===409?"Account changed. Reload before trying again.":"Request failed. Check your code, access or connection and try again.");
+  if(!res.ok)throw Error(res.status===503?"Service unavailable. Check your account before retrying.":res.status===409?"Request in progress or account changed. Reload before retrying.":"Request failed. Check your code, access or connection and try again.");
   return res.status===204?null:res.json();
 }
 async function run(fn){

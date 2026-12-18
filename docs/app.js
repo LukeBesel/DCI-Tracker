@@ -4762,8 +4762,6 @@
     render();
   }
 
-  /* ============ SUGGESTIONS ============ */
-  const SUGGEST_REPO = "LukeBesel/DCI-Tracker";
   async function viewSettings(_m, stale) {
     setNav("");
     const themeMode = (window.CadTheme && window.CadTheme.mode()) || (localStorage.getItem("cad-theme") || "auto");
@@ -5156,7 +5154,6 @@
         <p>Preferences stay in this browser. Score alerts, payments and accounts are off. GitHub Pages serves this site and may log requests.</p></section>`;
       return;
     }
-    const relayHost = (() => { try { return new URL(cfg.RELAY_URL).host; } catch (e) { return null; } })();
     app.innerHTML = `
       <h1 class="page">About Cadence</h1>
       <div class="card cardgap">
@@ -5185,62 +5182,17 @@
       </div>
       <div class="card cardgap">
         <h2>Privacy</h2>
-        <p class="abouttxt">Your settings, favorites and predictions stay on this device. Community and Plus use Supabase for sign-in and account data. Community posts, replies, likes, reports, uploaded files and group memberships are stored online. Members can save copies of files they can access.</p>
-        <p class="abouttxt">Main feed posts are visible to members by default. Private profiles limit them to approved followers. Group posts follow membership rules. <a href="privacy/">Privacy and account controls</a>. Embedded YouTube videos use YouTube services. Stripe processes web subscriptions. Cadence stores membership status and saved season plans.</p>
-        <p class="abouttxt"><b>Score alerts</b> are optional. Turning them on registers an anonymous browser push endpoint${relayHost ? ` with the
-          alert relay (<span class="mono">${esc(relayHost)}</span>)` : ""} along with your starred corps and
-          class preferences, so notifications can be personalized. The endpoint identifies your browser subscription. No name or email is required. Turning alerts off asks the relay to delete that registration, and you can
-          also revoke notification permission in your browser or device settings at any time. The
-          relay keeps only aggregate counters and recent error messages for troubleshooting; its
-          hosting provider may keep standard server request logs.</p>
+        <p class="abouttxt">You can browse overall scores without an account. Community profiles and main feed posts are visible to signed-in members by default. Change profile visibility in Community → Account → Edit profile.</p>
+        <p class="abouttxt">Read the <a href="privacy/">Cadence Privacy Policy</a> for Google sign-in, storage, alerts, billing and account deletion.</p>
         <p class="abouttxt">External links (venue pages, news articles, GitHub) lead to third-party
           sites with their own policies. The "Ask Cadence" assistant is currently unavailable.</p>
       </div>
       <div class="card">
         <h2>Contact &amp; Source</h2>
-        <p class="abouttxt">Questions, corrections, or ideas: open an issue on
-          <a href="https://github.com/${SUGGEST_REPO}/issues" target="_blank" rel="noopener">GitHub</a>
-          or use the <a href="#/suggestions">Suggestions</a> page. The full source code is public.</p>
+        <p class="abouttxt">For questions or corrections, visit the public
+          <a href="https://github.com/LukeBesel/DCI-Tracker/issues" target="_blank" rel="noopener">GitHub issue tracker</a>. Keep private details out of public issues.</p>
         <p class="abouttxt" style="margin-bottom:0">Created by Lucas Besel${cfg.RELEASE ? ` · release <span class="mono">${esc(String(cfg.RELEASE))}</span>` : ""}</p>
       </div>`;
-  }
-
-  async function viewSuggestions(_m, stale) {
-    setNav("");
-    app.innerHTML = `
-      <h1 class="page">Suggestions <span class="kicker">· help decide what gets built</span></h1>
-      <div class="card cardgap">
-        <h2>Have an Idea?</h2>
-        <p style="margin:0 0 12px;color:var(--text-secondary)">Missing a stat? Want a new view? Post it below — suggestions are public, and the most-wanted ideas get built first. A free GitHub account is all it takes.</p>
-        <a class="tab on" style="display:inline-block;text-decoration:none" href="https://github.com/${SUGGEST_REPO}/issues/new?template=suggestion.yml" target="_blank" rel="noopener">Post a suggestion →</a>
-      </div>
-      <div class="card"><h2>What People Are Asking For</h2><div id="sugList"><div class="loading">Loading…</div></div></div>
-      <p style="color:var(--muted);font-size:12.5px;margin:14px 2px 0">Created by Lucas Besel · suggestions live on <a href="https://github.com/${SUGGEST_REPO}/issues" target="_blank" rel="noopener">GitHub</a></p>`;
-    let items = [];
-    try {
-      const res = await fetch(`https://api.github.com/repos/${SUGGEST_REPO}/issues?labels=suggestion&state=open&sort=reactions-+1&per_page=50`);
-      if (!res.ok) throw new Error(res.status);
-      items = await res.json();
-    } catch (e) {
-      const el = document.getElementById("sugList");
-      if (!stale() && el) el.innerHTML = `<div class="empty">Couldn't load suggestions right now.<br><a class="tab" style="display:inline-block;margin-top:12px" href="https://github.com/${SUGGEST_REPO}/issues" target="_blank" rel="noopener">View them on GitHub →</a></div>`;
-      return;
-    }
-    const el = document.getElementById("sugList");
-    if (stale() || !el) return;
-    if (!items.length) {
-      el.innerHTML = "<div class='empty'>No suggestions yet — be the first!</div>";
-      return;
-    }
-    el.innerHTML = items.map(it => h`
-      <div style="padding:12px 2px;border-bottom:1px solid var(--grid)">
-        <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
-          <b>${esc(it.title)}</b>
-          <span class="kicker" style="white-space:nowrap">👍 ${(it.reactions && it.reactions["+1"]) || 0}</span>
-        </div>
-        ${it.body ? h`<div style="color:var(--text-secondary);font-size:13.5px;margin-top:4px">${esc(String(it.body).slice(0, 220))}${String(it.body).length > 220 ? "…" : ""}</div>` : ""}
-        <div class="kicker" style="margin-top:6px">${esc(it.user ? it.user.login : "")} · ${esc(fmtDateY(String(it.created_at || "").slice(0, 10)))} · <a href="${encodeURI(it.html_url)}" target="_blank" rel="noopener">discuss ↗</a></div>
-      </div>`).join("");
   }
 
   /* ============ router ============ */
@@ -5281,7 +5233,7 @@
     [/^#\/go(?:\?(.*))?$/, m => viewGo(m[1])],
     [/^#\/ask$/, viewAsk],
     [/^#\/about$/, viewAbout],
-    [/^#\/suggestions$/, viewSuggestions],
+    [/^#\/suggestions$/, () => location.replace("#/about")],
     [/^#\/database$/, viewDatabase],
     // legacy routes from earlier versions
     [/^#\/(today|rankings)$/, (m, st) => viewRankings("", st)],
@@ -5300,7 +5252,7 @@
     if (/^#\/corps/.test(hash)) return "corps";
     if (/^#\/(stats|data|compare|captions|champions|seasons|records|database)/.test(hash)) return "data";
     if (/^#?\/?(\?.*)?$/.test(hash)) return "rankings";   // incl. "#/?y=1994"
-    return null; // suggestions etc. carry no tab memory
+    return null; // utility pages carry no tab memory
   }
   function rememberSpot() {
     const hash = location.hash || "#/";
@@ -5391,8 +5343,7 @@
     addEventListener("scroll", hide, { passive: true });
   })();
 
-  // live scores: on show nights the pipeline lands new data every half hour —
-  // poll the stamp while the tab is open and offer a one-tap refresh
+  // Public snapshots arrive independently of web push.
   // the top-bar stamp reads as "how fresh", not a raw timestamp — it
   // re-renders every half minute and rolls forward whenever data applies
   function paintUpdated(metaStamp) {
@@ -5404,20 +5355,16 @@
     const t = Date.parse(s.replace(" UTC", "Z").replace(" ", "T"));
     if (isNaN(t)) { el.textContent = "Updated " + s; return; }
     const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
-    // plain minutes — under normal operation this never exceeds ~30
     const ago = mins < 1 ? "<1 min ago"
       : mins < 180 ? `${mins} min ago`
       : mins < 36 * 60 ? `${Math.round(mins / 60)} h ago`
       : `${Math.round(mins / 1440)} d ago`;
-    // the pipeline rebuilds every ~15 min year-round, so a stamp hours old
-    // means updates have stalled — flag it quietly rather than pretending
-    // the board is current. Cached offline data trips this too, which is
-    // exactly right: it isn't live.
+    // Scheduled runs can be delayed. Always show the actual snapshot age.
     const stale = mins > 120;
     el.classList.toggle("stale", stale);
     el.textContent = `Updated ${ago}`;
     el.title = stale
-      ? `Data from ${s} — updates seem delayed right now; scores may lag until the pipeline catches up`
+      ? `Score snapshot from ${s}. Newer results may be missing.`
       : `Data from ${s} — latest published snapshot`;
   }
   setInterval(() => paintUpdated(), 30 * 1000);
@@ -5434,7 +5381,8 @@
     const RAW = "https://raw.githubusercontent.com/LukeBesel/DCI-Tracker/main/docs/data/";
     let stamp = null;
     let toast = null;
-    let showActive = false;
+    let showActive = false, busy = false, pending = null, banner;
+    const onBoard = () => /^#?\/?$/.test(location.hash) && currentMode().id==="dci";
     // Signature of the actual scores we last saw. The build timestamp bumps on
     // every rebuild (re-scrapes, unrelated data commits), so it can't tell "new
     // scores" from "just refreshed". This does: it's the set of every corps'
@@ -5464,7 +5412,8 @@
     }
     // new scores while the user is mid-read: offer a tap instead of yanking
     function offer(newStamp, seed) {
-      if (toast) return;
+      if (toast) toast.remove();
+      pending = newStamp;
       toast = document.createElement("button");
       toast.id = "liveToast";
       toast.innerHTML = "🥁 New scores just landed — <b>tap to refresh</b>";
@@ -5473,6 +5422,7 @@
         seedRankings(seed);
         toast.remove();
         toast = null;
+        pending = null;
         stamp = newStamp;
         paintUpdated(newStamp);
         route();
@@ -5485,7 +5435,7 @@
       seedRankings(seed);
       stamp = newStamp;
       paintUpdated(newStamp);
-      if (toast) { toast.remove(); toast = null; }
+      if (toast) { toast.remove(); toast = null; pending = null; }
       route();
       flashNote("✓ <b>Scores updated</b>");
     }
@@ -5504,7 +5454,7 @@
     async function freshMeta() {
       if (showActive) {
         try {
-          const r = await fetch(RAW + "meta.json?t=" + Date.now(), { cache: "no-store" });
+          const r = await fetch(RAW + "meta.json?t=" + Math.floor(Date.now()/5000), { cache: "no-store",signal:AbortSignal.timeout(4000) });
           if (r.ok) { const m = await r.json(); if (m && m.updated) return { updated: m.updated, raw: true }; }
         } catch (e) { /* raw hiccup — fall through to Pages */ }
       }
@@ -5512,34 +5462,38 @@
       return m && m.updated ? { updated: m.updated, raw: false } : null;
     }
     async function check(auto) {
-      if (document.hidden) return;
+      if (document.hidden || busy || !navigator.onLine) return;
+      busy=true;
       try {
         const m = await freshMeta();
         if (!m) return;
-        if (!stamp) { stamp = m.updated; return; }   // first sight: just baseline
-        if (m.updated <= stamp) return;              // nothing rebuilt since last look
+        if (!stamp) stamp = (await data("meta.json")).updated;
+        if (m.updated <= stamp || (!auto && pending && m.updated <= pending)) return;              // nothing rebuilt since last look
 
         // the build stamp moved — pull the fresh scores (raw on show days so the
         // board can lead the Pages deploy) and check whether the SCORES actually
         // changed. A rebuild on its own (re-scrape, unrelated commit) isn't news.
         let seed = null;
-        if (m.raw) { try { seed = await (await fetch(RAW + "rankings.json?t=" + Date.now(), { cache: "no-store" })).json(); } catch (e) {} }
+        if (m.raw) { try { seed = await (await fetch(RAW + "rankings.json?t=" + m.updated, { cache: "no-store",signal:AbortSignal.timeout(4000) })).json(); } catch (e) {} }
         if (!seed) { try { seed = await CadPublic("data/rankings.json",async()=> (await fetch("data/rankings.json?t="+Date.now(),{cache:"no-cache"})).json()); } catch (e) {} }
         const newSig = signatureOf(seed);
-        const changed = !!newSig && scoresSig != null && newSig !== scoresSig;
-        if (newSig) scoresSig = newSig;
-
-        if (changed) {
-          if (auto) applyNow(m.updated, seed); // returning to the app: swap now
-          else offer(m.updated, seed);         // mid-read: offer a tap
+        // Metadata can arrive before its matching scores. Never advance the
+        // displayed age on a failed read or a fallback to older rankings.
+        if (!newSig || !seed.generated || seed.generated <= stamp) return;
+        const nextStamp = seed.generated;
+        if (pending && nextStamp < pending) return;
+        if (toast || (scoresSig != null && newSig !== scoresSig)) {
+          const atTop=onBoard() && scrollY<10 && !document.querySelector("dialog[open],input:focus,select:focus,textarea:focus");
+          if (atTop || (auto && onBoard())) applyNow(nextStamp, seed);
+          else offer(nextStamp, seed);
         } else {
-          refreshedQuietly(m.updated, seed);   // refreshed, but no new scores
+          refreshedQuietly(nextStamp, seed);
         }
+        scoresSig = newSig;
       } catch (e) { /* offline — try again next tick */ }
+      finally { busy=false; }
     }
-    // Poll fast on show days (a show today or last night, for late West-Coast
-    // results) so an open app shows new scores within ~30s of them landing;
-    // sip the rest of the year. visibilitychange refreshes instantly on focus.
+    // Watch today's shows and late results from the previous evening.
     async function refreshShowFlag() {
       try {
         const up = await data("upcoming.json");
@@ -5552,14 +5506,37 @@
     // baseline the score signature from the first data we load, so the first
     // genuine change afterward reads as "new scores" (not a plain refresh)
     data("rankings.json").then(rk => { if (scoresSig == null) scoresSig = signatureOf(rk); }).catch(() => {});
-    check(false); // one immediate check while we learn whether a show is on
-    // start the adaptive loop only after the show-flag is known, so a show day
-    // gets the 30s cadence (and the raw fast-path) from the very first tick
-    refreshShowFlag().then(() => (function loop() {
-      setTimeout(() => { check(false); loop(); }, showActive ? 30000 : 180000);
-    })());
-    setInterval(refreshShowFlag, 15 * 60 * 1000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(true); });
+    // One small, shared metadata URL per five-second window on the visible
+    // DCI board. Only request rankings when the publication stamp advances.
+    let poll;
+    function schedule(){
+      clearTimeout(poll);
+      if(document.hidden || !navigator.onLine)return;
+      poll=setTimeout(()=>{check(false);schedule();},showActive?(onBoard()?5000:30000):60000);
+    }
+    refreshShowFlag().then(()=>{check(false);schedule();});
+    setInterval(()=>{if(!document.hidden && navigator.onLine)refreshShowFlag();},15*60*1000);
+    function resume(){schedule();check(true);}
+    document.addEventListener("visibilitychange",resume);
+    addEventListener("online",resume);
+    addEventListener("offline",schedule);
+    addEventListener("hashchange",schedule);
+    navigator.serviceWorker?.addEventListener("message",({data:alert})=>{
+      if(document.hidden || alert?.type!=="score-alert" || typeof alert.body!=="string")return;
+      // Show what the relay delivered immediately, without inventing results
+      // or updating the official snapshot timestamp.
+      if(!document.getElementById("updated").hidden){
+        banner?.remove();
+        const note=document.createElement("div");
+        banner=note;
+        note.id="scoreAlert";
+        note.setAttribute("role","status");
+        note.textContent=[alert.title,alert.body].filter(Boolean).join(" · ");
+        document.body.appendChild(note);
+        setTimeout(()=>note.remove(),8000);
+      }
+      check(false);
+    });
   })();
 
   window.CadRedraw = route; // theme toggle re-renders the current view

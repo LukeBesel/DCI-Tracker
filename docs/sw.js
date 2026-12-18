@@ -1,7 +1,7 @@
 /* DCI Tracker service worker — network-first with cache fallback.
    Fresh data always wins when online; the app shell and the last-seen data
    keep working offline. Nothing is ever served stale while connected. */
-const CACHE = "cadence-v79";
+const CACHE = "cadence-v80";
 const SHELL = ["./", "index.html", "app.css", "app.js", "social.js", "lib/community.js", "lib/community.css", "boa.json", "planner/marks.js", "charts.js", "recap.js", "arcade.js", "wrapped.js", "install.js",
   "lib/scoreboard.js", "lib/plus.js", "lib/auth.js", "lib/auth.css", "lib/profile.js", "lib/media.js", "lib/picker.js", "lib/picker.css", "lib/public-data.js", "lib/config.js", "lib/live-core.js", "lib/season-utils.js", "onthisday.json", "manifest.webmanifest"];
 
@@ -21,6 +21,14 @@ self.addEventListener("activate", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data.json(); } catch (err) {}
+  // Reuse an already delivered score alert. Never send account or group
+  // notifications into page content, or treat a push as an entitlement.
+  if (/^cadence-scores:(dci|wgi):/i.test(d?.tag) && typeof d.body==="string") {
+    e.waitUntil(self.clients.matchAll({type:"window"}).then(windows=>{
+      for(const client of windows)if(client.visibilityState==="visible")
+        client.postMessage({type:"score-alert",title:String(d.title||"Scores").slice(0,120),body:d.body.slice(0,240)});
+    }));
+  }
   e.waitUntil(self.registration.showNotification(d.title || "Cadence", {
     body: d.body || "New DCI scores are in.",
     icon: "icons/icon-192.png",
@@ -56,9 +64,11 @@ self.addEventListener("fetch", e => {
   // checkout routes out, even if they move to this origin later.
   const url = new URL(req.url);
   const path = url.pathname.slice(new URL(scope).pathname.length);
-  if (/^data\/(?:wgi\/)?(?:captions|recaps|judges|caption_titles)(?:\/|\.)/.test(path)) return;
-  if (!SHELL.includes(path || "./") && !path.startsWith("icons/") &&
-      !(path.startsWith("data/") && path.endsWith(".json"))) return;
+  // Allow only known public snapshots. Unknown or encoded paths must
+  // never become available offline, even if a host serves a report as 200.
+  const snapshot = /^data\/(?:(?:wgi\/)?(?:meta|rankings|seasons\/\d{4})|champions|corps_index|corps\/[a-zA-Z0-9_-]+|db\/(?:index|perfs_\d{4}s)|news|offseason|profiles|records|upcoming)\.json$/;
+  if (!SHELL.includes(path || "./") && !/^icons\/[a-zA-Z0-9_.-]+$/.test(path) &&
+      !snapshot.test(path)) return;
   // The score poller adds a timestamp on each request. Reuse one entry.
   url.search = "";
   const response = fetch(req, { cache: "no-cache" });

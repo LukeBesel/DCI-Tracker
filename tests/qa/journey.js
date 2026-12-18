@@ -1,9 +1,10 @@
 const {chromium}=require("playwright"),{start}=require("./serve"),assert=require("node:assert/strict");
 (async()=>{
- const {srv,port}=await start();
+ const {srv,port}=await start(0,"no-cache",process.env.CADENCE_BUILD);
  const browser=await chromium.launch({executablePath:process.env.PW_EXECUTABLE});
  try{
  const p=await browser.newPage({viewport:{width:1300,height:830}});
+ await p.route("**/*",r=>new URL(r.request().url()).origin==="http://127.0.0.1:"+port?r.continue():r.abort());
  p.setDefaultTimeout(8000);
  const base="http://127.0.0.1:"+port+"/planner/index.html?c=DCI";
  await p.goto(base+"&year=2026&date=2026-07-14");await p.waitForSelector(".pin");

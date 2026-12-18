@@ -2,7 +2,7 @@ const {chromium}=require("playwright");
 const {start}=require("./serve");
 const assert=require("node:assert/strict");
 (async()=>{
- const {srv,port}=await start();
+ const {srv,port}=await start(0,"no-cache",process.env.CADENCE_BUILD);
  const [serve]=srv.listeners("request");
  srv.removeListener("request",serve);
  let legacy=true;
@@ -20,6 +20,7 @@ const assert=require("node:assert/strict");
  const browser=await chromium.launch({executablePath:process.env.PW_EXECUTABLE});
  try{
   const p=await browser.newPage();
+  await p.route("**/*",r=>new URL(r.request().url()).origin==="http://127.0.0.1:"+port?r.continue():r.abort());
   p.setDefaultTimeout(10000);
   const base="http://127.0.0.1:"+port+"/planner/";
   await p.goto(base+"config.js");

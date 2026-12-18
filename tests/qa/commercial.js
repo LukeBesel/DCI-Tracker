@@ -6,11 +6,12 @@ const path=require("node:path");
  const {srv,port}=await start(0,"no-cache",process.env.CADENCE_BUILD||path.resolve(__dirname,"../../dist"));
  const browser=await chromium.launch({executablePath:process.env.PW_EXECUTABLE});
  try{
-  const p=await browser.newPage({viewport:{width:375,height:830},acceptDownloads:true});
+  const p=await browser.newPage({viewport:{width:375,height:830},acceptDownloads:true,serviceWorkers:"block"});
   p.setDefaultTimeout(5500);
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
   let rows=[],accounts=[],checkout=false,sales=false;
+  await p.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:"+port+"/")?r.continue():r.abort());
   await p.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**",r=>{
     const req=r.request(),url=new URL(req.url()),json=req.postDataJSON();
     const ok=body=>r.fulfill({json:body,headers:{"Access-Control-Allow-Origin":"*"}});
@@ -35,11 +36,17 @@ const path=require("node:path");
   });
   await p.goto("http://127.0.0.1:"+port+"/account/index.html");
   await p.waitForSelector("#send .apple:disabled");
-  await p.waitForSelector("#salesNotice");assert.equal(await p.isVisible("#checkout"),false);sales=true;
+  await p.waitForSelector("#salesNotice");assert.equal(await p.isVisible("#checkout"),false);sales="false";
   assert.ok((await p.locator("header").boundingBox()).height<200);
   assert.equal(await p.locator("#send .provider").count(),2);
   await p.fill("#email","test@example.com");await p.click("#send button:not(.provider)");
   await p.fill("#code","123456");await p.click("#check button");
+  await p.waitForSelector("#status:text('Free account')");
+  assert.ok(await p.isVisible("#salesNotice"));
+  assert.equal(await p.isVisible("#checkout"),false);
+  assert.equal(checkout,false);
+  sales=true; // Browser response fixture only.
+  await p.reload();
   await p.click("#checkout");
   await p.waitForSelector("#message:text('Unexpected payment URL')");
   assert.ok(checkout);assert.equal(await p.isVisible("#editor"),false);

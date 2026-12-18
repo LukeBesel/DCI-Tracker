@@ -2,10 +2,11 @@ const {chromium}=require("playwright");
 const {start}=require("./serve");
 const assert=require("node:assert/strict");
 (async()=>{
- const {srv,port}=await start();
+ const {srv,port}=await start(0,"no-cache",process.env.CADENCE_BUILD);
  const browser=await chromium.launch({executablePath:process.env.PW_EXECUTABLE});
  try{
   const p=await browser.newPage({viewport:{width:390,height:844}});
+  await p.route("**/*",r=>new URL(r.request().url()).origin==="http://127.0.0.1:"+port?r.continue():r.abort());
   p.setDefaultTimeout(7500);
   p.on("pageerror",e=>console.error(e));
   await p.addInitScript(()=>{localStorage.setItem("cad-onboard","1");localStorage.setItem("cad-rc-autoseen","1");sessionStorage.setItem("cad-rc-session","1");});

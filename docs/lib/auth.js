@@ -138,6 +138,11 @@ window.CadAuth = (() => {
       apple:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.1 1c.1 1.2-.5 2.6-1.3 3.6-.9 1-2.1 1.7-3.4 1.6-.2-1.3.5-2.7 1.3-3.6C14.5 1.8 15.9 1 17.1 1ZM21 8.7c-.2.1-2.8 1.6-2.8 4.8 0 3.8 3.3 5 3.4 5-.1.3-.6 1.8-1.8 3.4-1 1.4-2 2.1-3.4 2.1s-2.1-.9-3.9-.9-2.5.9-3.9.9c-1.4 0-2.5-1.1-3.5-2.6C3 18.5 1.5 13.3 3.6 9.6c1-1.9 2.9-3 5-3 1.5 0 2.8 1 3.8 1s2.8-1.2 4.6-1.1c.8 0 2.9.3 4 2.2Z"/></svg>'
     };
     const native=window.Capacitor?.isNativePlatform?.();
+    const privacy=document.createElement("a");
+    privacy.href=new URL(native?"privacy/index.html":"privacy/",root).href;
+    privacy.className="authPrivacy";
+    privacy.textContent="Privacy Policy";
+    form.append(privacy);
     if(native){panel.remove();return;}
     for(const [provider,label] of [["google","Google"],["apple","Apple"]]){
       const b=document.createElement("button");

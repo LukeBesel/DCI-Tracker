@@ -397,6 +397,14 @@ th[data-sort] { cursor: pointer; user-select: none; }
   .rt thead th small { font-size: 9px; }
 }
 
+/* Live score notifications stay separate from the last published standings. */
+#scoreAlert {
+  position: fixed; z-index: 121; top: calc(65px + env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%); width: min(92vw, 480px); box-sizing: border-box;
+  padding: 12px 16px; border-radius: 12px; background: #102d41; color: #fff;
+  font-size: 14px; line-height: 1.4; box-shadow: 0 6px 18px #0002;
+  overflow-wrap: anywhere; pointer-events: none;
+}
 /* live-scores refresh toast */
 #liveToast {
   position: fixed; left: 50%; transform: translateX(-50%);

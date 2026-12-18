@@ -10,7 +10,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
  const person="f0000000-0000-4000-8000-000000000001",id="f0000000-0000-4000-8000-000000000002";
  let me={id:person,mine:true,name:"Alex Rivera",instruments:["Trumpet","Mellophone"],followers:8,following:12,bio:"Brass player · Class of 2025",handle:"alexbrass",history:[{name:"Blue Stars",type:"DCI",role:"Performer",part:"Trumpet",visibility:"members",start:"2024",end:"2025"}],posts:[{id,kind:"post",caption:"First show of the season"}],visible:true};
  const path=require("node:path").resolve(__dirname,"../../docs/icons/icon-192.png");
- let saved=false;
+ let saved=false,requests=0;
  await p.route("**/*",r=>{
   const req=r.request(),url=new URL(req.url()),name=url.pathname.split("/").pop();
   if(url.origin===base)return r.continue();
@@ -22,7 +22,12 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   if(name==="edit_card"){Object.assign(me,req.postDataJSON().card);return ok({});}
   if(name==="member_stream")return ok([{...me.posts[0],nickname:me.name,ensemble:"Other",posted:"2026-06-01",corps:"Everyone",comments:0}]);
   if(name==="post_people")return ok([{post_id:id,saved,photo:me.photo}]);
-  if(name==="connect_member"){saved=req.postDataJSON().action==="save";return ok({});}
+  if(name==="connect_member"){
+   const body=req.postDataJSON();
+   if(body.action==="delete_account"){assert.equal(body.target,person);requests++;}
+   else saved=body.action==="save";
+   return ok({});
+  }
   if(name==="my_network")return ok({people:[],saved:saved?me.posts:[]});
   if(name==="image")return r.fulfill({path});
   if(url.pathname.includes("object/sign/"))return ok({signedURL:"/image"});
@@ -43,9 +48,19 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   assert.ok(await p.locator(".memberPanel").evaluate(n=>n.scrollWidth<=n.clientWidth+1),"overflow "+width);
   if(process.env.CAD_SHOTS&&[390,1280].includes(width))await p.screenshot({path:process.env.CAD_SHOTS+"/Account-"+width+".png"});
  }
+ let warning="";
+ p.once("dialog",async d=>{warning=d.message();await d.dismiss();});
+ await btn("Request account deletion").click();
+ assert.match(warning,/groups you own/);
+ assert.match(warning,/Manage billing separately/);
+ assert.equal(requests,0);
+ p.once("dialog",d=>d.accept());
+ await btn("Request account deletion").click();
+ await p.getByText("Request submitted for review.",{exact:true}).waitFor();
+ assert.equal(requests,1);
  await p.keyboard.press("Escape");await p.click(".postMenu summary");await btn("Save").click();await btn("Account").click();await btn("Saved").click();
  await p.waitForSelector(".memberPanel a");await p.keyboard.press("Escape");await btn("Feed").click();
  assert.deepEqual(errors,[]);assert.ok(saved);
- console.log("Account editing, history, privacy, photo replacement, saves and responsive layouts passed");
+ console.log("Account editing, history, privacy, deletion confirmation, photo replacement, saves and responsive layouts passed");
  }finally{await browser.close();srv.close();}
 })();

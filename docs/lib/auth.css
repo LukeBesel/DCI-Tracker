@@ -21,3 +21,4 @@
 .profileForm button.tab{background:#0b675c;color:#fff;display:block;width:100%;min-height:46px;font-weight:650;border:none}
 .profileForm button[hidden]{display:none}
 .profileForm strong{overflow-wrap:anywhere}
+.authPrivacy{display:block;width:fit-content;margin:12px auto 0;padding:6px;font:500 14px system-ui;color:inherit;text-decoration:underline;text-underline-offset:3px}

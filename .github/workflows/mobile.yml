@@ -46,6 +46,8 @@ jobs:
           }
           GRADLE
           ./gradlew --init-script "$RUNNER_TEMP/central.gradle" assembleDebug
+      - name: Reject bundled private reports before upload
+        run: python accounts/public_build.py --check-android mobile/android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: cadence-android-debug

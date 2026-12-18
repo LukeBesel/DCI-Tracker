@@ -70,7 +70,7 @@ s=s.replace('if(token){\n el("login")','''let salesOpen=false;
 async function checkSales(){
   try{
     const f=await request("/functions/v1/cadence-live/status");
-    salesOpen=!!(f.sales&&f.key&&f.signing&&f.priceOK&&f.origin);
+    salesOpen=[f.sales,f.key,f.signing,f.priceOK,f.origin].every(flag=>flag===true);
   }catch{}
   el("salesNotice").hidden=salesOpen;
 }
@@ -94,8 +94,14 @@ p.write_text(p.read_text()+'\n.joinPlus{background:#ffca58;color:#152944!importa
 
 p=out/'lib/config.js'
 p.write_text(p.read_text().replace("COMMERCIAL: false","COMMERCIAL: true").replace('"https://lukebesel.github.io/DCI-Tracker/"','location.origin + "/"').replace('"lukebesel.github.io/DCI-Tracker"','location.host'))
-if 'cadence-billing-test' in (account/'account.js').read_text() or 'salesOpen' not in (account/'account.js').read_text():
-    raise SystemExit('Unexpected account template')
+# Fail the build if template edits silently skip a sales guard.
+client=(account/'account.js').read_text()
+required=('let salesOpen=false;', 'await checkSales();await load();',
+          'el("checkout").hidden=!salesOpen||', '/functions/v1/cadence-live/status',
+          '/rest/v1/cadence_members?', 'every(flag=>flag===true)')
+if any(token in client for token in ('cadence-billing-test','plus_accounts','season_plans')) or not all(
+        client.count(token)==1 for token in required):
+    raise SystemExit('Unexpected account template or missing sales guard')
 
 # Cloudflare Pages uses the top-level 404 to disable its SPA fallback.
 # Missing reports must stay uncached, including on a custom domain.

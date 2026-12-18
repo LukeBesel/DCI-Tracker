@@ -3,7 +3,7 @@
   "private": true,
   "description": "Browser regression suite for the Cadence app — serves docs/ locally and drives it with Playwright",
   "scripts": {
-    "test": "node install-check.js && node access.js && node mobile-reports.js && node social.js && node sharing.js && node profiles.js && node identity.js && node picker.js && node providers.js && node boards.js && node journey.js && node tour.js && node tour-cache.js && node runner.js"
+    "test": "node install-check.js && node privacy.js && node access.js && node mobile-reports.js && node social.js && node sharing.js && node profiles.js && node identity.js && node picker.js && node providers.js && node boards.js && node journey.js && node tour.js && node tour-cache.js && node runner.js"
   },
   "devDependencies": {
     "playwright": "^1.49.0"
