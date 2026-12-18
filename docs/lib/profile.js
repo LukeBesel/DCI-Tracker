@@ -30,7 +30,7 @@ window.CadProfile=async function(root,settings=false){
   function preview(){form.querySelector("strong").textContent=name()||"Your name";}
   form.oninput=preview;preview();
   first.disabled=last.disabled=button.hidden=!current.editable;
-  form.querySelector("small").textContent=current.editable?"3–24 characters. Change once every 30 days.":"Next change on "+new Date(current.next_change).toLocaleDateString()+".";
+  form.querySelector("small").textContent=current.editable?"Unique name · 3–24 characters · Change every 30 days":"Next change on "+new Date(current.next_change).toLocaleDateString()+".";
   form.onsubmit=async e=>{
     e.preventDefault();
     if(!current.editable||button.disabled)return;

@@ -6,6 +6,74 @@ window.CadAuth = (() => {
   const apikey = "sb_publishable_NWckeo2X0NXzmofvUM8kJw_XInASIgr";
   const key = "cad-pkce";
   const encode = bytes => btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+  // An installed app may be frozen while Chrome is showing the provider.
+  // Only a short-lived PKCE code can cross tabs. The verifier and session stay in the app.
+  const handoff="cad-handoff:"+root.pathname;
+  const read=()=>{try{return JSON.parse(localStorage.getItem(handoff));}catch{return null;}};
+  function active(){
+    const state=read();
+    if(state&&Date.now()-state.at<300000)return state;
+    if(state)localStorage.removeItem(handoff);
+    return null;
+  }
+  const listening=new Set();
+  function waitForCode(pending){
+    const channel=pending.channel;
+    if(listening.has(channel))return;
+    listening.add(channel);
+    const bus=window.BroadcastChannel?new BroadcastChannel(channel):null;
+    const events=new AbortController();
+    const timeout=setTimeout(stop,300000);
+    function stop(){
+      listening.delete(channel);clearTimeout(timeout);events.abort();bus?.close();
+      if(read()?.channel===channel)localStorage.removeItem(handoff);
+    }
+    function resume(){
+      const data=active();
+      if(data?.channel===channel&&data.code)receive(data.code);
+    }
+    let busy=false;
+    async function receive(code){
+      if(busy)return;
+      if(JSON.parse(sessionStorage.getItem(key)||"null")?.verifier!==pending.verifier||sessionStorage.getItem("cad-session"))return stop();
+      busy=true;
+      try{
+        await redeem(pending,code);
+        sessionStorage.removeItem(key);
+        bus?.postMessage("ok");
+        if(location.href===destination(pending).href)location.reload();
+        else location.replace(destination(pending));
+      }catch{
+        sessionStorage.removeItem(key);
+        bus?.postMessage("error");
+        const notice=document.getElementById("notice")||document.getElementById("message");
+        if(notice)notice.textContent="Sign-in didn’t finish. Try again or use email.";
+      }finally{stop();}
+    }
+    if(bus)bus.onmessage=e=>receive(e.data);
+    for(const event of ["storage","focus","pageshow","visibilitychange"])window.addEventListener(event,resume,{signal:events.signal});
+    resume();
+  }
+  function sendToApp(channel,code){
+    const result=document.getElementById("result");
+    const bus=window.BroadcastChannel?new BroadcastChannel(channel):null;
+    const state=active();
+    const done=()=>{
+      result.textContent="Return to your Cadence app to continue.";
+      bus?.close();window.close();
+    };
+    if(bus)bus.onmessage=e=>{
+      if(e.data==="error")result.textContent="Sign-in failed. Try email in the app.";
+      else done();
+    };
+    if(state?.channel===channel&&code){
+      localStorage.setItem(handoff,JSON.stringify({...state,code}));
+      // A suspended app can only resume once the custom tab is dismissed.
+      setTimeout(done,350);
+    }else setTimeout(done,3000);
+    result.textContent="Returning to Cadence…";
+    bus?.postMessage(code);
+  }
   async function begin(provider, account) {
     const verifier = encode(crypto.getRandomValues(new Uint8Array(48)));
     const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -16,25 +84,15 @@ window.CadAuth = (() => {
       code_challenge:encode(new Uint8Array(digest)),code_challenge_method:"s256"});
     const returnHash=location.hash.startsWith("#/community?")?location.hash:"#/community";
     const pending={verifier,account,returnHash,at:Date.now()};
+    if(standalone){
+      pending.channel=crypto.randomUUID();
+      try{localStorage.setItem(handoff,JSON.stringify({channel:pending.channel,at:pending.at}));}catch{}
+    }
     sessionStorage.setItem(key,JSON.stringify(pending));
     if(popup){
-      // Only the original app can redeem the code. No tokens go through the channel.
-      const channel=crypto.randomUUID(),bus=new BroadcastChannel(channel);
-      const timer=setTimeout(()=>bus.close(),600000);
-      bus.onmessage=async e=>{
-        if(JSON.parse(sessionStorage.getItem(key)||"null")?.verifier!==verifier)return;
-        clearTimeout(timer);
-        sessionStorage.removeItem(key);
-        try{
-          await redeem(pending,e.data);
-          bus.postMessage("ok");
-          if(location.href===destination(pending).href)location.reload();
-          else location.replace(destination(pending));
-        }catch{bus.postMessage("error");}
-        finally{bus.close();}
-      };
+      waitForCode(pending);
       popup.sessionStorage.removeItem(key);
-      popup.sessionStorage.setItem("cad-return",channel);
+      popup.sessionStorage.setItem("cad-return",pending.channel);
       popup.opener=null;
       popup.location.replace(url);
       return;
@@ -43,6 +101,8 @@ window.CadAuth = (() => {
   }
   async function mount(form, account=false) {
     if (!form || sessionStorage.getItem("cad-session")) return;
+    const previous=JSON.parse(sessionStorage.getItem(key)||"null");
+    if(previous?.channel&&Date.now()-previous.at<300000)waitForCode(previous);
     const panel=document.createElement("div");
     panel.className="authChoices";
     const title=form.querySelector("h2");
@@ -99,23 +159,14 @@ window.CadAuth = (() => {
       }
       return;
     }
-    const channel=sessionStorage.getItem("cad-return");
+    const pending=JSON.parse(sessionStorage.getItem(key)||"null");
+    const channel=sessionStorage.getItem("cad-return")||(!pending&&code&&active()?.channel);
     if(channel){
       sessionStorage.removeItem("cad-return");
-      const bus=new BroadcastChannel(channel),result=document.getElementById("result");
-      result.textContent="Returning to Cadence…";
-      const fail=()=>{bus.close();result.textContent="Return to the Cadence app and try signing in with an email code.";};
-      const timer=setTimeout(fail,15000);
-      bus.onmessage=e=>{
-        clearTimeout(timer);
-        if(e.data!=="ok")return fail();
-        result.textContent="Signed in. You can close this window and return to Cadence.";
-        bus.close();window.close();
-      };
-      bus.postMessage(code);
+      sendToApp(channel,code);
       return;
     }
-    const pending=JSON.parse(sessionStorage.getItem(key)||"null");
+    if(pending?.channel&&read()?.channel===pending.channel)localStorage.removeItem(handoff);
     sessionStorage.removeItem(key);
     const target=destination(pending);
     document.getElementById("back").href=target;

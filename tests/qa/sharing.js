@@ -72,7 +72,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   assert.match(await p.innerText(".peoplePanel"),/New uniforms!/);
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Profile.png"});
   await p.keyboard.press("Escape");
-  await p.getByText("People",{exact:true}).click();await p.fill(".peoplePanel input","Inst");
+  await p.getByRole("button",{name:"People",exact:true}).click();await p.fill(".peoplePanel input","Inst");
   await p.click(".peoplePanel form button");await p.click(".peoplePanel section button");
   await p.waitForSelector(".peoplePanel a");await p.keyboard.press("Escape");
   await p.click(".actions button:has-text('Replies')");
@@ -90,6 +90,23 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Folders.png"});
   await p.click("#groupsBtn");await p.click("#myGroups summary");await p.getByText("Make co-owner").click();
   await p.waitForSelector('button:has-text("Revoke role")',{state:"attached"});assert.equal(role,true);
+  // Simulate Android losing the popup session and suspending/reloading the app.
+  await context.addInitScript(()=>{
+   if(location.pathname.endsWith("/auth/callback/")){
+    sessionStorage.clear();window.BroadcastChannel=undefined;
+   }
+  });
+  await p.evaluate(()=>sessionStorage.clear());
+  await p.goto(base+"/#/community?post="+id);
+  await p.reload();await p.waitForSelector(".google:enabled");
+  const popup=context.waitForEvent("page");
+  await p.click(".google");
+  const tab=await popup;
+  await p.waitForSelector("#feed article");
+  assert.equal(logins,2);
+  assert.equal(p.url(),base+"/#/community?post="+id);
+  assert.equal(await p.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith("cad-handoff:"))),false);
+  if(!tab.isClosed())await tab.waitForEvent("close",{timeout:5000});
   console.log("Installed-window simulation, private shared post, profile search, reply report, reactions, folder upload and role control passed");
  }finally{await browser.close();srv.close();}
 })();
