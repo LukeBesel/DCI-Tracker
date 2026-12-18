@@ -52,7 +52,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
  p.once("dialog",async d=>{warning=d.message();await d.dismiss();});
  await btn("Request account deletion").click();
  assert.match(warning,/groups you own/);
- assert.match(warning,/Manage billing separately/);
+ assert.equal(/Manage billing separately/.test(warning),await p.evaluate(()=>CadConfig.COMMERCIAL));
  assert.equal(requests,0);
  p.once("dialog",d=>d.accept());
  await btn("Request account deletion").click();

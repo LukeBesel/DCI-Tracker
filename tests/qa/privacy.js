@@ -30,7 +30,7 @@ const path = require("node:path");
         document.querySelector("header img").naturalWidth > 0 &&
         [...document.querySelectorAll("a[href^='#']")].every(a => document.getElementById(a.hash.slice(1)))));
       const google = await page.locator("#google").innerText();
-      for (const item of ["identifier","email","verification","picture","Supabase","Stripe"]) assert.ok(google.includes(item), item);
+      for (const item of ["identifier","email","verification","picture","Supabase"]) assert.ok(google.includes(item), item);
       const device = await page.locator("#device").innerText();
       assert.match(device,/Google sign-in uses a temporary code and verifier/);
       assert.match(device,/Show activity notifications.*your own Activity list/);
@@ -39,7 +39,7 @@ const path = require("node:path");
       assert.match(controls,/Request account deletion/);
       assert.match(controls,/manual review/);
       assert.match(controls,/Co-owners do not automatically inherit ownership/);
-      assert.match(controls,/does not cancel a Stripe subscription/);
+      assert.match(await page.locator("#community").innerText(),/Guest posts and reactions/);
       assert.equal(await page.locator("#controls a[href^='https://myaccount.google.com/']").getAttribute("href"),
         "https://myaccount.google.com/connections");
       assert.equal(await page.locator("#contact a").getAttribute("href"),"https://github.com/LukeBesel/DCI-Tracker/issues");
@@ -64,7 +64,7 @@ const path = require("node:path");
       return r.abort();
     });
     const routes = [["/#/about", "#app a"], ["/#/community", "#signin a"], ["/", "footer a"]];
-    if (existsSync(path.join(root,"account/index.html"))) routes.push(["/account/", "#send a"]);
+    if (existsSync(path.join(root,"account/account.js"))) routes.push(["/account/", "#send a"]);
     await p.goto(origin + "/#/suggestions");
     await p.waitForURL(origin + "/#/about");
     assert.equal(await p.locator("footer .credit").textContent(),"Independent project · About · Privacy");

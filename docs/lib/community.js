@@ -229,7 +229,7 @@ window.CadCommunity=({page,api,db,base,escape:esc,rosters,feed,room,groups,disco
    if(d.mine){
     action(more,"Settings",()=>{dialog.close();location.hash="#/settings";});
     if(d.photo)action(more,"Remove photo",async()=>{if(confirm("Remove profile photo?")){await api("/storage/v1/object/cadence-portraits","DELETE",{prefixes:[d.id]});await profile();feed();}});
-    action(more,"Request account deletion",async()=>{if(confirm("Request account deletion? This sends a request for review. Deleting your account can remove groups you own and other members’ posts in them. Co-owners do not inherit ownership automatically. Manage billing separately.")){await connect("delete_account",d.id);status.textContent="Request submitted for review.";dialog.scrollTop=0;}});
+    action(more,"Request account deletion",async()=>{if(confirm("Request account deletion? This sends a request for review. Deleting your account can remove groups you own and other members’ posts in them. Co-owners do not inherit ownership automatically."+(window.CadConfig?.COMMERCIAL?" Manage billing separately.":""))){await connect("delete_account",d.id);status.textContent="Request submitted for review.";dialog.scrollTop=0;}});
    }else if(d.id){
     action(more,"Report profile",async()=>{await connect("report",d.id);status.textContent="Reported for review.";dialog.scrollTop=0;});
     action(more,"Block",async()=>{if(confirm("Block this account and remove both follows?")){await connect("block",d.id);dialog.close();feed();}});

@@ -86,14 +86,18 @@ function applyTheme(){
 applyTheme();scheme.addEventListener("change",applyTheme);
 """+s.removeprefix('"use strict";')
 p.write_text(s+'\nCadAuth.mount(document.getElementById("send"),true);\n')
-p=out/'index.html'
-p.write_text(p.read_text().replace('<a id="statsBtn"','<a class="joinPlus" href="account/">Plus</a><a id="statsBtn"').replace('<footer class="foot">','<footer class="foot"><a href="account/">Cadence Plus · $4.99/year</a>'))
-p=out/'app.css'
-p.write_text(p.read_text()+'\n.joinPlus{background:#ffca58;color:#152944!important;border-radius:15px;padding:6px 10px;font-weight:700;font-size:13px}\n')
+# Keep the guarded account build available for isolated QA. Public builds
+# omit its assets and links while the guest preview is open.
+billing_preview = sys.argv[2:] == ["--billing-preview"]
+if billing_preview:
+    p=out/'index.html'
+    p.write_text(p.read_text().replace('<a id="statsBtn"','<a class="joinPlus" href="account/">Plus</a><a id="statsBtn"').replace('<footer class="foot">','<footer class="foot"><a href="account/">Cadence Plus · $4.99/year</a>'))
+    p=out/'app.css'
+    p.write_text(p.read_text()+'\n.joinPlus{background:#ffca58;color:#152944!important;border-radius:15px;padding:6px 10px;font-weight:700;font-size:13px}\n')
 (out/'_headers').write_text((root/'accounts/site/_headers').read_text().replace('/*','/account/*'))
 
 p=out/'lib/config.js'
-p.write_text(p.read_text().replace("COMMERCIAL: false","COMMERCIAL: true").replace('"https://lukebesel.github.io/DCI-Tracker/"','location.origin + "/"').replace('"lukebesel.github.io/DCI-Tracker"','location.host'))
+p.write_text(p.read_text().replace("COMMERCIAL: false","COMMERCIAL: true" if billing_preview else "COMMERCIAL: false").replace('"https://lukebesel.github.io/DCI-Tracker/"','location.origin + "/"').replace('"lukebesel.github.io/DCI-Tracker"','location.host'))
 # Fail the build if template edits silently skip a sales guard.
 client=(account/'account.js').read_text()
 required=('let salesOpen=false;', 'await checkSales();await load();',
@@ -112,3 +116,8 @@ with (out/'_headers').open('a') as headers:
 
 if not (out/'404.html').is_file():
     raise SystemExit('Pages requires a top-level 404.html to prevent SPA fallback')
+
+if not billing_preview:
+    shutil.rmtree(account)
+    account.mkdir()
+    (account/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Cadence</title><meta http-equiv="refresh" content="0;url=../#/community"><a href="../#/community">Open Community</a>')

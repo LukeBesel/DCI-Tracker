@@ -11,6 +11,7 @@
       if (!r.ok) throw new Error(path + " " + r.status);
       return r.json();
     }));
+    if(path==="news.json"||path==="upcoming.json")setTimeout(()=>{if(cache.get(path)===p)cache.delete(path);},55000);
     cache.set(path, p);
     try { return await p; } catch (e) { cache.delete(path); throw e; }
   }
@@ -1141,10 +1142,101 @@
 
   const daysSinceLastScore = rk => window.CadSeasonUtils.daysSinceLastScore(rk, Date.now());
 
-  /* ===== off-season home module: a truthful next-season countdown.
-     Renders only between seasons, and only once a real future show is in the
-     verified upcoming feed. (The "This Day in DCI History" panel is retired
-     for now — its onthisday index is still built, so it can return later.) */
+  // The date key follows the fan's calendar, not the UTC publication date.
+  let archiveIndex;
+  async function dailyHistory(today=new Date()) {
+    if(!archiveIndex)archiveIndex=fetch("onthisday.json").then(r=>{
+      if(!r.ok)throw Error("History unavailable");
+      return r.json();
+    }).catch(e=>{archiveIndex=null;throw e;});
+    const index=await archiveIndex;
+    const key=[today.getMonth()+1,today.getDate()].map(n=>String(n).padStart(2,"0")).join("-");
+    const day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
+    const keys=Object.keys(index).filter(k=>index[k]?.length).sort();
+    if(!keys.length)return null;
+    const month=keys.filter(k=>k.slice(0,2)===key.slice(0,2));
+    const pool=month.length?month:keys;
+    const date=index[key]?.length?key:pool[day%pool.length];
+    const rows=index[date], fact=rows[day%rows.length];
+    return {...fact,date:fact.y+"-"+date,label:date===key?"On this day":month.length?"This month in history":"From the archives"};
+  }
+  async function historyTeaser(host){
+    if(!host||window.CadConfig?.PREVIEW)return;
+    const fact=await dailyHistory().catch(()=>null);
+    if(!host.isConnected)return;
+    host.innerHTML=`<a href="#/history" class="historyLink">
+      ${fact&&corpsHasLogo(fact.c)?corpsLogo(fact.c,32):""}
+      <span><small>${fact?fact.label+" · "+fmtDateY(fact.date):"Drum corps history"}</small>
+      ${fact?esc(fact.c)+" scored "+Number(fact.s).toFixed(3)+" at "+esc(fact.e):"Explore the seasons"}</span>
+      <b aria-hidden="true">→</b></a>`;
+  }
+  async function viewArchive(stale){
+    setNav("history");
+    app.innerHTML='<p class="loading">Opening the archive…</p>';
+    const [meta,fact]=await Promise.all([data("meta.json"),dailyHistory().catch(()=>null)]);
+    if(stale())return;
+    const years=meta.seasons.filter(s=>s.events&&Number.isInteger(s.year)).map(s=>s.year).sort((a,b)=>a-b);
+    const limits=[
+      ["Before 2018",150,"The previous ceiling", "2018-dci-rules-proposal-voting-results"],
+      ["2018",154,"Passed 21–1. A separate proposal for 160 fell short.", "2018-dci-rules-proposal-voting-results"],
+      ["2022",165,"World and Open Class adopted the same limit for DCI’s 50th anniversary.", "directors-meet-in-indy-expand-ensemble-size-limit"]
+    ];
+    app.innerHTML=`<div class="archive">
+      <a href="#/">← Scoreboard</a><h1 class="page">Drum corps history</h1>
+      ${CadHeritage.nav("history")}
+      <div class="archiveCredit">Early results from <a href="https://www.mpamuseum.org/" target="_blank" rel="noopener">MPAM + DCX Museum</a></div>
+      ${fact?`<section class="card historyFeature"><small>${fact.label} · ${fmtDateY(fact.date)}</small>
+        <h2>${esc(fact.c)} · ${Number(fact.s).toFixed(3)}</h2>
+        <p>${esc(fact.e)}${fact.loc?" · "+esc(fact.loc):""}</p>
+        <a href="#/events?y=${fact.y}">See the ${fact.y} season →</a></section>`:""}
+      <section class="card"><div class="guestHeading"><h2>Season explorer</h2><select aria-label="History season">${years.map(y=>`<option>${y}</option>`).join("")}</select></div>
+        <div class="eraNav"><button type="button" aria-label="Previous season">‹</button>
+        <input type="range" min="0" max="${years.length-1}" aria-label="Browse seasons">
+        <button type="button" aria-label="Next season">›</button></div>
+        <div class="eraDetail" aria-live="polite"></div></section>
+      ${CadHeritage.timeline()}
+      <section class="card"><h2>How big could a corps be?</h2>
+        <p>Maximum members allowed under DCI rules.</p>
+        ${limits.map(([year,n,detail,slug])=>`<a class="memberEra" href="https://www.dci.org/news/${slug}/" target="_blank" rel="noopener">
+          <span>${year}</span><i style="width:${100*n/165}%"></i><b>${n}</b>
+          <small>${detail} · DCI</small></a>`).join("")}
+      </section>
+      </div>`;
+    const panel=app.querySelector(".archive"),select=panel.querySelector("select"),slider=panel.querySelector("input");
+    const [prev,next]=panel.querySelectorAll("button"), detail=panel.querySelector(".eraDetail");
+    let revision=0;
+    async function pick(i){
+      const rev=++revision,year=years[i];
+      if(rev>1)history.replaceState(history.state,"","#/history?y="+year);
+      select.value=year;slider.value=i;slider.setAttribute("aria-valuetext",year);
+      prev.disabled=i===0;next.disabled=i===years.length-1;
+      detail.textContent="Loading "+year+"…";
+      try{
+        const events=await data("seasons/"+year+".json");
+        if(stale()||rev!==revision)return;
+        const scores=events.flatMap((e,index)=>e.classes.flatMap(c=>c.results
+          .filter(r=>Number.isFinite(r.score)).map(r=>({...r,e,index}))));
+        const best=scores.reduce((top,r)=>!top||r.score>top.score?r:top,null);
+        const shows=events.filter(e=>e.source==="dcx"&&/^https:\/\/www\.dcxmuseum\.org\/index\.cfm\?/.test(e.url));
+        detail.innerHTML=`<p><b>${events.length}</b> shows · <b>${new Set(scores.map(r=>r.corps)).size}</b> scored ensembles in this archive</p>
+          ${best?`<small>Highest recorded score · All classes</small><h2>${esc(best.corps)} · ${best.score.toFixed(3)}</h2>
+          <a href="#/event/${year}/${best.index}">${esc(best.e.name)} →</a>`:""}
+          <p><a href="#/events?y=${year}">All ${year} shows →</a></p>
+          <div class="heritageMore">
+            ${CadUniforms.hasYear(year)?`<a href="#/uniforms?q=${year}">${year} uniforms →</a>`:""}
+            ${CadHeritage.hasYear(year)?`<a href="#/honors?q=${year}">${year} inductees →</a>`:""}
+          </div>
+          ${shows.length?`<details><summary>Original DCX records (${shows.length})</summary><div class="guestList">${shows.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.date_display||e.date)} · ${esc(e.name)}</a>`).join("")}</div></details>`:""}`;
+      }catch{if(rev===revision)detail.textContent="This season is unavailable. Try another year.";}
+    }
+    prev.onclick=()=>pick(+slider.value-1);next.onclick=()=>pick(+slider.value+1);
+    select.onchange=()=>pick(years.indexOf(+select.value));
+    slider.oninput=()=>{select.value=years[+slider.value];slider.setAttribute("aria-valuetext",select.value);};
+    slider.onchange=()=>pick(+slider.value);
+    const remembered=+new URLSearchParams(location.hash.split("?")[1]).get("y");
+    await pick(Math.max(0,years.indexOf(years.includes(remembered)?remembered:fact?.y)));
+  }
+
   async function renderOffseasonHome(mount, rk) {
     if (!mount) return;
     if (daysSinceLastScore(rk) <= 7) { mount.innerHTML = ""; return; }
@@ -1389,6 +1481,7 @@
           <h2 id="trendTitle">Season Progression <span class="sub" id="trendSub">score by date · top 12</span></h2>
           <div class="filters" style="margin:2px 0 8px"><div id="trendCorpsSel"></div><button class="tab" id="trendReset" hidden>Top 12</button><button class="tab" id="trendShare" title="Share this progression as an image">${SHARE_SVG} Share</button></div>
           <div class="chartwrap" id="trendChart"></div>
+          <div id="dailyFact"></div>
         </div>
         ${isCurrent ? '<div id="followMount"></div>' : ""}
         <div class="card rk-stand">
@@ -1401,6 +1494,7 @@
       ${isCurrent ? '<div id="offSznMount"></div>' : ""}`;
 
     pickYear();
+    historyTeaser(document.getElementById("dailyFact"));
     if (isCurrent) {
       renderFollowStrip(document.getElementById("followMount"), rk); // async, never blocks the board
       renderOffseasonHome(document.getElementById("offSznMount"), rk);
@@ -1604,6 +1698,8 @@
         ? g.items.filter(i => !i.sub).map(i => modeItemHtml(i, here)).join("") +
           `<div class="modesub">${g.items.filter(i => i.sub).map(i => modeItemHtml(i, here)).join("")}</div>`
         : g.items.map(i => modeItemHtml(i, here)).join(""))).join("") +
+      '<a class="modeitem" href="#/history" role="menuitem"><span class="mi-mark" aria-hidden="true">◷</span><span class="mi-txt">History<small>Timeline and Halls of Fame</small></span></a>' +
+      '<a class="modeitem" href="#/uniforms" role="menuitem"><span class="mi-mark" aria-hidden="true">◇</span><span class="mi-txt">Uniforms<small>Corps, bands and guards</small></span></a>' +
       '<a class="modeitem" href="#/settings" role="menuitem"><span class="mi-mark" aria-hidden="true">⚙</span><span class="mi-txt">Settings<small>Appearance, favorites and alerts</small></span></a>';
   }
   function modeItemHtml(m, here) {
@@ -1820,7 +1916,7 @@
             <span class="kicker" style="white-space:nowrap">${esc(ev.date_display || ev.date || "")}</span>
           </div>
           <div class="evdone">${groups.length} ${groups.length === 1 ? "class" : "classes"} · ${units} units${
-            ev.recap_url ? ` · <a href="#/wgi/captions${wgiQS(ctx)}">Plus · Judge sheets →</a>` : ""}</div>
+            ev.recap_url ? ` · <a href="#/wgi/captions${wgiQS(ctx)}">Judge sheets →</a>` : ""}</div>
           ${groups.map(g => `<div style="margin-top:8px">
             <div class="evdone" style="font-weight:700;color:var(--text-primary)">${esc(g.class)}</div>
             <div class="tscroll"><table class="t"><tbody>${(g.results || []).map((r, i) => `<tr>
@@ -1913,6 +2009,7 @@
     app.innerHTML = `
       <div class="crumbs"><a href="#/wgi/units${wgiQS(ctx)}">WGI ${esc(division)} Units</a> / ${esc(name)}</div>
       <h1 class="page">${yearPickerHtml(year)} ${esc(name)}</h1>
+      <section class="threadCard card" id="unitLooks"></section>
       <div class="card">
         <div class="evdone">${esc(perfs[perfs.length - 1].cls)} · ${perfs.length} ${perfs.length === 1 ? "show" : "shows"} in ${year}
           · season best <b>${score3(best.score)}</b> at ${esc(best.event)}</div>
@@ -1925,6 +2022,8 @@
           <td class="num">${p.place ?? "—"}</td>
           <td class="num score">${score3(p.score)}</td></tr>`).join("")}</tbody></table></div>
       </div>`;
+    const looks=document.getElementById("unitLooks");
+    if(division==="Color Guard")CadUniforms.profile(looks,name,true);else looks.remove();
     wireYearPicker(years, year, y => { location.hash = `#/wgi/unit/${encodeURIComponent(slug)}?y=${y}&d=${encodeURIComponent(division)}`; });
   }
 
@@ -2577,6 +2676,7 @@
           <button id="corpFav" class="ch-btn${FAVS.has(detail.name) ? " on" : ""}">${favLabel()}</button>
           <button id="corpCard" class="ch-btn" title="Share this corps' season card">${SHARE_SVG} Share</button>
         </div>
+        <section class="threadCard card" id="corpsLooks"></section>
       </div>`;
     // profile card: who this corps is, straight from Wikipedia
     const factRow = (label, v) => v ? `<span><b>${label}</b> ${esc(v)}</span>` : "";
@@ -2621,6 +2721,7 @@
       </div>
       ${profHtml ? `<div class="corps-prof" style="margin-top:14px">${profHtml}</div>` : ""}`;
 
+    CadUniforms.profile(document.getElementById("corpsLooks"),detail.name);
     // hero action buttons — favorite (in-place rank), share, and season card
     const fb = document.getElementById("corpFav");
     if (fb) fb.onclick = () => {
@@ -3088,6 +3189,7 @@
      newer than the last visit get a NEW pill — the in-app "notification". */
   function renderNews(mountEl, news) {
     if (!mountEl) return;
+    if(news)mountEl.dataset.newsStamp=news.updated||"";
     // The presentation the owner chose and asked to keep: an always-open
     // "Latest from DCI" card — photo rail of headlines, then a short
     // "Auditions & camps" list. What CHANGED underneath is the honesty of
@@ -3099,11 +3201,9 @@
     const articles = ((news && news.articles) || []).filter(a => !/corps-news-and-announcements/.test(a.url));
     if (!items.length && !articles.length) { mountEl.innerHTML = ""; return; }
     const allNews = (news && news.source && news.source.url) || "https://www.dci.org/news";
-    // the rail is a PHOTO rail: an article with no picture doesn't belong in
-    // it (it still lists on #/news) — and one whose picture 404s drops its
-    // whole card rather than degrading into a lone text tile
-    const cards = articles.filter(a => a.image).slice(0, 8).map(a => h`<a class="newsart" href="${encodeURI(a.url)}" target="_blank" rel="noopener">
-        <img src="${encodeURI(a.image)}" alt="" loading="lazy" onerror="this.closest('.newsart').remove()">
+    // Keep new headlines even when the publisher omits the photo.
+    const cards = articles.slice(0, 8).map(a => h`<a class="newsart" href="${encodeURI(a.url)}" target="_blank" rel="noopener">
+        ${a.image ? `<img src="${encodeURI(a.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
         <span class="newsart-in"><time>${esc(fmtDate(a.date))}</time><b>${esc(a.title)}</b></span>
       </a>`).join("");
     // starred corps' announcements first, newest first within that
@@ -3132,14 +3232,25 @@
   /* The full news page (#/news): every headline and every per-corps
      announcement, browsed inside the app. Individual stories still open on
      DCI.org — the articles are theirs — but the index never leaves Cadence. */
+  async function refreshHeadlines(){
+    const mount=app.querySelector("[data-news-stamp]");
+    if(document.hidden||!mount)return;
+    const news=await data("news.json").catch(()=>null);
+    if(!mount.isConnected||!news?.updated||news.updated<=mount.dataset.newsStamp)return;
+    if(mount.id==="newsMount")renderNews(mount,news);
+    else if(location.hash==="#/news")viewNews();
+  }
+  setInterval(refreshHeadlines,60000);
+  document.addEventListener("visibilitychange",refreshHeadlines);
   async function viewNews() {
     setNav("events");
     let news = null;
     try { news = await data("news.json"); } catch (e) {}
+    if(location.hash!=="#/news")return;
     const articles = ((news && news.articles) || []).filter(a => !/corps-news-and-announcements/.test(a.url));
     const items = (news && news.items) || [];
     if (!articles.length && !items.length) {
-      app.innerHTML = `<h1 class="page">News</h1>
+      app.innerHTML = `<h1 class="page" data-news-stamp="${esc(news?.updated||'')}">News</h1>
         <div class="card"><div class="empty">No news yet — check back soon.</div></div>`;
       return;
     }
@@ -3162,7 +3273,7 @@
         </div>
       </div>`).join("");
     app.innerHTML = `
-      <h1 class="page">News</h1>
+      <h1 class="page" data-news-stamp="${esc(news?.updated||'')}">News</h1>
       ${cards ? `<div class="card" style="margin-bottom:14px"><h2>Headlines</h2>
         <div class="newsgrid">${cards}</div></div>` : ""}
       ${anns ? `<div class="card"><h2>Corps announcements <span class="kicker">${items.length}</span></h2>
@@ -5186,7 +5297,7 @@
       <div class="card cardgap">
         <h2>Privacy</h2>
         <p class="abouttxt">You can browse overall scores without an account. Community profiles and main feed posts are visible to signed-in members by default. Change profile visibility in Community → Account → Edit profile.</p>
-        <p class="abouttxt">Read the <a href="privacy/">Cadence Privacy Policy</a> for Google sign-in, storage, alerts, billing and account deletion.</p>
+        <p class="abouttxt">Read the <a href="privacy/">Cadence Privacy Policy</a> for Google sign-in, storage, alerts and account deletion.</p>
         <p class="abouttxt">External links (venue pages, news articles, GitHub) lead to third-party
           sites with their own policies. The "Ask Cadence" assistant is currently unavailable.</p>
       </div>
@@ -5220,6 +5331,9 @@
     [/^#\/corps$/, (m, st) => viewCorpsPage(null, st)],
     [/^#\/corps\/([a-z0-9-]+)$/, (m, st) => viewCorpsPage(m[1], st)],
     [/^#\/events(?:\?(.*))?$/, (m, st) => viewEvents(m[1], st)],
+    [/^#\/uniforms(?:\?(.*))?$/, m=>{setNav("history");CadUniforms.browse(app,m[1]);}],
+    [/^#\/honors(?:\?(.*))?$/, m=>{setNav("history");CadHeritage.honors(app,m[1]);}],
+    [/^#\/history(?:\?y=\d{4})?$/, (_,st)=>viewArchive(st)],
     [/^#\/news$/, viewNews],
     [/^#\/predictions$/, viewPredictions],
     [/^#\/(?:seasons|champions)$/, viewSeasons],
@@ -5275,6 +5389,59 @@
   const _replaceState = history.replaceState.bind(history);
   history.replaceState = (s, t, url) => { _replaceState(s, t, url); rememberSpot(); };
 
+  // The guest directory reads only the public schedule, never a private report.
+  async function recapDirectory(host) {
+    const wgi = location.hash.startsWith("#/wgi/");
+    const prefix = wgi ? "wgi/" : "";
+    const q = new URLSearchParams(location.hash.split("?")[1]);
+    const division = wgi ? q.get("d") : null;
+    const meta = await data(prefix+"meta.json");
+    if (!host.isConnected) return;
+    const years = meta.seasons.filter(s=>s.events && (!division || s.divisions?.includes(division)))
+      .map(s=>s.year).filter(y=>Number.isInteger(y) && (wgi || y>=2013)).sort((a,b)=>b-a);
+    host.innerHTML = '<div class="guestHeading"><h2>'+esc(division ? "WGI "+division : wgi ? "WGI" : "DCI")+' captions</h2>'+
+      '<select aria-label="Recap season">'+years.map(y=>'<option>'+y+'</option>').join("")+'</select></div>'+
+      '<input type="search" placeholder="Find a show or ensemble" aria-label="Find a show or ensemble">'+
+      '<div class="guestList" aria-live="polite"></div>';
+    const year = host.querySelector("select"), search = host.querySelector("input"), list = host.querySelector(".guestList");
+    const requested = +(q.get("y")||q.get("year"));
+    if(years.includes(requested))year.value=requested;
+    let shows=[];
+    function draw(){
+      const term=search.value.trim().toLowerCase();
+      const rows=shows.filter(s=>s.key.includes(term));
+      list.replaceChildren();
+      if(!rows.length)list.textContent=term?"No matching recaps.":"No published recap links for this season.";
+      for(const {event,link} of rows){
+        const a=document.createElement("a");
+        a.href=link.href;a.target="_blank";a.rel="noopener noreferrer";
+        const detail=document.createElement("small");
+        detail.textContent=[event.date_display||event.date,event.location,link.hostname==="recaps.competitionsuite.com"?"CompetitionSuite ↗":"DCI ↗"].filter(Boolean).join(" · ");
+        a.append(event.name,detail);list.append(a);
+      }
+    }
+    async function load(){
+      const y=year.value;
+      shows=[];list.textContent="Finding recaps…";search.disabled=true;
+      if(!y){draw();return;}
+      try{
+        const events=await data(prefix+"seasons/"+y+".json");
+        if(!host.isConnected||year.value!==y)return;
+        for(const event of [...events].reverse()){
+          let link;
+          try{link=new URL(event.recap_url);}catch{continue;}
+          if(!["https://www.dci.org","https://dci.org","https://recaps.competitionsuite.com","https://www.wgi.org"].includes(link.origin))continue;
+          const groups=(event.classes||[]).filter(g=>!division||g.division===division);
+          if(division&&!groups.length)continue;
+          const names=groups.flatMap(g=>(g.results||[]).map(r=>r.corps));
+          shows.push({event,link,key:[event.name,event.location,...names].join(" ").toLowerCase()});
+        }
+        search.disabled=false;draw();
+      }catch{if(year.value===y)list.textContent="Couldn’t load this season. Try another year or reload.";}
+    }
+    year.onchange=load;search.oninput=draw;
+    await load();
+  }
   async function route() {
     const gen = ++navGen;
     const stale = () => gen !== navGen;
@@ -5282,7 +5449,7 @@
     showMemberData=false;
     document.getElementById("statsBtn").hidden=true;
     rememberSpot();
-    window.scrollTo(0, 0);
+    window.scrollTo({top:0,left:0,behavior:"instant"});
     if (/^#\/(?:wgi\/)?(?:captions|judges|breakdown)(?:\?|$)/.test(hashv)) {
       setNav("captions");
       app.innerHTML = '<div class="loading">Opening reports…</div>';
@@ -5290,7 +5457,18 @@
       if (stale()) return;
       showMemberData=access?.active===true && access.member===true;
       if (!access?.active) {
-        if (!sessionStorage.getItem("cad-session")) return window.communityView(app);
+        if (!sessionStorage.getItem("cad-session")) {
+          await window.communityView(app);
+          if(stale())return;
+          const host=app.querySelector(".guestPreview");
+          if(host)await recapDirectory(host).catch(()=>{host.textContent="Recaps unavailable. Please reload.";});
+          return;
+        }
+        if(!window.CadConfig?.COMMERCIAL){
+          app.innerHTML='<section class="card guestPreview plusGate"></section>';
+          await recapDirectory(app.firstElementChild).catch(()=>{if(!stale())app.textContent="Recaps unavailable. Please reload.";});
+          return;
+        }
         app.innerHTML = window.CadPlus.card(); return;
       }
     }

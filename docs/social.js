@@ -35,7 +35,9 @@ window.boaView=async(app,view,requested,stale)=>{
   if(bands){
    for(const name of names.filter(n=>match(n)&&(!followingOnly||board.follows(n,"BOA")))){
     const entries=all.filter(r=>r.corps===name).sort((a,b)=>b.event.date.localeCompare(a.event.date));
-    cards.push('<details class="card"><summary><span class="teamLine">'+board.icon(name,"BOA")+escape(name)+' · '+entries.length+(entries.length===1?' final':' finals')+'</span></summary>'+board.star(name,'BOA')+'<p>Best finals score · '+Math.max(...entries.map(r=>r.score)).toFixed(3)+'</p>'+entries.map(r=>score(r.event.date+' · #'+r.place+' · '+r.event.name,r.score)).join("")+'</details>');
+    const guardSchool=["Avon H.S., IN","Center Grove H.S., IN","Tarpon Springs H.S., FL","Wylie H.S., TX"].includes(name)?name.split(" H.S.")[0]:"";
+    const archive=guardSchool?'<p><a href="#/uniforms?type=Guard&q='+encodeURIComponent(guardSchool+" HS")+'">Winter guard uniforms →</a></p>':'';
+    cards.push('<details class="card"><summary><span class="teamLine">'+board.icon(name,"BOA")+escape(name)+' · '+entries.length+(entries.length===1?' final':' finals')+'</span></summary>'+board.star(name,'BOA')+archive+'<p>Best finals score · '+Math.max(...entries.map(r=>r.score)).toFixed(3)+'</p>'+entries.map(r=>score(r.event.date+' · #'+r.place+' · '+r.event.name,r.score)).join("")+'</details>');
    }
   }else for(const e of shows?schedule:results){
    const list=shows?[]:ranked(e),info=[e.name,e.site,e.location,...(e.lineup||[])].join(" ");
@@ -189,6 +191,33 @@ async function pickShow(form,choose){
  if(!shows.size)status.textContent="Shows unavailable. Close to post without a show.";
  else if(loads.some(x=>x.status==="rejected"))status.textContent="Some schedules are unavailable.";
 }
+ // A visitor can try the feed without creating a member or writing to storage.
+ function guestFeed(host){
+  host.innerHTML='<div class="guestHeading"><h2>Community</h2><strong>Test mode</strong></div>'+
+   '<p>Sample feed · Nothing here is published. Leaving clears your posts and reactions.</p>'+
+   '<form class="guestComposer"><input required maxlength="500" aria-label="Try a post" placeholder="Try a post…"><button>Post</button></form>'+
+   '<div class="guestPosts" aria-live="polite"></div>';
+  const feed=host.querySelector(".guestPosts");
+  function add(author,text){
+   const card=document.createElement("article");card.className="card";
+   const by=document.createElement("strong"),body=document.createElement("p"),like=document.createElement("button");
+   by.textContent=author;body.textContent=text;
+   like.type="button";like.textContent="♡ Like";like.setAttribute("aria-pressed","false");
+   like.onclick=()=>{
+    const on=like.getAttribute("aria-pressed")!=="true";
+    like.setAttribute("aria-pressed",String(on));like.textContent=on?"♥ Liked":"♡ Like";
+   };
+   card.append(by,body,like);feed.prepend(card);
+  }
+  add("WGI After Hours","Which indoor show would you love to see from the front row?");
+  add("BOA Band Room","What’s one tradition your band keeps on finals night?");
+  add("DCI Tour Talk","What was your first live show? Tell us the moment that got you hooked.");
+  host.querySelector("form").onsubmit=e=>{
+   e.preventDefault();const input=host.querySelector("input");
+   if(input.value.trim())add("You · Test post",input.value.trim());
+   input.value="";
+  };
+ }
 window.communityView=async app=>{
  const token=sessionStorage.getItem("cad-session");
  const page=document.createElement("div");page.className="social stream";app.replaceChildren(page);
@@ -269,9 +298,22 @@ window.communityView=async app=>{
   }
   if(location.hash.includes("?post="))form.querySelector("h2").textContent="Sign in to see this post";
   page.replaceChildren($("notice"),form);
+  if(!location.hash.includes("?post=")){
+   const preview=document.createElement("section");
+   preview.className="guestPreview";
+   const login=document.createElement("button");
+   login.type="button";login.className="guestLogin";login.textContent="Sign in";
+   login.onclick=()=>form.scrollIntoView({block:"center"});
+   page.prepend(login,preview);
+   if(location.hash.startsWith("#/community"))guestFeed(preview);
+   else form.querySelector("h2").textContent="Sign in for in-app reports";
+  }
   form.hidden=false;window.CadAuth.mount(form);return;
  }
  page.classList.add("signedFeed");
+ const beta=document.createElement("small");beta.className="communityBeta";
+ beta.textContent="Community beta · Signed in · Posts are shared";
+ page.prepend(beta);
  const composer=$("postVideo"),toggle=$("postBtn");
  const shell=document.createElement("dialog");
  shell.className="postShell";shell.setAttribute("aria-label","New post");

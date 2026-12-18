@@ -22,7 +22,9 @@
       catch { return false; }
     },
     card() {
-      if(!sessionStorage.getItem("cad-session"))return '<section class="card cardgap plusGate"><a class="tab on" href="#/captions">Sign in for captions</a></section>';
+      if(!window.CadConfig?.COMMERCIAL){
+        return '<section class="card cardgap plusGate"><h2>Caption scores</h2><p>Browse show recaps by season and ensemble.</p><a class="tab on" href="#/'+(location.hash.startsWith("#/wgi")?"wgi/":"")+'captions">Browse recaps</a></section>';
+      }
       const account = window.CadConfig?.COMMERCIAL && !window.Capacitor?.isNativePlatform?.();
       return '<section class="card cardgap plusGate"><div class="kicker">CADENCE PLUS</div>'+
         '<h2>Caption scores and judge sheets</h2>'+
