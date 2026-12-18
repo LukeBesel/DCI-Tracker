@@ -67,7 +67,7 @@ const assert=require("node:assert/strict");
   assert.equal(await p.innerText(".postHead strong"),"Alex Rivera");await p.getByText("Replies · 0").click();
   assert.equal(await p.locator('.replies [name=name]').count(),0);
   await p.setInputFiles(".replies input[type=file]",photo);await p.waitForSelector(".replies .uploadPreview img");await p.click(".replies form > button");
-  await p.waitForSelector(".replies img");assert.equal(photos,2);assert.equal(reply.body,"");assert.equal(reply.nickname,"Alex Rivera");
+  await p.waitForSelector(".replies img.sharedPhoto");assert.equal(photos,2);assert.equal(reply.body,"");assert.equal(reply.nickname,"Alex Rivera");
   const dimensions=await p.evaluate(async()=>{
    const canvas=document.createElement("canvas");canvas.width=4800;canvas.height=3200;
    const source=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
