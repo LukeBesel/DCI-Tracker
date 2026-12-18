@@ -6,7 +6,7 @@ const {start}=require("./serve");
  const base="http://127.0.0.1:"+port;
  const browser=await chromium.launch({executablePath:process.env.PW_EXECUTABLE});
  try{
-  for(const width of [360,1280]){
+  for(const width of [320,360,390,1280]){
    const p=await browser.newPage({viewport:{width,height:800},serviceWorkers:"block"});
    p.setDefaultTimeout(8500);
    const errors=[],privateReads=[];
@@ -106,15 +106,28 @@ const {start}=require("./serve");
    await p.waitForSelector(".threadGrid article");
    assert.match(await p.innerText(".threadGrid"),/Avon HS World Winter Guard/);await clean();
    await p.goto(base+"/#/community");
+   await p.waitForSelector(".guestComposer");
+   assert.doesNotMatch(await p.innerText("#app"),/sign in/i);
+   await p.fill(".guestComposer input","draft");
+   await p.click(".guestAccount");await p.waitForSelector("#signin");
+   await p.keyboard.press("Escape");
+   assert.equal(await p.inputValue(".guestComposer input"),"draft");
+   assert.ok(await p.locator(".guestComposer button").evaluate(b=>b.offsetHeight<=48));
    await p.fill(".guestComposer input","<b>guest</b>");await p.click(".guestComposer button");
    assert.equal(await p.innerText(".guestPosts article:first-child p"),"<b>guest</b>");
    await p.click(".guestPosts article:first-child button");
    await p.waitForSelector('.guestPosts [aria-pressed="true"]');await clean();
    await p.goto(base+"/#/captions?y=2026");
    await p.waitForSelector('.guestList a[href^="https://www.dci.org/"]');
-   await p.fill('.guestPreview input',"Bluecoats");assert.ok(await p.locator(".guestList a").count());await clean();
+   assert.doesNotMatch(await p.innerText("#app"),/sign in/i);
+   await p.fill(".guestPreview input","Bluecoats");
+   await p.click(".guestAccount");await p.waitForSelector("#signin");
+   await p.click(".guestAccount");assert.equal(await p.inputValue(".guestPreview input"),"Bluecoats");
+   assert.equal(await p.locator(".publicRecaps").evaluate(el=>getComputedStyle(el).maxHeight),"none");
+   assert.ok(await p.locator(".guestList a").count());await clean();
    await p.goto(base+"/#/wgi/captions?d=Percussion");
    await p.waitForSelector('.guestList a[href^="https://recaps.competitionsuite.com/"]');await clean();
+   assert.doesNotMatch(await p.innerText("#app"),/sign in/i);
    await p.goto(base+"/#/community");await p.waitForSelector(".guestComposer");
    assert.doesNotMatch(await p.innerText(".guestPosts"),/<b>guest/);
    assert.deepEqual(privateReads,[]);assert.deepEqual(errors,[]);

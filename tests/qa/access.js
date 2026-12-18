@@ -16,7 +16,7 @@ const assert=require("node:assert/strict");
     return r.abort();
   });
   await p.goto(base+"/index.html#/captions");
-  await p.waitForSelector("#signin");
+  await p.waitForSelector(".guestList a");assert.ok(await p.isHidden("#signin"));
   assert.equal(denied,0);
   assert.equal(await p.evaluate(()=>CadTheme.mode()),"auto");
   await p.evaluate(()=>sessionStorage.setItem("cad-session","expired"));

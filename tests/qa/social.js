@@ -12,7 +12,7 @@ const assert=require("node:assert/strict");
  await p.waitForSelector("#boaRows article");assert.match(await p.innerText("#boaRows"),/Avon H.S./);
  await p.click('#nav [data-route="events"]');await p.waitForSelector("#findBand");
  await p.waitForSelector("text=2027 schedule");await p.fill("#findBand","Obetz");assert.equal(await p.locator("#boaRows article").count(),1);
- await p.click('#nav [data-route="community"]');await p.waitForSelector("#signin");
+ await p.click('#nav [data-route="community"]');await p.waitForSelector(".guestComposer");assert.ok(await p.isHidden("#signin"));
  assert.equal(await p.locator("#feed,#postBtn,#filters").count(),0);
  assert.equal(await p.locator("#statsBtn:visible,#updated:visible,#mapBtn:visible").count(),0);
  await p.click('#nav [data-route="rankings"]');

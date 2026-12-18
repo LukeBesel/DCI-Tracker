@@ -5407,10 +5407,10 @@
     if (!host.isConnected) return;
     const years = meta.seasons.filter(s=>s.events && (!division || s.divisions?.includes(division)))
       .map(s=>s.year).filter(y=>Number.isInteger(y) && (wgi || y>=2013)).sort((a,b)=>b-a);
-    host.innerHTML = '<div class="guestHeading"><h2>'+esc(division ? "WGI "+division : wgi ? "WGI" : "DCI")+' captions</h2>'+
+    host.innerHTML = '<div class="guestHeading"><h2>Show recaps</h2>'+
       '<select aria-label="Recap season">'+years.map(y=>'<option>'+y+'</option>').join("")+'</select></div>'+
       '<input type="search" placeholder="Find a show or ensemble" aria-label="Find a show or ensemble">'+
-      '<div class="guestList" aria-live="polite"></div>';
+      '<div class="guestList publicRecaps" aria-live="polite"></div>';
     const year = host.querySelector("select"), search = host.querySelector("input"), list = host.querySelector(".guestList");
     const requested = +(q.get("y")||q.get("year"));
     if(years.includes(requested))year.value=requested;
@@ -5423,9 +5423,19 @@
       for(const {event,link} of rows){
         const a=document.createElement("a");
         a.href=link.href;a.target="_blank";a.rel="noopener noreferrer";
-        const detail=document.createElement("small");
-        detail.textContent=[event.date_display||event.date,event.location,link.hostname==="recaps.competitionsuite.com"?"CompetitionSuite ↗":"DCI ↗"].filter(Boolean).join(" · ");
-        a.append(event.name,detail);list.append(a);
+        const label=document.createElement("span"),detail=document.createElement("small");
+        const source=link.hostname==="recaps.competitionsuite.com"?"CompetitionSuite":link.hostname.endsWith("wgi.org")?"WGI":"DCI";
+        const date=document.createElement("time");
+        if(/^\d{4}-\d{2}-\d{2}$/.test(event.date)){
+          date.dateTime=event.date;
+          date.textContent=fmtDate(event.date).replace(" ","\n");
+          date.setAttribute("aria-label",fmtDateY(event.date));
+        }else date.textContent=event.date_display||event.date||year.value;
+        detail.textContent=[event.location,source].filter(Boolean).join(" · ");
+        label.append(event.name,detail);
+        a.append(date,label);
+        a.insertAdjacentHTML("beforeend",'<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
+        list.append(a);
       }
     }
     async function load(){

@@ -42,7 +42,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   });
   let p=await ctx.newPage();
   const target=base+"/#/captions?year=2026";
-  await p.goto(target);await p.waitForSelector("#signin");
+  await p.goto(target);await p.click(".guestAccount");await p.waitForSelector("#signin");
   assert.equal(await p.isVisible("#statsBtn"),false);
   if(native){
    await p.fill("#mail","fixture@example.org");await p.click("#signin [type=submit]");
@@ -61,7 +61,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   await p.goto(base+"/#/");await p.waitForSelector("#statsBtn",{state:"hidden"});
   await p.goto(base+"/#/wgi/captions");await p.waitForSelector("#statsBtn");
   await p.evaluate(()=>window.cadSignOut().catch(()=>{})).catch(()=>{});
-  await p.waitForSelector("#signin");
+  await p.waitForSelector(".guestAccount");assert.ok(await p.isHidden("#signin"));
   assert.equal(await p.evaluate(()=>localStorage.getItem("cad-refresh:/")||sessionStorage.getItem("cad-session")),null);
   await ctx.close();
   console.log(native?"Native code, restore and logout passed":"Android standalone OAuth, lost tab storage and return passed");

@@ -194,8 +194,8 @@ async function pickShow(form,choose){
  // A visitor can try the feed without creating a member or writing to storage.
  function guestFeed(host){
   host.innerHTML='<div class="guestHeading"><h2>Community</h2><strong>Test mode</strong></div>'+
-   '<p>Sample feed · Nothing here is published. Leaving clears your posts and reactions.</p>'+
-   '<form class="guestComposer"><input required maxlength="500" aria-label="Try a post" placeholder="Try a post…"><button>Post</button></form>'+
+   '<p>Try a post or like. Only you see it until you leave.</p>'+
+   '<form class="guestComposer"><input required maxlength="500" aria-label="Try a post" placeholder="What’s on your mind?"><button>Post</button></form>'+
    '<div class="guestPosts" aria-live="polite"></div>';
   const feed=host.querySelector(".guestPosts");
   function add(author,text){
@@ -302,11 +302,25 @@ window.communityView=async app=>{
    const preview=document.createElement("section");
    preview.className="guestPreview";
    const login=document.createElement("button");
-   login.type="button";login.className="guestLogin";login.textContent="Sign in";
-   login.onclick=()=>form.scrollIntoView({block:"center"});
+   login.type="button";login.className="guestAccount";
+   login.setAttribute("aria-label","Account");login.title="Account";
+   login.setAttribute("aria-controls","signin");login.setAttribute("aria-expanded","false");
+   login.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>';
+   login.onclick=()=>{
+    const open=form.hidden;
+    form.hidden=!open;preview.hidden=open;
+    login.setAttribute("aria-expanded",String(open));
+    login.title=open?"Close Account":"Account";login.setAttribute("aria-label",login.title);
+    if(open){
+     if(!form.querySelector(".authPrivacy"))window.CadAuth.mount(form);
+     form.querySelector("h2").tabIndex=-1;form.querySelector("h2").focus();
+    }else login.focus();
+   };
+   page.addEventListener("keydown",e=>{if(e.key==="Escape"&&!form.hidden)login.click();});
    page.prepend(login,preview);
    if(location.hash.startsWith("#/community"))guestFeed(preview);
    else form.querySelector("h2").textContent="Sign in for in-app reports";
+   return;
   }
   form.hidden=false;window.CadAuth.mount(form);return;
  }

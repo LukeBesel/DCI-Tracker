@@ -45,7 +45,7 @@ const {createHash}=require("node:crypto");
     }
     return ok([]);
    });
-   await p.goto(origin+"/#/community");
+   await p.goto(origin+"/#/community");await p.click(".guestAccount");
    if(provider==="email"){
     await p.fill("#mail","test@example.invalid");await p.click('#signin [type="submit"]');
     await p.fill("#otp","123456");await p.click('#signin [type="submit"]');

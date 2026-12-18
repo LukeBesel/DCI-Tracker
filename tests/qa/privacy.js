@@ -71,6 +71,7 @@ const path = require("node:path");
     assert.equal(await p.locator('a[href*="suggestion"]').count(),0);
     for (const [route, selector] of routes) {
       await p.goto(origin + route);
+      if(selector==="#signin a")await p.click(".guestAccount");
       const link = p.locator(selector + '[href$="privacy/"]');
       await link.waitFor({state:"visible"});
       assert.equal(await link.evaluate(a => a.href), origin + "/privacy/");
