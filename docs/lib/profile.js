@@ -6,7 +6,7 @@ window.CadProfile=async function(root,settings=false){
   const res=await fetch("https://ggnjvgvtzmqqmzljpydp.supabase.co/rest/v1/rpc/display_profile",{
    method:"POST",cache:"no-store",body:JSON.stringify({proposed}),
    headers:{"Content-Type":"application/json",apikey:"sb_publishable_NWckeo2X0NXzmofvUM8kJw_XInASIgr",Authorization:"Bearer "+token}});
-  if(res.status===401){sessionStorage.removeItem("cad-session");location.reload();throw Error("Please sign in again.");}
+  if(res.status===401){CadAuth.clear();location.reload();throw Error("Please sign in again.");}
   if(res.status===409)throw Error("That name is taken. Try another.");
   if(!res.ok)throw Error(proposed?"Choose another name. Avoid profanity, reserved names and impersonation.":"Couldn’t load your display name. Please reload.");
   const result=await res.json();

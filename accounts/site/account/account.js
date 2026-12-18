@@ -7,7 +7,7 @@ async function request(path,body,method=body?"POST":"GET",extra={}){
   const headers={apikey,"Content-Type":"application/json",...extra};
   if(token)headers.Authorization="Bearer "+token;
   const res=await fetch(base+path,{method,headers,cache:"no-store",body:body?JSON.stringify(body):undefined});
-  if(res.status===401){sessionStorage.removeItem("cad-session");location.reload();throw Error("Sign in again.");}
+  if(res.status===401){CadAuth.clear();location.reload();throw Error("Sign in again.");}
   if(!res.ok)throw Error(res.status===503?"Checkout is not configured. No charge was made.":res.status===409?"Account changed. Reload before trying again.":"Request failed. Check your code, access or connection and try again.");
   return res.status===204?null:res.json();
 }
@@ -29,7 +29,7 @@ el("check").onsubmit=e=>{
  e.preventDefault();
  run(async()=>{
   const data=await request("/auth/v1/verify",{type:"email",email:el("email").value.trim(),token:el("code").value.trim()});
-  sessionStorage.setItem("cad-session",data.access_token);location.reload();
+  await CadAuth.save(data);location.reload();
  });
 };
 const billing=action=>request("/functions/v1/cadence-billing-test",{action});
@@ -39,7 +39,7 @@ for(const action of ["checkout","portal"])el(action).onclick=()=>run(async()=>{
  location.assign(url);
 });
 el("logout").onclick=()=>run(async()=>{
- try{await request("/auth/v1/logout",null,"POST");}finally{sessionStorage.removeItem("cad-session");location.reload();}
+ try{await request("/auth/v1/logout",null,"POST");}finally{CadAuth.clear();location.reload();}
 });
 const table="/rest/v1/season_plans";
 async function load(){

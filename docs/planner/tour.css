@@ -181,3 +181,8 @@ footer .row:first-child{gap:4px;margin-bottom:0}
 @media(max-height:510px){#chooser:has(#search:focus) :is(#divisions,#classNote,h2){display:none}#chooser:has(#search:focus) .row{margin-right:34px}}
 #chooser .close{position:absolute;right:8px;top:6px;width:40px;min-width:40px;min-height:40px;background:transparent}
 #chooser h2{min-height:30px}
+#play{flex:0 0 46px;display:grid;place-items:center;padding:0;aspect-ratio:1;touch-action:manipulation}
+#play svg{display:block;pointer-events:none}
+#play:not(.playing) .pauseIcon,#play.playing .startIcon,.tour-marker[hidden]{display:none!important}
+#map .pin.stack{display:flex;align-items:center;border-radius:99px;background:#fff;padding:2px;box-shadow:0 1px 6px #14284452}
+#map .pin.stack .extra{display:grid;place-items:center;min-width:23px;height:20px;padding:0 4px;margin-left:2px;background:#123e36;color:#fff;font:700 11px/1 system-ui;border-radius:12px}

@@ -53,12 +53,12 @@ async function ctxPage(browser, base, { viewport = PHONE, seeds = SEEDS, theme, 
   // Free and denied access are tested separately in access.js.
   await ctx.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**", async route => {
     const req = route.request();
-    if (!req.url().endsWith("/cadence-live")) return route.fulfill({json:[]});
+    if (!req.url().endsWith("/cadence-reports")) return route.fulfill({json:[]});
     const body = req.postDataJSON();
     const { validReport } = await import("../../accounts/captions.mjs");
     if (body.action !== "captions" || req.headers().authorization !== "Bearer qa")
       return route.fulfill({status:403,json:{}});
-    if (body.path === "access") return route.fulfill({json:{active:true}});
+    if (body.path === "access") return route.fulfill({json:{active:true,member:true}});
     if (!validReport(body.path)) return route.fulfill({status:400,json:{}});
     const file = path.join(__dirname, "../../.cadence-private/reports", body.path);
     if (!require("node:fs").existsSync(file)) return route.fulfill({status:404,json:{}});
@@ -790,7 +790,7 @@ section("wgi: circuit, division and class all switch", async (browser, base) => 
 
   // A mode you can leave by tapping the next tab isn't a mode: every nav tab
   // must stay inside WGI, and none of them may land on "Page not found".
-  for (const tab of ["Shows", "Units", "Stats", "Scoreboard"]) {
+  for (const tab of ["Shows", "Units", "Captions", "Stats", "Scoreboard"]) {
     const el = await page.$(tab === "Stats" ? "#statsBtn" : `#nav a:has-text("${tab}")`);
     if (!el) { bad(`nav tab "${tab}" missing in WGI mode`); continue; }
     await el.click();

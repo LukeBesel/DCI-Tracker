@@ -7,14 +7,23 @@ window.CadAuth = (() => {
   const key = "cad-pkce";
   const encode = bytes => btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
   // An installed app may be frozen while Chrome is showing the provider.
-  // Only a short-lived PKCE code can cross tabs. The verifier and session stay in the app.
+  // Android can recover a pending verifier for five minutes after process eviction.
   const handoff="cad-handoff:"+root.pathname;
+  // Chrome hands off external navigation to a Custom Tab on Android.
+  // Its in-scope redirect can reopen a fresh standalone instance.
+  const androidApp=()=>/Android/i.test(navigator.userAgent)&&matchMedia("(display-mode: standalone)").matches;
   const read=()=>{try{return JSON.parse(localStorage.getItem(handoff));}catch{return null;}};
   function active(){
     const state=read();
     if(state&&Date.now()-state.at<300000)return state;
     if(state)localStorage.removeItem(handoff);
     return null;
+  }
+  function restorePending(){
+    const state=androidApp()&&active();
+    if(state?.pending&&state.pending.channel===state.channel&&!sessionStorage.getItem(key)){
+      sessionStorage.setItem(key,JSON.stringify(state.pending));
+    }
   }
   const listening=new Set();
   function waitForCode(pending){
@@ -50,6 +59,18 @@ window.CadAuth = (() => {
         if(notice)notice.textContent="Sign-in didn’t finish. Try again or use email.";
       }finally{stop();}
     }
+    if(androidApp()&&pending?.channel){
+      const sync=async()=>{
+        if(document.hidden||active()||!localStorage.getItem(refreshKey))return;
+        await resume();
+        if(!sessionStorage.getItem("cad-session"))return;
+        stop();sessionStorage.removeItem(key);
+        if(location.href===destination(pending).href)location.reload();
+        else location.replace(destination(pending));
+      };
+      document.addEventListener("visibilitychange",sync,{signal:events.signal});
+      window.addEventListener("pageshow",sync,{signal:events.signal});
+    }
     if(bus)bus.onmessage=e=>receive(e.data);
     for(const event of ["storage","focus","pageshow","visibilitychange"])window.addEventListener(event,resume,{signal:events.signal});
     resume();
@@ -59,7 +80,9 @@ window.CadAuth = (() => {
     const bus=window.BroadcastChannel?new BroadcastChannel(channel):null;
     const state=active();
     const done=()=>{
-      result.textContent="Return to your Cadence app to continue.";
+      result.textContent="Close this tab to return to Cadence.";
+      const back=document.getElementById("back");
+      back.href=destination(state?.pending);back.textContent="Return to Cadence";back.hidden=false;
       bus?.close();window.close();
     };
     if(bus)bus.onmessage=e=>{
@@ -74,19 +97,20 @@ window.CadAuth = (() => {
     result.textContent="Returning to Cadence…";
     bus?.postMessage(code);
   }
+  const returnable=hash=>/^#\/(?:community|(?:wgi\/)?(?:captions|judges|breakdown))(?:\?|$)/.test(hash);
   async function begin(provider, account) {
     const verifier = encode(crypto.getRandomValues(new Uint8Array(48)));
     const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-    const popup=standalone&&window.BroadcastChannel&&window.open("about:blank","_blank");
+    const popup=standalone&&!androidApp()&&window.BroadcastChannel&&window.open("about:blank","_blank");
     const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));
     const url = new URL("authorize",base);
     url.search = new URLSearchParams({provider,redirect_to:new URL("auth/callback/",root).href,
       code_challenge:encode(new Uint8Array(digest)),code_challenge_method:"s256"});
-    const returnHash=location.hash.startsWith("#/community?")?location.hash:"#/community";
+    const returnHash=returnable(location.hash)?location.hash:"#/community";
     const pending={verifier,account,returnHash,at:Date.now()};
     if(standalone){
       pending.channel=crypto.randomUUID();
-      try{localStorage.setItem(handoff,JSON.stringify({channel:pending.channel,at:pending.at}));}catch{}
+      try{localStorage.setItem(handoff,JSON.stringify({channel:pending.channel,at:pending.at,pending:androidApp()?pending:undefined}));}catch{}
     }
     sessionStorage.setItem(key,JSON.stringify(pending));
     if(popup){
@@ -97,10 +121,12 @@ window.CadAuth = (() => {
       popup.location.replace(url);
       return;
     }
+    if(standalone)waitForCode(pending);
     location.assign(url);
   }
   async function mount(form, account=false) {
     if (!form || sessionStorage.getItem("cad-session")) return;
+    restorePending();
     const previous=JSON.parse(sessionStorage.getItem(key)||"null");
     if(previous?.channel&&Date.now()-previous.at<300000)waitForCode(previous);
     const panel=document.createElement("div");
@@ -112,6 +138,7 @@ window.CadAuth = (() => {
       apple:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.1 1c.1 1.2-.5 2.6-1.3 3.6-.9 1-2.1 1.7-3.4 1.6-.2-1.3.5-2.7 1.3-3.6C14.5 1.8 15.9 1 17.1 1ZM21 8.7c-.2.1-2.8 1.6-2.8 4.8 0 3.8 3.3 5 3.4 5-.1.3-.6 1.8-1.8 3.4-1 1.4-2 2.1-3.4 2.1s-2.1-.9-3.9-.9-2.5.9-3.9.9c-1.4 0-2.5-1.1-3.5-2.6C3 18.5 1.5 13.3 3.6 9.6c1-1.9 2.9-3 5-3 1.5 0 2.8 1 3.8 1s2.8-1.2 4.6-1.1c.8 0 2.9.3 4 2.2Z"/></svg>'
     };
     const native=window.Capacitor?.isNativePlatform?.();
+    if(native){panel.remove();return;}
     for(const [provider,label] of [["google","Google"],["apple","Apple"]]){
       const b=document.createElement("button");
       b.type="button";b.className="provider "+provider;b.disabled=true;
@@ -159,8 +186,9 @@ window.CadAuth = (() => {
       }
       return;
     }
+    restorePending();
     const pending=JSON.parse(sessionStorage.getItem(key)||"null");
-    const channel=sessionStorage.getItem("cad-return")||(!pending&&code&&active()?.channel);
+    const channel=sessionStorage.getItem("cad-return")||((!pending||(!androidApp()&&active()?.pending))&&code&&active()?.channel);
     if(channel){
       sessionStorage.removeItem("cad-return");
       sendToApp(channel,code);
@@ -175,7 +203,7 @@ window.CadAuth = (() => {
   }
   function destination(pending){
     const hash=pending?.returnHash;
-    return new URL(pending?.account?"account/":hash?.startsWith("#/community?")?hash:"#/community",root);
+    return new URL(pending?.account?"account/":returnable(hash)?hash:"#/community",root);
   }
   async function redeem(pending,code){
     if(!pending?.verifier || !code || Date.now()-pending.at>600000)throw Error("Expired");
@@ -185,7 +213,56 @@ window.CadAuth = (() => {
     if(!res.ok)throw Error("Sign-in failed");
     const data=await res.json();
     if(!data.access_token || !data.user?.id)throw Error("Invalid session");
-    sessionStorage.setItem("cad-session",data.access_token);
+    await save(data);
   }
-  return {mount,finish,emailPath,instructions};
+  // Only installed apps remember their refresh token between launches.
+  // Browser tabs keep their own session, including the OAuth callback.
+  const refreshKey="cad-refresh:"+root.pathname;
+  const installed=()=>window.Capacitor?.isNativePlatform?.()||
+    (location.hostname==="cadencescores.com"&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches));
+  const storage=()=>installed()?localStorage:sessionStorage;
+  let timer,pendingRefresh;
+  function clear(){
+    clearTimeout(timer);
+    sessionStorage.removeItem("cad-session");
+    sessionStorage.removeItem("cad-expiry");
+    storage().removeItem(refreshKey);
+  }
+  function schedule(expiry){
+    clearTimeout(timer);
+    timer=setTimeout(()=>resume(),Math.max(1000,expiry-Date.now()-60000));
+  }
+  async function save(data){
+    if(!data?.access_token)throw Error("Sign-in did not finish. Please try again.");
+    clear();
+    sessionStorage.setItem("cad-session",data.access_token);
+    if(!data.refresh_token)return;
+    const expiry=data.expires_at*1000||Date.now()+(Number(data.expires_in)||3600)*1000;
+    sessionStorage.setItem("cad-expiry",String(expiry));
+    storage().setItem(refreshKey,data.refresh_token);
+    schedule(expiry);
+  }
+  async function refresh(){
+    const store=storage(),token=store.getItem(refreshKey);
+    if(!token)return;
+    const expiry=Number(sessionStorage.getItem("cad-expiry"));
+    if(sessionStorage.getItem("cad-session")&&expiry>Date.now()+60000){schedule(expiry);return;}
+    try{
+      const res=await fetch(base+"token?grant_type=refresh_token",{method:"POST",cache:"no-store",
+        headers:{apikey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:token}),signal:AbortSignal.timeout(8000)});
+      const data=await res.json();
+      if(store.getItem(refreshKey)!==token)return;
+      if(res.ok&&data.access_token&&data.refresh_token)await save(data);
+      else if([400,401,403].includes(res.status))clear();
+      else throw Error("Offline");
+    }catch{
+      if(store.getItem(refreshKey)===token)timer=setTimeout(()=>resume(),30000);
+    }
+  }
+  function resume(){
+    if(!pendingRefresh)pendingRefresh=refresh().finally(()=>{pendingRefresh=null;});
+    return pendingRefresh;
+  }
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)resume();});
+  return {mount,finish,emailPath,instructions,save,clear,resume};
 })();

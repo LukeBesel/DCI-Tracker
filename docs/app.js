@@ -718,6 +718,7 @@
     });
   }
 
+  let showMemberData=false;
   function setNav(route) {
     document.querySelectorAll("#nav a, #statsBtn, #mapBtn").forEach(a =>
       a.classList.toggle("active", a.dataset.route === route));
@@ -738,7 +739,7 @@
     const scoring = ["rankings","events","corps","captions","data"].includes(route)
       && !/^#\/(?:news|predictions)/.test(location.hash) && currentMode().id!=="boa";
     document.getElementById("updated").hidden = !scoring;
-    document.getElementById("statsBtn").hidden = !scoring;
+    document.getElementById("statsBtn").hidden = route !== "captions" || !showMemberData;
     document.getElementById("mapBtn").hidden = route !== "rankings" || currentMode().id !== "dci";
   }
 
@@ -1379,7 +1380,6 @@
     app.innerHTML = h`
       ${header}
       ${isCurrent ? opening(scored) : ""}
-      ${isCurrent ? '<div id="followMount"></div>' : ""}
       <div class="filters"><div id="clsSel"></div></div>
       <div class="rk-grid">
         <div class="card rk-trend">
@@ -1387,6 +1387,7 @@
           <div class="filters" style="margin:2px 0 8px"><div id="trendCorpsSel"></div><button class="tab" id="trendReset" hidden>Top 12</button><button class="tab" id="trendShare" title="Share this progression as an image">${SHARE_SVG} Share</button></div>
           <div class="chartwrap" id="trendChart"></div>
         </div>
+        ${isCurrent ? '<div id="followMount"></div>' : ""}
         <div class="card rk-stand">
           <h2 id="standTitle"></h2>
           <div id="standings"></div>
@@ -5324,14 +5325,20 @@
     const gen = ++navGen;
     const stale = () => gen !== navGen;
     const hashv = location.hash || "#/";
+    showMemberData=false;
+    document.getElementById("statsBtn").hidden=true;
     rememberSpot();
     window.scrollTo(0, 0);
     if (/^#\/(?:wgi\/)?(?:captions|judges|breakdown)(?:\?|$)/.test(hashv)) {
       setNav("captions");
-      app.innerHTML = '<div class="loading">Checking Plus access…</div>';
-      const paid = await window.CadPlus.active();
+      app.innerHTML = '<div class="loading">Opening reports…</div>';
+      const access = await window.CadPlus.read("access").catch(()=>null);
       if (stale()) return;
-      if (!paid) { app.innerHTML = window.CadPlus.card(); return; }
+      showMemberData=access?.active===true && access.member===true;
+      if (!access?.active) {
+        if (!sessionStorage.getItem("cad-session")) return window.communityView(app);
+        app.innerHTML = window.CadPlus.card(); return;
+      }
     }
     for (const [re, fn] of routes) {
       const m = hashv.match(re);
@@ -5573,7 +5580,7 @@
     if ((location.hash || "#/") === "#/") route(); // already home: force a fresh render
   });
 
-  data("meta.json").then(m => {
+  Promise.all([data("meta.json"),CadAuth.resume()]).then(([m]) => {
     paintUpdated(m.updated);
     route();
     // first-run onboarding waits for the first view to paint, never blocks it

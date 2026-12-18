@@ -12,11 +12,11 @@ const assert=require("node:assert/strict");
   let denied=0;
   await p.route("**/*",r=>{
     if(r.request().url().startsWith(base+"/"))return r.continue();
-    if(r.request().url().endsWith("/cadence-live")){denied++;return r.fulfill({status:403,json:{}});}
+    if(r.request().url().endsWith("/cadence-reports")){denied++;return r.fulfill({status:403,json:{}});}
     return r.abort();
   });
   await p.goto(base+"/index.html#/captions");
-  await p.waitForSelector(".plusGate");
+  await p.waitForSelector("#signin");
   assert.equal(denied,0);
   assert.equal(await p.evaluate(()=>CadTheme.mode()),"auto");
   await p.evaluate(()=>sessionStorage.setItem("cad-session","expired"));

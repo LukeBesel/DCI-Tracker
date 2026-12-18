@@ -65,7 +65,7 @@ async function api(path,method="GET",body,representation){
  const r=await fetch(base+path,{method,headers,body:body?(file?body:JSON.stringify(body)):undefined,cache:"no-store"});
  if(!r.ok){
   if(r.status===401&&token){if(sessionStorage.getItem("cad-session")===token){
-    sessionStorage.removeItem("cad-session");
+    CadAuth.clear();
     if(location.hash.startsWith("#/community"))location.reload();
    }
    throw Error("Session expired. Reload to sign in.");}
@@ -94,7 +94,7 @@ const starters=[
 const isOpen=id=>starters.some(g=>g.id===id);
 window.cadSignOut=async()=>{
  try{await api("/auth/v1/logout?scope=local","POST");}
- finally{sessionStorage.removeItem("cad-session");location.reload();}
+ finally{CadAuth.clear();location.reload();}
 };
 let inbox=[],seenAlerts=new Set();
 async function checkInbox(){
@@ -243,10 +243,10 @@ window.communityView=async app=>{
  const msg=text=>{if(page.isConnected){$("notice").textContent=text;if(text)$("notice").scrollIntoView({block:"nearest"});}};
  const safe=fn=>async e=>{e?.preventDefault();const target=e?.currentTarget;if(target?.dataset.busy)return;
   if(target)target.dataset.busy="1";
-  const submit=target?.matches("#postVideo,.replies form")?target.querySelector("button:not([type=button])"):null;
+  const submit=target?.matches("#signin,#postVideo,.replies form")?target.querySelector("button:not([type=button])"):null;
   const label=submit?.textContent;
-  if(submit){submit.disabled=true;submit.textContent="Publishing…";}
-  try{msg("");await fn(e);}catch(err){msg(err.message);}finally{if(target)delete target.dataset.busy;if(submit){submit.disabled=false;submit.textContent=label;}}
+  if(submit){submit.disabled=true;if(target.id!=="signin")submit.textContent="Publishing…";}
+  try{msg("");await fn(e);}catch(err){msg(err.message);}finally{if(target)delete target.dataset.busy;if(submit){submit.disabled=false;if(target.id!=="signin")submit.textContent=label;}}
  };
  function signed(){if(token)return true;$("signin").hidden=false;$("mail").focus();return false;}
  $("restartEmail").onclick=()=>location.reload();
@@ -256,11 +256,14 @@ window.communityView=async app=>{
    await api(CadAuth.emailPath,"POST",{email,create_user:true});$("verify").hidden=false;$("otp").required=true;$("signin").querySelector("[type=submit]").textContent="Verify code";$("mail").readOnly=true;$("otp").focus();msg(CadAuth.instructions);$("restartEmail").hidden=false;
   }else{
    const result=await api("/auth/v1/verify","POST",{email,type:"email",token:$("otp").value.trim()});
-   sessionStorage.setItem("cad-session",result.access_token);location.reload();
+   await CadAuth.save(result);location.reload();
   }
  });
  if(!token){
   const form=$("signin");
+  if(/^#\/(?:wgi\/)?(?:captions|breakdown|judges)(?:\?|$)/.test(location.hash)){
+   form.querySelector("h2").textContent="Sign in to see caption scores";
+  }
   if(location.hash.includes("?post="))form.querySelector("h2").textContent="Sign in to see this post";
   page.replaceChildren($("notice"),form);
   form.hidden=false;window.CadAuth.mount(form);return;

@@ -191,9 +191,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
 .dsk2 { display: grid; gap: 14px; }
 .dsk2[hidden] { display: none; } /* display:grid would defeat the hidden attribute */
 .dsk2 > *, .rk-grid > * { min-width: 0; } /* wide tables scroll inside, never stretch the track */
-/* Scoreboard shell: single column on phones (chart → standings → move → battle,
+/* Scoreboard shell: single column on phones (chart → favorites → standings → move → battle,
    same as always); on wide screens the chart takes the left with the Move and
    Battle cards beside it, and the standings stretch across beneath */
+#followMount:empty{display:none}
+#followMount > :last-child{margin-bottom:0}
 .rk-grid { display: grid; gap: 14px; align-items: start; }
 /* Wide layouts kick in at 700px so a phone turned sideways (≈670–930px) gets
    the two-column arrangements instead of a stretched single column — the
@@ -208,6 +210,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
     grid-template-areas: "trend move" "trend battle" "trend ." "stand stand";
     grid-template-rows: auto auto 1fr auto;
   }
+  .rk-grid:has(#followMount:not(:empty)){
+    grid-template-areas:"trend move" "trend battle" "trend ." "favorites favorites" "stand stand";
+    grid-template-rows:auto auto 1fr auto auto;
+  }
+  #followMount{grid-area:favorites}
   .rk-trend { grid-area: trend; }
   .rk-stand { grid-area: stand; }
   .rk-move { grid-area: move; }

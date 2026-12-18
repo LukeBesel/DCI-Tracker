@@ -1,6 +1,6 @@
 // The server checks the caller and subscription on every protected request.
 (() => {
-  const url = "https://ggnjvgvtzmqqmzljpydp.supabase.co/functions/v1/cadence-live";
+  const url = "https://ggnjvgvtzmqqmzljpydp.supabase.co/functions/v1/cadence-reports";
   const apikey = "sb_publishable_NWckeo2X0NXzmofvUM8kJw_XInASIgr";
   async function request(path) {
     const token = sessionStorage.getItem("cad-session");
@@ -10,6 +10,7 @@
       headers:{apikey, Authorization:"Bearer "+token, "Content-Type":"application/json"},
       body:JSON.stringify({action:"captions",path})
     });
+    if (res.status===401 && sessionStorage.getItem("cad-session")===token) CadAuth.clear();
     if (!res.ok || sessionStorage.getItem("cad-session") !== token) throw Error("Caption access unavailable");
     return res.json();
   }
@@ -21,6 +22,7 @@
       catch { return false; }
     },
     card() {
+      if(!sessionStorage.getItem("cad-session"))return '<section class="card cardgap plusGate"><a class="tab on" href="#/captions">Sign in for captions</a></section>';
       const account = window.CadConfig?.COMMERCIAL && !window.Capacitor?.isNativePlatform?.();
       return '<section class="card cardgap plusGate"><div class="kicker">CADENCE PLUS</div>'+
         '<h2>Caption scores and judge sheets</h2>'+
@@ -30,7 +32,7 @@
         '<div><span>Visual</span><i class="behind" style="--w:50%"></i><b>−0.15</b></div>'+
         '<div><span>Music</span><i style="--w:67%"></i><b>+0.20</b></div></figure>'+
         (account ? '<a class="tab on" href="account/" aria-label="Cadence Plus, $4.99 a year">$4.99 a year</a><small>Overall scores and the tour map stay free.</small>' :
-        '<p>Plus reports are available on the web.</p>')+
+        '<p>Reports are unavailable for this account. Try again later.</p>')+
         '</section>';
     }
   };

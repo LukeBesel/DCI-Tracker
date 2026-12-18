@@ -13,6 +13,7 @@ const markers = L.layerGroup().addTo(map);
 let announced=[], resultYears=new Set();
 let cities,names,data=[],current=[],start=0,timer,version=0,demo,speed=2;
 let chosen=new Set(),draft=new Set(),performers=[],sample=false;
+let originAliases={},directory2027={};
 let division="World Class",classes=new Map(),classYear="";
 const included=row=>chosen.size?chosen.has(row.name):!division||row.unassigned||classes.get(row.name)===division;
 // Count appearances so a crossover round does not change a corps' home division.
@@ -27,7 +28,8 @@ function classify(events){
  }
  return new Map(performers.map(name=>{
   const ranks=[...(counts.get(name)||[])].sort((a,b)=>b[1]-a[1]);
-  return [name,ranks[0]?.[0]||"Unclassified"];
+  const listed=!sample&&$("year").value==="2027"&&directory2027[originAliases[name]||name];
+  return [name,listed==="All Age Class"?"All-Age":listed||ranks[0]?.[0]||"Unclassified"];
  }));
 }
 const palette=name=>[...name].reduce((v,c)=>(v*31+c.codePointAt(0))%360,7);
@@ -45,7 +47,7 @@ function resetView() {
 }
 function stop() {
   cancelAnimationFrame(timer); timer=null;
-  $("play").textContent="►"; $("play").setAttribute("aria-label","Play tour");
+  $("play").classList.remove("playing"); $("play").setAttribute("aria-label","Play tour");
 }
 function chooseDay(value) {
   fraction=0;
@@ -59,9 +61,9 @@ function details(title,rows) {
     const block=document.createElement("div"); block.className="stop";
     block.innerHTML='<strong>'+esc(row.name)+'</strong><br>'+esc(row.venue||row.location||"Location unavailable")+
       '<small>'+esc(row.date)+" · "+esc(row.note||"Tour stop")+'</small>';
-    if(/^https:\/\/(www\.dci\.org|marching\.musicforall\.org|bostoncrusaders\.org|bluecoats\.com|www\.bluestars\.org)\//.test(row.url)){
+    if((row.practice&&/^https:\/\//.test(row.url))||/^https:\/\/(www\.dci\.org|marching\.musicforall\.org|bostoncrusaders\.org|bluecoats\.com|www\.bluestars\.org)\//.test(row.url)){
       const link=document.createElement("a");link.href=row.url;link.target="_blank";link.rel="noopener";
-      link.textContent=row.practice?"Practice source ↗":"Official show ↗";block.append(link);
+      link.textContent=row.practice?"Start source ↗":"Official show ↗";block.append(link);
     }
     if(row.xy) {
       const focus=document.createElement("button"); focus.textContent="Show on map";
@@ -89,8 +91,8 @@ function indexTour(){
     tracks.get(r.name).push(r);
   }
   for(const [name,legs] of tracks){
-    const camp=practice[$("year").value]?.[name];
-    if(camp&&cities[camp[0]])legs.unshift({name,show:camp[1],practice:true,url:camp[2],date:"Preseason",location:camp[0],xy:cities[camp[0]],note:camp[1]+" · Departure timing estimated"});
+    const camp=practice[$("year").value]?.[originAliases[name]||name];
+    if(camp&&cities[camp[0]])legs.unshift({name,show:camp[1],practice:true,estimated:/estimat/i.test(camp[1]),url:camp[2],date:"Preseason",location:camp[0],xy:cities[camp[0]],note:camp[1]+" · Departure timing estimated"});
     for(const r of legs)r.ms=r.practice?Date.parse(legs[1].date)-2*DAY:Date.parse(r.date);
   }
   stops=[...byShow.values()];
@@ -122,15 +124,19 @@ function prepareMap(){
   if(chosen.size){
    L.polyline(legs.map(l=>l.xy),{color,weight:2,dashArray:"5 6",opacity:.53,interactive:false}).addTo(markers);
    if(legs[0].practice)L.circleMarker(legs[0].xy,{radius:7,weight:3,color:"#fff",fillColor:"#ac5624",fillOpacity:1})
-    .bindTooltip("Practice · "+esc(legs[0].location)).on("click",()=>details("Practice site",[legs[0]])).addTo(markers);
+    .bindTooltip(esc(legs[0].show+" · "+legs[0].location)).on("click",()=>details("Tour start",[legs[0]])).addTo(markers);
   }
   const icon=L.divIcon({className:"tour-marker",html:'<div class="pin">'+badge(name)+'</div>',iconSize:[1,1],iconAnchor:[0,0]});
-  const marker=L.marker(legs[0].xy,{icon,title:name,alt:name,keyboard:true}).on("click",()=>details(name,legs)).addTo(markers);
+  const marker=L.marker(legs[0].xy,{icon,title:name,alt:name,keyboard:true}).addTo(markers);
   const el=marker.getElement(),pin=el.firstChild;
   el.setAttribute("aria-label",name);
   const line=document.createElement("i");line.className="leader";el.prepend(line);
   const trail=chosen.size?L.polyline([],{color,weight:3,interactive:false}).addTo(markers):null;
-  movers.push({name,legs,marker,el,pin,line,trail,dx:0,dy:0});
+  const mover={name,legs,marker,el,pin,line,trail,dx:0,dy:0};
+  marker.on("click",()=>mover.party
+    ?details(mover.a.location+" · "+mover.party.length+" corps",mover.party.map(m=>m.a))
+    :details(name,legs));
+  movers.push(mover);
  }
  projectRoutes();
 }
@@ -149,12 +155,55 @@ function projectRoutes(){
   for(const r of m.legs)r.p=point(r.xy);
  }
 }
+// Hold the arrival briefly, then split the individual markers before travel.
+// Key by actual venue, never by the screen distance between different stops.
+const arrivalHold=0.38*DAY;
+function groupArrivals(time){
+ const groups=new Map();
+ for(const m of movers){
+  const {a,b}=m;
+  const parked=a&&!a.practice&&time>=a.ms&&(!b||time<=a.ms+arrivalHold||String(a.xy)===String(b.xy));
+  const key=parked?JSON.stringify([a.xy,a.venue||a.location,a.venue?"":a.show]):m;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(m);
+ }
+ const visible=[];
+ for(const members of groups.values()){
+  const head=members.find(m=>m.pin.classList.contains("show"))||members[0];
+  visible.push(head);
+  for(const m of members){
+   m.el.hidden=m!==head;
+   if(m!==head){m.dx=0;m.dy=0;continue;}
+   const extra=members.length-1;
+   m.party=extra?members:null;
+   m.pin.classList.toggle("stack",!!extra);
+   if(extra){
+    if(!m.count){
+     m.count=document.createElement("strong");m.count.className="extra";
+     m.pin.append(m.count);
+    }
+    m.count.textContent="+"+extra;
+    m.el.title=members.length+" corps · "+m.a.location;
+    m.el.style.zIndex=1600;
+   }else if(m.count){m.count.remove();m.count=null;}
+   m.el.setAttribute("aria-label",m.el.title);
+  }
+ }
+ return visible;
+}
+let visibleMovers=[],departed=false;
 function animateMap(time,dt=0){
+ const afterHold=time>start+Number($("timeline").value)*DAY+arrivalHold;
+ if(!dt||afterHold!==departed){
+  visibleMovers=groupArrivals(time);
+  departed=afterHold;
+ }
  const radius=badgeSize/2+1;
  for(const m of movers){
   const a=m.a,b=m.b;
   if(!a)continue;
-  const t=b?Math.max(0,Math.min(1,(time-a.ms)/Math.max(1,b.ms-a.ms))):0;
+  const leave=a.ms+(a.practice?0:arrivalHold);
+  const t=b?Math.max(0,Math.min(1,(time-leave)/Math.max(1,b.ms-leave))):0;
   const smooth=t*t*(3-2*t);
   m.x=b?a.p.x+(b.p.x-a.p.x)*smooth:a.p.x;
   m.y=b?a.p.y+(b.p.y-a.p.y)*smooth:a.p.y;
@@ -167,22 +216,23 @@ function animateMap(time,dt=0){
  // Relax touching badges in place. Preserve their separation between days,
  // never re-sort positions or fit the camera while playing.
  for(let pass=0;pass<(dt?3:48);pass++){
-  for(let i=0;i<movers.length;i++){
-   const m=movers[i];
+  for(let i=0;i<visibleMovers.length;i++){
+   const m=visibleMovers[i];
    for(let j=0;j<i;j++){
-    const n=movers[j];
+    const n=visibleMovers[j];
     let x=m.x+m.rx-n.x-n.rx,y=m.y+m.ry-n.y-n.ry;
-    if(Math.abs(x)>radius*2||Math.abs(y)>radius*2)continue;
+    const clearance=radius*2+(m.party?10:0)+(n.party?10:0);
+    if(Math.abs(x)>clearance||Math.abs(y)>clearance)continue;
     if(Math.abs(x)+Math.abs(y)<.001){x=Math.cos(i*2.4);y=Math.sin(i*2.4);}
     const d=Math.hypot(x,y);
-    if(d>=radius*2)continue;
-    const k=(radius*2-d)*.49/d;
+    if(d>=clearance)continue;
+    const k=(clearance-d)*.49/d;
     m.rx+=x*k;m.ry+=y*k;n.rx-=x*k;n.ry-=y*k;
    }
   }
  }
  const blend=dt?1-Math.exp(-dt/85):1;
- for(const m of movers){
+ for(const m of visibleMovers){
   m.dx+=(m.rx-m.dx)*blend;m.dy+=(m.ry-m.dy)*blend;
   const x=m.x-m.anchor.x,y=m.y-m.anchor.y;
   m.pin.style.transform="translate3d("+(x+m.dx)+"px,"+(y+m.dy)+"px,0) translate(-50%,-50%)";
@@ -224,7 +274,7 @@ function draw(continuous=false){
  $("route").textContent=now.length?now[0].show+(now.length>1?" +"+(now.length-1):"")+" →":next?"Next · "+next.show+" · "+next.date.slice(5)+" →":"Season itinerary →";
  $("route").onclick=()=>details(now.length?"On this date":"Season stops",now.length?now:stops);
  const count=data.filter(r=>included(r)&&r.date===date&&!r.unassigned).length;
- $("summary").textContent=count+(now.some(r=>r.scheduled)?" scheduled":" performing")+" · "+traveling+" estimated in transit";
+ $("summary").textContent=!count&&now.some(r=>r.unassigned)?"Lineup pending · "+traveling+" in transit":count+(now.some(r=>r.scheduled)?" scheduled":" performing")+" · "+traveling+" estimated in transit";
  const venues=stops.filter(r=>r.venue).length,centers=stops.filter(r=>r.xy&&!r.venue).length;
  $("note").textContent=[venues&&venues+" venues",centers&&centers+" city centers",stops.length-venues-centers&&(stops.length-venues-centers)+" unplaced","Travel estimated"].filter(Boolean).join(" · ");
  $("prev").disabled=+$("timeline").value===0;
@@ -235,6 +285,7 @@ function draw(continuous=false){
  if(stops.length&&$("play").disabled)$("summary").textContent="One tour date · Select more corps to play";
  renderInsights(time,date);
  if(!continuous||reduce.matches)animateMap(time+fraction*DAY);
+ else {visibleMovers=groupArrivals(time);departed=false;}
 }
 function position(preferred) {
   stop();
@@ -312,7 +363,7 @@ function divisionButtons(){
   };
   panel.append(btn);
  }
- $("classNote").textContent=classYear!==$("year").value?"Divisions based on "+classYear+" results":"";
+ $("classNote").textContent=!sample&&$("year").value==="2027"?"DCI directory · latest results for unlisted corps":classYear!==$("year").value?"Divisions based on "+classYear+" results":"";
 }
 function choices(){
   const term=$("search").value.trim().toLowerCase();
@@ -334,7 +385,7 @@ function play(){
   if(timer)return stop();
   if($("play").disabled)return;
   if($("next").disabled)chooseDay(0);
-  $("play").textContent="Ⅱ";$("play").setAttribute("aria-label","Pause tour");
+  $("play").classList.add("playing");$("play").setAttribute("aria-label","Pause tour");
   let last=performance.now();
   function tick(now){
     const dt=Math.max(1,Math.min(70,now-last));last=now;
@@ -355,7 +406,8 @@ async function init(){
   if(window.CAD_PLANNER_ONLY)demo=await read("demo.json");
   const info=await read("practice.json").catch(()=>({train:{},extra:[]}));
   practice=info.train;extras=info.extra;
-  cities=places;
+  cities=Object.assign(places,info.centers||{});
+  originAliases=info.aliases||{};directory2027=info.directory2027||{};
   names=new Map(Object.keys(cities).map(k=>[cityKey(k),k]));
   for (const [index,features] of atlas.entries()) L.geoJSON(features,{
     interactive:false,style:feature=>({fillColor:index?["#c6dfb7","#cce5bf","#c3dfb5","#d6e9c6"][palette(feature.properties?.name||"")%4]:"#a9cfae",fillOpacity:1,color:"#f6fbee",weight:1.1})
