@@ -16,8 +16,7 @@ const assert=require("node:assert/strict");
  assert.equal(await p.locator("#feed,#postBtn,#filters").count(),0);
  assert.equal(await p.locator("#statsBtn:visible,#updated:visible,#mapBtn:visible").count(),0);
  await p.click('#nav [data-route="rankings"]');
- await p.click('#mapBtn');await p.waitForSelector("#year option[value='2027']",{state:"attached"});
- assert.equal(await p.inputValue("#circuit"),"BOA");await p.selectOption("#year","2026");await p.waitForSelector(".pin");
+ assert.ok(await p.isHidden("#mapBtn"));
  // Local owner session. Intercept every backend call so the test cannot publish.
  let post,filter,joined;
  await p.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**",route=>{
@@ -36,7 +35,7 @@ const assert=require("node:assert/strict");
    }
    return route.fulfill({json});
  });
- await p.addInitScript(()=>sessionStorage.setItem("cad-session","mock"));
+ await p.evaluate(()=>sessionStorage.setItem("cad-session","mock"));
  await p.goto("http://127.0.0.1:"+port+"/index.html#/community?mode=wgi");
  await p.waitForSelector("#feed article");
  assert.ok((await p.locator("#feed article").first().boundingBox()).y<250);

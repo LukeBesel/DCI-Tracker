@@ -20,8 +20,8 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
    await p.click("#boaYear");await p.waitForSelector(".cadPicker[open]");
    await p.keyboard.press("Escape");assert.equal(await p.locator(".cadPicker").count(),0);
    await p.goto(base+"/planner/?c=DCI&tour=1");
-   await p.click("#circuit");await p.click('.choices button:has-text("BOA")');
-   assert.equal(await p.inputValue("#circuit"),"BOA");
+   await p.waitForSelector(".pin");await p.click("#year");await p.click('.choices button:has-text("2026")');
+   assert.equal(await p.inputValue("#year"),"2026");
   }
   console.log("Touch, desktop, WGI, BOA and map pickers passed");
  }finally{await browser.close();srv.close();}

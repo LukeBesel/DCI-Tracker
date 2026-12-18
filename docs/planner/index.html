@@ -8,11 +8,13 @@
 <link rel="stylesheet" href="../lib/picker.css"><script defer src="../lib/picker.js"></script>
 </head><body>
 <main id="map" aria-label="Interactive tour map"></main>
-<header><div class="row"><a id="exit" hidden aria-label="Close map">×</a>
-<select id="circuit" aria-label="Circuit"><option value="DCI">Cadence - DCI</option><option value="WGI">Cadence - WGI</option><option value="BOA">Cadence - BOA</option></select>
-<button id="speed" aria-label="Playback speed">2×</button></div>
-<div class="row"><select id="year" aria-label="Season"></select><button id="filter">Search corps</button>
-<button id="list" aria-label="List tour stops">☰</button></div><div id="demo" hidden>FICTIONAL TOUR · PREVIEW</div></header>
+<header><div class="row">
+<a id="exit" href="../index.html#/" aria-label="Close map">×</a>
+<select id="year" aria-label="Season"></select>
+<button id="filter" aria-label="Search and select corps">All corps</button>
+<button id="speed" aria-label="Playback speed">2×</button>
+<button id="list" aria-label="List tour stops"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg></button>
+</div><div id="demo" hidden>FICTIONAL TOUR · PREVIEW</div></header>
 <aside id="insights"><button id="insightClose" aria-label="Close season stats">×</button>
 <div class="eyebrow" id="seasonTitle"></div><h2 id="seasonName">Tour tracker</h2>
 <div id="totals"></div><div id="leaders"></div>
@@ -20,8 +22,8 @@
 <footer>
 <div class="row"><strong id="day"></strong><button id="statsToggle" aria-expanded="false">Season stats</button><button id="fit" aria-label="Fit all locations">Recenter</button></div>
 <div id="summary" aria-live="polite">Loading map…</div>
-<div class="row"><button id="prev" aria-label="Previous day">‹</button><button id="play" aria-label="Play tour">►</button><input type="range" min="0" max="1" value="0" id="timeline" aria-label="Tour day"><button id="next" aria-label="Next day">›</button></div>
-<button id="route" hidden></button><small id="note"></small>
+<div class="row"><button id="prev" aria-label="Previous day">‹</button><button disabled id="play" aria-label="Play tour">►</button><input type="range" min="0" max="1" value="0" disabled id="timeline" aria-label="Tour day"><button id="next" aria-label="Next day">›</button></div>
+<button id="route" hidden></button><button id="retry" hidden>Retry tour</button><small id="note"></small>
 </footer>
 <dialog id="sheet"><button class="close" aria-label="Close details">×</button><div id="details"></div></dialog>
 <dialog id="chooser"><button class="close" aria-label="Close search">×</button>

@@ -27,6 +27,17 @@ const assert=require("node:assert/strict");
   await p.waitForSelector("#year option[value='2026']",{state:"attached"});
   assert.equal(await p.inputValue("#year"),"2027");
   assert.equal(await p.innerText("#speed"),"2×");
+  await p.waitForSelector(".pin");
+  for(const width of [320,390,1280,390]){
+    await p.setViewportSize({width,height:844});
+    const positions=await p.locator("header .row>*").evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));
+    assert.equal(new Set(positions).size,1);
+    assert.ok(await p.evaluate(()=>document.querySelector("header .row").scrollWidth<=document.querySelector("header").clientWidth+1));
+  }
+  await p.waitForTimeout(350);
+  assert.ok(await p.locator(".pin b").first().evaluate(b=>b.offsetWidth<=20));
+  await p.screenshot({path:"/tmp/tour-default.png"});
+  await p.click("#play");await p.waitForFunction(()=>+document.querySelector("#timeline").value>0);await p.click("#play");
   await p.click("#speed");await p.click("#speed");
   assert.equal(await p.innerText("#speed"),"0.5×");
   await p.click("#list");
@@ -47,17 +58,8 @@ const assert=require("node:assert/strict");
   }
   await p.click("#apply");
   assert.match(await p.innerText("#filter"),/2 selected/);
-  await p.selectOption("#circuit","BOA");
-  await p.waitForSelector("#demo");
-  assert.match(await p.innerText("#demo"),/Dated stops/);
-  await p.waitForSelector("#year option[value='2027']",{state:"attached"});
-  await p.waitForSelector("#filter:disabled");
-  assert.equal(await p.locator(".pin").count(),0);
-  await p.selectOption("#circuit","WGI");
-  await p.waitForSelector("#list:enabled");
-  await p.click("#list");
-  assert.doesNotMatch(await p.innerText("#details"),/Sample|Copper Horizon/);
-  assert.equal(await p.locator("#add,#editor").count(),0);
+  assert.equal(await p.locator("#circuit,#add,#editor").count(),0);
+  assert.ok(await p.locator(".pin b").first().evaluate(b=>b.offsetWidth>=30));
   console.log("Tour checks passed");
  }finally{await browser.close();srv.close();}
 })();

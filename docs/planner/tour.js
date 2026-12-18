@@ -1,10 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-const circuits = ["DCI","WGI","BOA"];
-const initial = query.get("c") || localStorage.getItem("cad-tour-circuit");
-$("circuit").value = circuits.includes(initial) ? initial : "DCI";
-const fromApp = query.get("from") === "app";
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const iso = ms => new Date(ms).toISOString().slice(0,10);
 const today = iso(Date.now()-new Date().getTimezoneOffset()*60000);
@@ -14,7 +10,7 @@ const map = L.map("map",{zoomControl:false,minZoom:2,maxZoom:12,zoomSnap:.25,
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 map.attributionControl.addAttribution("Census Bureau · Natural Earth");
 const markers = L.layerGroup().addTo(map);
-let boa=[],announced=[], resultYears=new Set();
+let announced=[], resultYears=new Set();
 let cities,names,data=[],current=[],start=0,timer,version=0,demo,speed=2;
 let chosen=new Set(),draft=new Set(),performers=[],sample=false;
 const included=row=>!chosen.size||chosen.has(row.name);
@@ -29,7 +25,7 @@ function resetView() {
   const locations=[...stops,...[...tracks.values()].map(l=>l[0])].map(r=>r.xy).filter(Boolean);
   if(!locations.length){ map.setView([39,-97],3);return; }
   map.fitBounds(locations.length ? locations : [[26,-123],[49,-69]],{
-    paddingTopLeft:[40,135],paddingBottomRight:[40,238],maxZoom:7,animate:false});
+    paddingTopLeft:[24,90],paddingBottomRight:[24,215],maxZoom:7,animate:false});
 }
 function stop() {
   cancelAnimationFrame(timer); timer=null;
@@ -77,7 +73,7 @@ function indexTour(){
     tracks.get(r.name).push(r);
   }
   for(const [name,legs] of tracks){
-    const camp=$("circuit").value==="DCI"&&practice[$("year").value]?.[name];
+    const camp=practice[$("year").value]?.[name];
     if(camp&&cities[camp[0]])legs.unshift({name,show:camp[1],practice:true,url:camp[2],date:"Preseason",location:camp[0],xy:cities[camp[0]],note:camp[1]+" · Departure timing estimated"});
     for(const r of legs)r.ms=r.practice?Date.parse(legs[1].date)-2*DAY:Date.parse(r.date);
   }
@@ -85,7 +81,7 @@ function indexTour(){
   for(const r of stops)r.note=(r.venue?"Venue":"City estimate")+(r.xy?" · ":" unavailable · ")+r.cast.join(", ");
 }
 function badge(name){
-  const c=$("circuit").value,img=sample?null:CadMarks.url(name,c);
+  const img=sample?null:CadMarks.url(name,"DCI");
   // A neutral musical symbol remains if an image is unavailable.
   return '<b aria-hidden="true" style="--team:hsl('+palette(name)+' 54% 30%)">'+
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="white"><path d="M9 5l12-3v14a4 3 0 1 1-2-2.6V7L11 9v9a4 3 0 1 1-2-2.6Z"/></svg>'+
@@ -122,7 +118,13 @@ function prepareMap(){
  }
  projectRoutes();
 }
+let badgeSize=18;
 function projectRoutes(){
+ const width=map.getSize().x;
+ const few=movers.length<=5;
+ const base=few?30:width<600?16:width<1000?19:22;
+ badgeSize=Math.min(36,base+Math.max(0,Math.round((map.getZoom()-(width<600?3:4))*4)));
+ $("map").style.setProperty("--badge",badgeSize+"px");
  const point=xy=>map.project(xy).subtract(map.getPixelOrigin());
  for(const m of movers){
   // Anchor each marker once. Interpolate in layer pixels so Leaflet's
@@ -132,8 +134,7 @@ function projectRoutes(){
  }
 }
 function animateMap(time,dt=0){
- const size=map.getSize(),offset=map.containerPointToLayerPoint([0,0]);
- const radius=chosen.size?19:size.x<600?14:17;
+ const radius=badgeSize/2+1;
  for(const m of movers){
   const a=m.a,b=m.b;
   if(!a)continue;
@@ -212,9 +213,10 @@ function draw(continuous=false){
  $("note").textContent=[venues&&venues+" venues",centers&&centers+" city centers",stops.length-venues-centers&&(stops.length-venues-centers)+" unplaced","Travel estimated"].filter(Boolean).join(" · ");
  $("prev").disabled=+$("timeline").value===0;
  $("next").disabled=+$("timeline").value===+$("timeline").max;
- $("play").disabled=+$("timeline").max===0;
+ $("timeline").disabled=$("play").disabled=+$("timeline").max===0;
  $("list").disabled=!stops.length;
- if(!stops.length){$("summary").textContent="No published appearances for this selection.";$("note").textContent="Choose another season or circuit.";}
+ if(!stops.length){$("summary").textContent="No published appearances for this selection.";$("note").textContent="Choose another season.";}
+ if(stops.length&&$("play").disabled)$("summary").textContent="One tour date · Select more corps to play";
  renderInsights(time,date);
  if(!continuous||reduce.matches)animateMap(time+fraction*DAY);
 }
@@ -222,7 +224,7 @@ function position(preferred) {
   stop();
   indexTour();
   const chosenRows=data.filter(included);
-  $("filter").textContent=!performers.length?"Lineups pending":chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" selected":"All performers";
+  $("filter").textContent=!performers.length?"Lineups pending":chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" selected":"All corps";
   start=Math.min(Date.parse(chosenRows[0]?.date||today),...[...tracks.values()].map(a=>a[0].ms));
   const end=Date.parse(chosenRows.at(-1)?.date||today);
   $("timeline").max=(end-start)/DAY;
@@ -238,67 +240,41 @@ async function load(preferred) {
   stop();
   const stamp=++version;
   const year=$("year").value;
-  const wgi=$("circuit").value==="WGI";
-  const shows=sample?demo[year]:$("circuit").value==="BOA"?boa.filter(e=>e.date.startsWith(year)):resultYears.has(year)?await read("../data/"+(wgi?"wgi/":"")+"seasons/"+year+".json"):[];
-  if(!sample&&wgi&&query.get("d"))for(const e of shows)
-    e.classes=e.classes.filter(cl=>cl.division===query.get("d"));
+  $("play").disabled=$("timeline").disabled=true;
+  $("retry").hidden=true;
+  const shows=sample?demo[year]:resultYears.has(year)?await read("../data/seasons/"+year+".json"):[];
   if(stamp!==version)return;
   data=appearances(year,shows,sample?[]:announced,city=>cities[names.get(cityKey(city))]);
-  if(!sample&&$("circuit").value==="DCI"){
-    for(const row of data)row.name=CadMarks.canonical(row.name);
-  }
-  if(sample&&$("circuit").value!=="DCI"){
-    const c=$("circuit").value;
-    for(const r of data){
-      r.name+=c==="BOA"?" HS":" "+(query.get("d")||"Guard");
-      r.date=iso(Date.parse(r.date)+(c==="BOA"?95:-110)*DAY);
-    }
-  }
+  if(!sample)for(const row of data)row.name=CadMarks.canonical(row.name);
   performers=[...new Set(data.filter(r=>!r.unassigned).map(r=>r.name))].sort();
   $("filter").disabled=!performers.length;
   chosen=new Set([...chosen].filter(n=>performers.includes(n)));
   position(preferred);
 }
-async function circuit() {
-  const stamp=++version;
-  const c=$("circuit").value;
-  localStorage.setItem("cad-tour-circuit",c);
-  document.title="Cadence - "+c+" · Tour map";
-  $("exit").hidden=!!window.CAD_PLANNER_ONLY;
-  const d=query.get("d");
-  $("exit").href="../index.html#/"+(c==="DCI"?"":c.toLowerCase())+(c==="WGI"&&d?"?d="+encodeURIComponent(d):"");
+async function seasons(){
   $("year").replaceChildren();
   sample=!!window.CAD_PLANNER_ONLY;
-  let years=new Set();
-  announced=[]; resultYears=new Set();
+  $("demo").hidden=!sample;
+  let years;
   if(sample)years=new Set(Object.keys(demo));
-  else if(c==="BOA"){
-    const content=await read("../boa.json");
-    if(stamp!==version)return;
-    boa=content.results;
-    announced=content.schedule.filter(e=>e.date);
-    years=new Set([...boa,...announced].map(e=>e.date.slice(0,4)));
-  }else{
+  else{
     const [meta,schedule]=await Promise.all([
-      read(c==="DCI"?"../data/meta.json":"../data/wgi/meta.json"),
-      c==="DCI"?read("../data/upcoming.json").catch(()=>[]):[]]);
-    if(stamp!==version)return;
+      read("../data/meta.json").catch(()=>({seasons:[]})),
+      read("../data/upcoming.json").catch(()=>[])]);
     announced=schedule.filter(e=>e.date>=today);
-    for(const e of extras.filter(e=>c==="DCI"&&e.date>=today)){
+    for(const e of extras.filter(e=>e.date>=today)){
       const match=announced.find(r=>r.date===e.date&&r.location===e.location);
       if(match)match.lineup=[...new Set([...(match.lineup||[]),...e.lineup])];
       else announced.push({...e});
     }
-    resultYears=new Set(meta.seasons.filter(s=>(c!=="WGI"||!d||s.divisions?.includes(d))&&s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
+    resultYears=new Set(meta.seasons.filter(s=>s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
     years=new Set([...resultYears,...announced.map(e=>e.date.slice(0,4))]);
   }
-  $("year").disabled=!years.size;
-  $("demo").hidden=!sample&&c==="DCI";
-  $("demo").textContent=sample?"FICTIONAL TOUR · PREVIEW":c==="BOA"?"BOA · Dated stops only":"WGI · Use the list for shows without locations";
+  if(!years.size)throw Error("No seasons");
   for(const y of [...years].sort().reverse()) $("year").add(new Option(y,y));
-  const requested=c===initial?query.get("year"):null;
+  const requested=query.get("year");
   if(years.has(requested))$("year").value=requested;
-  await load(c===initial?query.get("date"):null);
+  await load(query.get("date"));
 }
 function choices(){
   const term=$("search").value.trim().toLowerCase();
@@ -317,6 +293,7 @@ function updateApply(){
 }
 function play(){
   if(timer)return stop();
+  if($("play").disabled)return;
   if($("next").disabled)chooseDay(0);
   $("play").textContent="Ⅱ";$("play").setAttribute("aria-label","Pause tour");
   let last=performance.now();
@@ -349,7 +326,6 @@ async function init(){
   map.on("moveend",()=>{if(start&&movers.length){projectRoutes();animateMap(start+(+$("timeline").value+fraction)*DAY);}});
   $("statsToggle").onclick=()=>{const open=$("insights").classList.toggle("open");$("statsToggle").setAttribute("aria-expanded",String(open));};
   $("insightClose").onclick=()=>{$("insights").classList.remove("open");$("statsToggle").setAttribute("aria-expanded","false");};
-  $("circuit").onchange=()=>{chosen.clear();circuit().catch(failed);};
   $("year").onchange=()=>load().catch(failed);
   $("filter").onclick=()=>{
     stop();draft=new Set(chosen);$("search").value="";choices();$("chooser").showModal();$("search").focus();
@@ -370,12 +346,15 @@ async function init(){
   $("fit").onclick=resetView;
   $("list").onclick=()=>details("Season stops",stops);
   document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-  await circuit();
+  await seasons();
 }
 function failed(){
-  stop();data=[];performers=[];chosen.clear();position();markers.clearLayers();$("summary").textContent="Season unavailable. Choose another year or reload.";
+  stop();data=[];performers=[];chosen.clear();position();markers.clearLayers();
+  $("summary").textContent="Tour unavailable. Check your connection.";
+  $("retry").hidden=false;
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 if("serviceWorker" in navigator && !window.Capacitor?.isNativePlatform?.())
   navigator.serviceWorker.register("./sw.js").catch(()=>{});
-init().catch(()=>{$("summary").textContent="Map unavailable. Reconnect and reload to try again.";});
+$("retry").onclick=()=>location.reload();
+init().catch(failed);

@@ -39,7 +39,7 @@ function renderInsights(time,date){
  const num=v=>Math.round(v).toLocaleString("en-US");
  const fixed=n=>n.toFixed(3),signed=n=>(n>0?"+":"")+fixed(n);
  const fact=(k,v)=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>';
- $("seasonTitle").textContent=$("year").value+"  /  "+$("circuit").value+"   ·   "+date.slice(5).replace("-"," / ");
+ $("seasonTitle").textContent=$("year").value+"   ·   "+date.slice(5).replace("-"," / ");
  $("seasonName").textContent=chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" performers":"Tour tracker";
  $("totals").innerHTML=fact("Shows played",historical.length)+fact("Stops to go",upcoming.length)+fact("Est. miles so far",num(list.reduce((s,r)=>s+r.miles,0)))+fact(planned.length?"Planned through today":"Performers",planned.length||list.length);
  const block=(name,text)=>'<h3>'+name+'</h3>'+text;

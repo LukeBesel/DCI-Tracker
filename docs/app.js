@@ -739,7 +739,7 @@
       && !/^#\/(?:news|predictions)/.test(location.hash) && currentMode().id!=="boa";
     document.getElementById("updated").hidden = !scoring;
     document.getElementById("statsBtn").hidden = !scoring;
-    document.getElementById("mapBtn").hidden = route !== "rankings";
+    document.getElementById("mapBtn").hidden = route !== "rankings" || currentMode().id !== "dci";
   }
 
   /* A mode you can leave by tapping the next tab isn't a mode. While a WGI
@@ -768,15 +768,9 @@
     document.querySelectorAll("#nav a, #statsBtn, #mapBtn").forEach(a => {
       if(a.dataset.route==="community"){a.href="#/community";return;}
       if (a.dataset.route === "map") {
-        const circuit = wgi ? "WGI" : m.id.toUpperCase();
-        const query = new URLSearchParams({c: circuit, from: "app"});
-        if (d) query.set("d", d);
-        if (wgi && filters.has("y")) query.set("year", filters.get("y"));
-        if (circuit === "DCI") {
-          query.set("tour", "1");
-          const year = new URLSearchParams(location.hash.split("?")[1]).get("y");
-          if (/^\d{4}$/.test(year)) query.set("year", year);
-        }
+        const query = new URLSearchParams({from:"app",tour:"1"});
+        const year = new URLSearchParams(location.hash.split("?")[1]).get("y");
+        if (/^\d{4}$/.test(year)) query.set("year",year);
         a.href = "planner/index.html?" + query;
         return;
       }

@@ -7,11 +7,11 @@ button,select,input,textarea,#exit{font:inherit;color:inherit;border:0;backgroun
 button,select,#exit{cursor:pointer;font-weight:700}
 button:hover,#exit:hover{filter:brightness(.95)}
 header button,header select,#exit{box-shadow:0 3px 12px #12274526}
-#circuit,#filter,#timeline{flex:1;min-width:0}
-#circuit,#play,.primary{background:#142844;color:white}
+#filter,#timeline{flex:1;min-width:0}
+#play,.primary{background:#142844;color:white}
 #exit,.close,#prev,#next,#play,#list{font-size:23px;text-align:center;padding:4px;min-width:42px;text-decoration:none}
 #play{font-size:16px;border-radius:50%}
-#add,.primary{background:#ffc442;color:#142844}
+.primary{background:#ffc442;color:#142844}
 #timeline{padding:0;accent-color:#126875}
 #day{font-size:19px;letter-spacing:-.5px}
 #fit{margin-left:auto;font-size:13px;background:#e9f6f5;color:#126875;min-height:34px}
@@ -71,7 +71,7 @@ label input,textarea{display:block;width:100%;border:1px solid #bac8d1;margin-to
 :root{--panel:clamp(320px,28vw,410px);--pine:#123e36;--aqua:#0b755f}
 body,#map{background:#a9dbe0}
 .state{color:#568163;font:700 10px system-ui;letter-spacing:1.7px;text-shadow:0 1px #ecffdf}
-#circuit,#play,.primary,.cityLabel{background:var(--pine);color:white}
+#play,.primary,.cityLabel{background:var(--pine);color:white}
 #speed{background:#ffd774;color:#173d34}
 #route,#statsToggle,#fit{color:#085745;background:#e4f4ea}
 #statsToggle,#fit{min-height:34px;font-size:12px;padding:6px 10px}
@@ -130,3 +130,39 @@ body,#map{background:#a9dbe0}
 :is(.pin,.statline,#choices) b img:is([src$="/rhythm-in-blue.png"],[src$="/en-corps-by-en-rich-ment.webp"]){background:#103c70}
 :is(.pin,.statline,#choices) b img[src$="/sky-ryders.png"]{background:#000}
 @media(max-width:600px){.tour-marker .pin b{width:26px;height:26px}}
+
+/* Compact viewer toolbar */
+header .row{display:grid;grid-template-columns:42px 76px minmax(0,1fr) 48px 42px;gap:4px;margin:0;padding:5px;background:#fff;border-radius:22px;box-shadow:0 5px 22px #14382e28}
+header .row>*{height:42px;min-width:0;padding:0;box-shadow:none;border-radius:17px;display:grid;place-items:center}
+header #year{display:block;width:100%;padding-left:6px;background:#edf4ef;font-size:14px}
+header #filter{display:block;width:100%;background:#123e36;color:white;padding-inline:6px;font-size:14px}
+header #filter:before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E")}
+header #list,header #exit{color:var(--pine);padding:0;min-width:0}
+header #speed{font-size:14px}
+footer{bottom:calc(19px + env(safe-area-inset-bottom));padding:12px 14px 10px;color:#123e36}
+footer .row:first-child{gap:4px;margin-bottom:0}
+#summary{font-weight:550;color:#4b685e;margin-block:3px 7px}
+#play{width:46px;height:46px;background:#08654f;box-shadow:0 3px 8px #123e3624}
+#timeline{margin:0}
+#retry{width:100%;background:var(--pine);color:#fff;margin-bottom:8px}
+#route{min-height:35px;margin-bottom:4px}
+#note{text-align:center;color:#53746a}
+#map .tour-marker .pin b{width:var(--badge);height:var(--badge);min-width:0;border:1px solid #fff;box-shadow:0 1px 4px #123e3655}
+#map .tour-marker .pin.show b{box-shadow:0 0 0 1.5px #f7a524,0 2px 6px #193d3650}
+#map .tour-marker .pin.first b,#map .tour-marker .pin.last b{opacity:.84}
+#map .pin b svg{max-width:90%;height:auto}
+#map .tour-marker:is(:hover,:focus-visible) .pin b{transform:scale(1.25)}
+@media(max-width:600px){
+ .state{font-size:8px;letter-spacing:1px}
+ .cityLabel{font-size:9px;padding:2px 5px}
+ #statsToggle,#fit{padding:5px 8px}
+}
+@media(max-width:365px),(max-height:540px){
+ header .row{grid-template-columns:35px 64px minmax(0,1fr) 39px 35px;gap:2px;padding:4px}
+ header #filter,header #speed,header #year{font-size:13px}
+ header #filter:before{display:none}
+ footer{padding:9px}
+ #statsToggle,#fit{font-size:11px;padding:4px}
+ #summary{font-size:12px}
+}
+@media(max-height:540px){header{width:min(56vw,395px)}footer{width:min(55vw,405px)}}
