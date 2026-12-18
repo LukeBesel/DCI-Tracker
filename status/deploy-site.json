@@ -1,1 +1,1 @@
-{"workflow":"Deploy site","conclusion":"success","url":"https://github.com/LukeBesel/DCI-Tracker/actions/runs/50216524742","sha":"32bbf93525526662a8bd744f54881cca410a4a2c","finished":"2026-12-18 03:22:14 UTC","failed_steps":""}
+{"workflow":"Deploy site","conclusion":"failure","url":"https://github.com/LukeBesel/DCI-Tracker/actions/runs/50217097628","sha":"d4f07d8684e79323e56d6f25da0cc2da6394d2a2","finished":"2026-12-18 03:26:30 UTC","failed_steps":"deploy: Run actions/deploy-pages@v4\n"}
