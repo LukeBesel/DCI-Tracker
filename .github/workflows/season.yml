@@ -2,7 +2,7 @@ name: Season results and schedule
 
 on:
   schedule:
-    - cron: "11,41 * * * *"
+    - cron: "*/5 * * * *"
   push:
     branches: [main]
     paths: [".github/workflows/season.yml", "scraper/scrape_upcoming.py", "scraper/scrape_drumcorpsnet.py"]
@@ -28,13 +28,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r scraper/requirements.txt
+      - name: Check scores and news between full refreshes
+        id: quick
+        if: github.event_name == 'schedule'
+        run: python scraper/quick_update.py
       - name: Run update scrape
+        if: github.event_name != 'schedule'
         run: bash scraper/run_all.sh update
       - name: Refresh BOA schedule and new finals
+        if: steps.quick.outputs.publish != 'false'
         run: |
           if [ "$(date -u +%H)" = "12" ]; then timeout 240 python scraper/boa.py || echo "::warning::BOA update unavailable"; fi
       - name: Commit results
-        if: always()
+        if: success() && steps.quick.outputs.publish != 'false'
         run: |
           git config user.name "dci-tracker-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -77,7 +83,7 @@ jobs:
       # deploy keeps this workflow in the "scrape" concurrency group while it
       # waits, which can starve the following update runs during a Pages delay.
       - name: Request site deploy
-        if: success()
+        if: success() && steps.quick.outputs.publish != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

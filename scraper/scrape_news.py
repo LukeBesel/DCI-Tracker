@@ -64,7 +64,7 @@ def feed_articles() -> list[dict]:
     long as the feed answers."""
     import xml.etree.ElementTree as ET
     from email.utils import parsedate_to_datetime
-    xml = fetch(FEED) or ""
+    xml = fetch(FEED, force=True, retries=1) or ""
     if not xml:
         return []
     try:
@@ -75,7 +75,7 @@ def feed_articles() -> list[dict]:
     for it in root.findall(".//item"):
         link = (it.findtext("link") or "").strip()
         title = norm_space(_html.unescape(it.findtext("title") or ""))
-        if not link or not title:
+        if not link.startswith("https://www.dci.org/news/") or not title:
             continue
         date = ""
         try:
@@ -105,7 +105,7 @@ def strip_tags(s: str) -> str:
 
 
 def main() -> int:
-    html = fetch(INDEX, force=True, retries=1) or fetch(INDEX) or ""
+    html = fetch(INDEX, force=True, retries=1) or ""
 
     # the previous run's output backstops everything below: a source having a
     # bad day must never take away content the app already had
@@ -135,7 +135,7 @@ def main() -> int:
     roundups = [a for a in articles if "corps-news-and-announcements" in a["url"]][:3]
     corps_items, item_seen = [], set()
     for r in roundups:
-        page = fetch(r["url"]) or ""
+        page = fetch(r["url"], force=r is roundups[0], retries=1) or fetch(r["url"]) or ""
         for logo, alt, name, blurb, link in ITEM.findall(page):
             corps = norm_space(name) or norm_space(alt)
             text = strip_tags(blurb)
@@ -176,6 +176,15 @@ def main() -> int:
     # nothing below needs dci.org any more — the feed may now trip the breaker
     from_feed = feed_articles()
     if articles:
+        # A newer story may reach RSS before the front page cache expires.
+        keys = {norm_url(a["url"]) for a in articles}
+        cutoff = articles[-1]["date"]
+        for item in from_feed:
+            key = norm_url(item["url"])
+            if key not in keys and item["date"] >= cutoff:
+                articles.append(item)
+                keys.add(key)
+        articles.sort(key=lambda a: a["date"], reverse=True)
         feed_imgs = {norm_url(a["url"]): a["image"] for a in from_feed if a.get("image")}
         for a in articles:
             if not a.get("image") and feed_imgs.get(norm_url(a["url"])):
