@@ -17,7 +17,7 @@ const path=require("node:path");
   await p.waitForTimeout(2000);
   console.log((await p.innerText("body")).slice(0,340),errors);
   await p.screenshot({path:"/tmp/preview-home.png"});
-  await p.click("#nav [data-route=map]");
+  await p.click("#mapBtn");
   await p.waitForSelector(".pin");
   assert.ok(await p.isVisible("#demo"));
   await p.screenshot({path:"/tmp/preview-map.png"});

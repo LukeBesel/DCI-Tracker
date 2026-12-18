@@ -23,7 +23,7 @@ const assert=require("node:assert/strict");
   }
   assert.equal(await p.locator('#nav [data-route=data]').count(),0);
   await p.setViewportSize({width:390,height:844});
-  await p.click("#nav [data-route=map]");
+  await p.click("#mapBtn");
   await p.waitForSelector("#year option[value='2026']",{state:"attached"});
   assert.equal(await p.inputValue("#year"),"2027");
   assert.equal(await p.innerText("#speed"),"2×");

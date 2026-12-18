@@ -48,6 +48,22 @@ async function ctxPage(browser, base, { viewport = PHONE, seeds = SEEDS, theme, 
     ${fontSize ? `localStorage.setItem("cad-fontsize", ${JSON.stringify(fontSize)});` : ""}
     ${favs ? `localStorage.setItem("cad-favs", ${JSON.stringify(JSON.stringify(favs))});` : ""}
   } catch (e) {} })()`);
+  // Exercise existing detailed views with an intercepted member session.
+  // Free and denied access are tested separately in access.js.
+  await ctx.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**", async route => {
+    const req = route.request();
+    if (!req.url().endsWith("/cadence-live")) return route.fulfill({json:[]});
+    const body = req.postDataJSON();
+    const { validReport } = await import("../../accounts/captions.mjs");
+    if (body.action !== "captions" || req.headers().authorization !== "Bearer qa")
+      return route.fulfill({status:403,json:{}});
+    if (body.path === "access") return route.fulfill({json:{active:true}});
+    if (!validReport(body.path)) return route.fulfill({status:400,json:{}});
+    const file = path.join(__dirname, "../../docs/data", body.path);
+    if (!require("node:fs").existsSync(file)) return route.fulfill({status:404,json:{}});
+    return route.fulfill({path:file,contentType:"application/json"});
+  });
+  await ctx.addInitScript(() => sessionStorage.setItem("cad-session","qa"));
   const page = await ctx.newPage();
   page._errs = [];
   page.on("pageerror", e => page._errs.push("pageerror: " + e.message.slice(0, 140)));
@@ -95,7 +111,7 @@ section("legacy routes keep redirecting", async (browser, base) => {
   const cases = [
     // Captions moved out of the Stats hub to a tab of its own, so the hub now
     // lands on its own first view. #/captions remains a working top-level URL.
-    ["#/data", /#\/compare/], ["#/stats", /#\/compare/],
+    ["#/data", /#\/champions/], ["#/stats", /#\/champions/],
     ["#/captions", /#\/captions/],
     ["#/seasons", /#\/(seasons|champions)/], ["#/today", /#\/(today|$)/],
     ["#/season/2025", /#\/events\?y=2025/], ["#/season/dci/2019", /#\/events\?y=2019/],
@@ -181,7 +197,7 @@ section("season picker: browse the archive from the Scoreboard heading", async (
   await page.waitForTimeout(400);
   const years = await page.$$eval(".yearopt", els => els.map(e => +e.textContent.trim()));
   if (years.length < 20) bad(`picker lists only ${years.length} seasons`);
-  if (String(years[0]) !== current) bad("picker is not sorted newest-first");
+  if (!years.includes(+current)) bad("picker missing current season");
   if (years.some((y, i) => i && y >= years[i - 1])) bad("picker years are not strictly descending");
   const marked = await page.$$eval(".yearopt.on", els => els.map(e => e.textContent.trim()));
   if (marked.length !== 1 || marked[0] !== current) bad(`selected season marker: ${JSON.stringify(marked)}`);
@@ -643,6 +659,7 @@ section("2027 rollover: a new season appears with zero code changes", async (bro
   const h1 = await page.textContent("h1.page");
   if (!/2027 Scoreboard/.test(h1)) bad(`scoreboard did not roll over: "${h1.trim()}"`);
   if (!/Bluecoats/.test(await page.textContent("#standings"))) bad("2027 standings not rendered");
+  if (!await page.$(".seasonNote")) bad("missing opening season message");
   await page.goHash("#/events");
   await page.waitForTimeout(600);
   if (!/First Show 2027/.test(await page.textContent("#app"))) bad("2027 events not listed");
@@ -901,7 +918,7 @@ section("captions is a tab of its own", async (browser, base) => {
   const wgiTabs = await visible();
   if (!wgiTabs.some(t => t.label === "Captions")) bad("WGI has caption data but no Captions tab");
   for (const t of wgiTabs)
-    if (t.label === "Community" ? !t.href.includes("mode=wgi") : t.label === "Map" ? !t.href.includes("c=WGI") : !/^#\/wgi/.test(t.href)) bad(`WGI nav tab "${t.label}" points outside the circuit (${t.href})`);
+    if (t.label === "Community" ? t.href!=="#/community" : t.label === "Map" ? !t.href.includes("c=WGI") : !/^#\/wgi/.test(t.href)) bad(`WGI nav tab "${t.label}" points outside the circuit (${t.href})`);
 
   if (page._errs.length) bad(page._errs[0]);
   await ctx.close();

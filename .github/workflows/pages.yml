@@ -38,12 +38,13 @@ jobs:
         run: |
           python -m pip install -r scraper/requirements.txt
           python scraper/validate_data.py
+      - run: python accounts/public_build.py public-site
       - name: Enable and configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: public-site
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -10,7 +10,7 @@ The public GitHub Pages build has no checkout. Build the commercial site from th
 
 ## Community
 
-The free app shares the Cadence Accounts database with the commercial build. Sign-in is by email code. Access tokens expire and are stored in the tab session. Public clips use a public feed. Private posts require owner approval and current membership. Video files are retrieved through short-lived signed URLs and can be copied by anyone with access. Third-party YouTube privacy settings still apply. Use group codes privately and verify the requester's identity independently of the display name.
+The free app shares the Cadence Accounts database with the commercial build. Sign-in requires a verified session. Web providers appear when enabled in Supabase. Access tokens expire and are stored in the tab session. Shared clips use one members-only feed across circuits after migration 008. Private posts require owner approval and current membership. Video files are retrieved through short-lived signed URLs and can be copied by anyone with access. Third-party YouTube privacy settings still apply. Use group codes privately and verify the requester's identity independently of the display name.
 
 Review tour_reports and hidden posts regularly, respond to rights complaints, and monitor storage and egress. Three reports from distinct accounts hide a post. Direct clips are capped at 20 MiB, four per account and 36 across the project. This leaves space on the free tier but does not guarantee bandwidth. Review or remove unused files through the Storage API. The app does not provide transcoding, vetted moderators, or automatic copyright review.
 

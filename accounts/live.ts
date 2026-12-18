@@ -3,9 +3,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import Stripe from "npm:stripe@23.4.0";
 
+import {validReport} from "./captions.mjs";
 import {breakdown} from "./compare.mjs";
 const env = (name: string) => Deno.env.get(name) ?? "";
-const origin = env("CADENCE_ORIGIN");
+const origin = env("CADENCE_ORIGIN") || "https://cadencescores.com";
 const key = env("CADENCE_STRIPE_KEY");
 const priceId = "price_1Uno53QoBHoexu4UN6YjiM0n";
 const headers = {
@@ -87,16 +88,21 @@ Deno.serve(async req => {
     if(!token) return reply({error:"Sign in required"},401);
     const {data:{user},error}=await db.auth.getUser(token);
     if(error||!user?.email_confirmed_at) return reply({error:"Verified account required"},401);
-    const {action,year,left,right}=await req.json();
+    const {action,year,left,right,path:report}=await req.json();
     if(action==="checkout"&&!flags.sales)return reply({error:"Sales closed"},503);
-    if(action==="compare"){
+    if(action==="compare"||action==="captions"){
       const {data:paid,error}=await accounts().select("user_id").eq("user_id",user.id)
         .eq("status","active").gt("expires_at",new Date().toISOString()).maybeSingle();
       if(error||!paid)return reply({error:"Active membership required"},403);
-      if(!Number.isInteger(year)||year<2013||year>new Date().getFullYear())return reply({error:"Invalid year"},400);
-      const res=await fetch("https://lukebesel.github.io/DCI-Tracker/data/captions/"+year+".json",{signal:AbortSignal.timeout(8000)});
-      if(!res.ok)return reply({error:"Season unavailable"},404);
-      return reply({shows:breakdown(await res.json(),left,right)});
+      if(action==="captions" && report==="access")return reply({active:true});
+      if(action==="compare" && (!Number.isInteger(year)||year<2013||year>new Date().getFullYear()))
+        return reply({error:"Invalid year"},400);
+      const file=action==="compare" ? "captions/"+year+".json" : report;
+      if(!validReport(file))return reply({error:"Invalid report"},400);
+      const result=await db.storage.from("cadence-captions").download(file);
+      if(result.error||!result.data)return reply({error:"Season unavailable"},404);
+      const rows=JSON.parse(await result.data.text());
+      return reply(action==="compare" ? {shows:breakdown(rows,left,right)} : rows);
     }
     if(!["checkout","portal","refresh"].includes(action))return reply({error:"Unknown action"},400);
     const {data:account,error:lookup}=await accounts().select("customer_id").eq("user_id",user.id).maybeSingle();

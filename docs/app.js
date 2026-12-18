@@ -5,6 +5,7 @@
   const cache = new Map();
 
   async function data(path) {
+    if (window.CadPlus.protected(path)) return window.CadPlus.read(path);
     if (cache.has(path)) return cache.get(path);
     const p = fetch("data/" + path).then(r => {
       if (!r.ok) throw new Error(path + " " + r.status);
@@ -718,7 +719,7 @@
   }
 
   function setNav(route) {
-    document.querySelectorAll("#nav a, #statsBtn").forEach(a =>
+    document.querySelectorAll("#nav a, #statsBtn, #mapBtn").forEach(a =>
       a.classList.toggle("active", a.dataset.route === route));
     // Every view routes through here, so this is the one place that can keep
     // the footer's source credit honest: WGI pages credit WGI, everything
@@ -734,6 +735,11 @@
     }
     paintBrandMode();
     applyNavMode();
+    const scoring = ["rankings","events","corps","captions","data"].includes(route)
+      && !/^#\/(?:news|predictions)/.test(location.hash) && currentMode().id!=="boa";
+    document.getElementById("updated").hidden = !scoring;
+    document.getElementById("statsBtn").hidden = !scoring;
+    document.getElementById("mapBtn").hidden = route !== "rankings";
   }
 
   /* A mode you can leave by tapping the next tab isn't a mode. While a WGI
@@ -753,14 +759,19 @@
     const m = currentMode();
     const wgi = m.id.startsWith("wgi");
     const d = wgi && m.id.startsWith("wgi:") ? m.id.slice(4) : null;
-    const qs = d ? `?d=${encodeURIComponent(d)}` : "";
+    const selection = new URLSearchParams(location.hash.split("?")[1]);
+    const filters = new URLSearchParams();
+    if(d)filters.set("d",d);
+    if(wgi && /^\d{4}$/.test(selection.get("y")))filters.set("y",selection.get("y"));
+    const qs = filters.size ? "?" + filters.toString() : "";
     const map = NAV_MODE[wgi ? "wgi" : m.id];
-    document.querySelectorAll("#nav a, #statsBtn").forEach(a => {
-      if(a.dataset.route==="community"){a.href="#/community?mode="+encodeURIComponent(m.id);return;}
+    document.querySelectorAll("#nav a, #statsBtn, #mapBtn").forEach(a => {
+      if(a.dataset.route==="community"){a.href="#/community";return;}
       if (a.dataset.route === "map") {
         const circuit = wgi ? "WGI" : m.id.toUpperCase();
         const query = new URLSearchParams({c: circuit, from: "app"});
         if (d) query.set("d", d);
+        if (wgi && filters.has("y")) query.set("year", filters.get("y"));
         if (circuit === "DCI") {
           query.set("tour", "1");
           const year = new URLSearchParams(location.hash.split("?")[1]).get("y");
@@ -818,7 +829,7 @@
      its own holding the three caption-derived views, and Stats keeps the
      general reference tools. Two shallow groups beat one deep pile. */
   const CAP_SUBS = [["captions", "Sheets"], ["breakdown", "Breakdown"], ["judges", "Judges"]];
-  const DATA_SUBS = [["compare", "Compare"], ["champions", "Champions"], ["records", "Records"], ["database", "Database"]];
+  const DATA_SUBS = [["champions", "Champions"], ["records", "Records"], ["compare", "Compare"], ["database", "Database"]];
   // the strip scrolls horizontally on a narrow screen; once the view's
   // innerHTML lands, nudge the active view into view so landing on "Database"
   // (the rightmost tab) never leaves it clipped off the right edge
@@ -1298,21 +1309,30 @@
     const years = (meta.seasons || []).map(s => s.year).filter(y => Number.isFinite(y)).sort((a, b) => b - a);
     const latest = years[0] || new Date().getUTCFullYear();
     const asked = +parseHashQuery(qs).y;
-    const year = years.includes(asked) ? asked : latest;
+    const choices=CadBoard.selectable(years);
+    const year = choices.includes(asked) ? asked : latest;
     // only the newest season is "live" — past seasons are settled history, so
     // they skip the live-tracking, Following and off-season modules entirely
     const isCurrent = year === latest;
     const header = yearHeaderHtml(year);
-    const pickYear = () => wireYearPicker(years, year, y => {
+    const pickYear = () => wireYearPicker(choices, year, y => {
       location.hash = y === latest ? "#/" : `#/?y=${y}`;
     });
 
+    const prev=years.find(y=>y<year);
+    const opening=count=>CadBoard.opening(year,count,prev,"#/?y="+prev);
+    if(!years.includes(year)){
+      app.innerHTML=header+opening(0);pickYear();return;
+    }
     let rk;
     try {
       // the current season reads the pipeline's own rankings.json; past
       // seasons are rebuilt from their events file with the identical
       // algorithm (see CadSeasonUtils.rankingsFromEvents)
-      if (isCurrent) rk = await data("rankings.json");
+      if (isCurrent) {
+        rk = await data("rankings.json");
+        if(+rk.season!==year)rk=window.CadSeasonUtils.rankingsFromEvents(await data(`seasons/${year}.json`),{season:year});
+      }
       else {
         if (!archiveBoards.has(year)) {
           archiveBoards.set(year,
@@ -1328,11 +1348,12 @@
       return;
     }
     if (stale()) return;
-    if (stale()) return;
     if (isCurrent) { await LIVE.refresh().catch(() => {}); if (stale()) return; }
     // an archived board keeps every class in `standings` so season-stitching
     // sees a corps' whole year, but only offers the rankable ones as boards
     const classes = sortClasses((rk.listClasses || Object.keys(rk.standings || {})).slice());
+    const scored=Object.values(rk.standings||{}).reduce((n,g)=>n+g.rows.filter(r=>Number.isFinite(r.score)).length,0);
+    if(isCurrent&&!scored){app.innerHTML=header+opening(0);pickYear();return;}
     if (!classes.length) {
       app.innerHTML = header + `<div class="card"><div class="empty">${isCurrent
         ? `No scores yet for ${esc(String(year))} — check back after the first show.`
@@ -1359,6 +1380,7 @@
     const selectedSet = new Set(selected);
     app.innerHTML = h`
       ${header}
+      ${isCurrent ? opening(scored) : ""}
       ${isCurrent ? '<div id="followMount"></div>' : ""}
       <div class="filters"><div id="clsSel"></div></div>
       <div class="rk-grid">
@@ -1538,7 +1560,7 @@
         hash: "#/", mark: "DCI", suffix: " - DCI" },
     ] },
     { group: "WGI · Sport of the Arts", items: [
-      { id: "wgi", label: "WGI", desc: "All three activities", hash: "#/wgi",
+      { id: "wgi", label: "WGI", desc: "Start with Color Guard", hash: "#/wgi",
         mark: "WGI", wgi: true, suffix: " - WGI" },
       ...WGI_DIVS.map(d => ({
         id: "wgi:" + d, label: d, hash: `#/wgi?d=${encodeURIComponent(d)}`,
@@ -1554,7 +1576,7 @@
 
   // which mode the current URL is in
   function currentMode() {
-    if(location.hash.startsWith("#/community"))return ALL_MODES.find(m=>m.id===new URLSearchParams(location.hash.split("?")[1]).get("mode"))||ALL_MODES[0];
+    if(location.hash.startsWith("#/community"))return ALL_MODES.find(m=>m.id===sessionStorage.getItem("cad-last-circuit"))||ALL_MODES[0];
     if (/^#\/boa\b/.test(location.hash)) return ALL_MODES.find(m => m.id === "boa");
     if (!/^#\/wgi\b/.test(location.hash)) return ALL_MODES[0];
     const d = new URLSearchParams((location.hash.split("?")[1] || "")).get("d");
@@ -1564,9 +1586,11 @@
   function paintBrandMode() {
     const m = currentMode();
     const el = document.getElementById("brandMode");
-    if (el) el.textContent = m.suffix;
-    document.title = "Cadence" + m.suffix;
-    document.getElementById("updated").hidden = m.id === "boa";
+    if(!location.hash.startsWith("#/community"))sessionStorage.setItem("cad-last-circuit",m.id);
+    const suffix = location.hash.startsWith("#/community") ? " - Community" : m.suffix;
+    if (el) el.textContent = suffix;
+    document.title = "Cadence" + suffix;
+
     const wrap = document.getElementById("brandWrap");
     if (wrap) wrap.dataset.mode = m.id;
   }
@@ -1577,7 +1601,8 @@
       (g.items.some(i => i.sub)
         ? g.items.filter(i => !i.sub).map(i => modeItemHtml(i, here)).join("") +
           `<div class="modesub">${g.items.filter(i => i.sub).map(i => modeItemHtml(i, here)).join("")}</div>`
-        : g.items.map(i => modeItemHtml(i, here)).join(""))).join("");
+        : g.items.map(i => modeItemHtml(i, here)).join(""))).join("") +
+      '<a class="modeitem" href="#/settings" role="menuitem"><span class="mi-mark" aria-hidden="true">⚙</span><span class="mi-txt">Settings<small>Appearance, favorites and alerts</small></span></a>';
   }
   function modeItemHtml(m, here) {
     return `<a class="modeitem ${m.id === here ? "on" : ""}" href="${m.hash}" role="menuitem" data-mode="${esc(m.id)}">
@@ -1634,7 +1659,7 @@
   /* Shared setup for every WGI view: resolve the season, the division and the
      class from the URL, with the data loaded once. Returns null when it has
      already painted a failure state, so callers just bail. */
-  async function wgiContext(query, stale) {
+  async function wgiContext(query, stale,board=false) {
     const q = new URLSearchParams(query || "");
     let meta;
     try {
@@ -1653,11 +1678,18 @@
       return null;
     }
     const years = seasons.map(s => s.year);
-    const year = years.includes(+q.get("y")) ? +q.get("y") : years[0];
+    const supported = q.get("d") ? seasons.filter(s => s.divisions?.includes(q.get("d"))).map(s=>s.year) : years;
+    if (supported.length) years.splice(0,years.length,...supported);
+    const latest=years[0];
+    if(board)years.splice(0,years.length,...CadBoard.selectable(years));
+    const year = years.includes(+q.get("y")) ? +q.get("y") : latest;
     const srec = seasons.find(s => s.year === year) || {};
 
     let season = [];
-    try { season = await data(`wgi/seasons/${year}.json`); } catch (e) { season = []; }
+    if(srec.year)try { season = await data(`wgi/seasons/${year}.json`); } catch (e) {
+      if(!stale())app.innerHTML='<p>Couldn’t load WGI scores. Please try again.</p>';
+      return null;
+    }
     if (stale()) return null;
 
     // divisions actually present in THIS season (Winds only exists from 2015,
@@ -1665,6 +1697,7 @@
     const divisions = srec.divisions && srec.divisions.length
       ? srec.divisions
       : [...new Set(season.flatMap(ev => (ev.classes || []).map(c => c.division)))].filter(Boolean);
+    if(!srec.year)divisions.push("Color Guard","Percussion","Winds");
     const division = divisions.includes(q.get("d")) ? q.get("d") : divisions[0];
 
     const classesInDiv = wgiClassSort([...new Set(season.flatMap(ev =>
@@ -1680,7 +1713,7 @@
 
   async function viewWgi(query, stale) {
     setNav("rankings");
-    const ctx = await wgiContext(query, stale);
+    const ctx = await wgiContext(query, stale,true);
     if (!ctx) return;
     const { years, year, season, divisions, division, classesInDiv, cls, finalsOnly } = ctx;
 
@@ -1699,44 +1732,71 @@
     wireYearPicker(years, year, y => { location.hash = link(null, null, y); });
 
     const body = document.getElementById("wgiBody");
+    const prev=ctx.seasons.find(s=>s.year<year&&s.divisions?.includes(division))?.year;
+    const scored=season.flatMap(e=>e.classes||[]).filter(g=>g.division===division).reduce((n,g)=>n+(g.results||[]).filter(r=>Number.isFinite(r.score)).length,0);
+    const opening=year>=new Date().getFullYear()?CadBoard.opening(year,scored,prev,link(null,null,prev)):"";
+    if(!scored&&opening){body.innerHTML=opening;return;}
     if (!classesInDiv.length) {
       body.innerHTML = `<div class="card"><div class="empty">No ${esc(division)} results for ${year}.</div></div>`;
       return;
     }
 
-    // standings for the chosen class: each unit's best score of the season
-    const best = new Map();
-    season.forEach(ev => (ev.classes || []).forEach(g => {
-      if (g.division !== division || g.class !== cls) return;
-      (g.results || []).forEach(r => {
-        const cur = best.get(r.corps);
-        if (!cur || r.score > cur.score)
-          best.set(r.corps, { corps: r.corps, score: r.score, event: ev.name, date: ev.date });
-      });
-    }));
-    const rows = [...best.values()].sort((a, b) => b.score - a.score);
-
-    body.innerHTML = `
-      <div class="card">
-        ${classesInDiv.length > 1 ? `<div class="chiprow" id="wgiCls">${classesInDiv.map(c =>
-          `<a class="yearopt ${c === cls ? "on" : ""}" href="${link(null, c)}">${esc(c)}</a>`).join("")}</div>`
-        : `<h2>${esc(cls)}</h2>`}
-        <div class="evdone">${finalsOnly
-          ? `${esc(division)} · World Championship finals`
-          : `${esc(division)} · each unit's best score of ${year}`}</div>
-        <div class="tscroll"><table class="t"><thead><tr>
-          <th class="rank">#</th><th>Unit</th><th class="num">Score</th>${finalsOnly ? "" : "<th class=\"m-hide\">Best at</th>"}
-        </tr></thead><tbody>
-          ${rows.map((r, i) => `<tr>
-            <td class="rank">${i + 1}</td>
-            <td>${esc(r.corps)}</td>
-            <td class="num score">${score3(r.score)}</td>
-            ${finalsOnly ? "" : `<td class="m-hide" style="color:var(--text-secondary);font-size:12.5px">${esc(r.event || "")}</td>`}
-          </tr>`).join("")}
-        </tbody></table></div>
+    const history = new Map();
+    for (const ev of season) for (const g of ev.classes || []) {
+      if (g.division !== division || g.class !== cls) continue;
+      for (const r of g.results || []) {
+        if (!Number.isFinite(r.score)) continue;
+        if (!history.has(r.corps)) history.set(r.corps, []);
+        history.get(r.corps).push({corps:r.corps,score:r.score,event:ev.name,date:ev.date,display:ev.date_display});
+      }
+    }
+    for(const list of history.values())list.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+    const unitLink = r => "#/wgi/unit/"+encodeURIComponent(wgiSlug(r.corps))+wgiQS(ctx);
+    const board = window.CadBoard;
+    body.innerHTML = opening+`<div class="card">
+      <select id="wgDivisionClass" class="ctrl" aria-label="Competition class">${classesInDiv.map(c =>
+        `<option value="${esc(link(null,c))}" ${c===cls?"selected":""}>${esc(c)}</option>`).join("")}</select>
+      <div class="chiprow" id="wgiCls">${classesInDiv.map(c =>
+        `<a class="yearopt ${c===cls?"on":""}" href="${link(null,c)}">${esc(c)}</a>`).join("")}</div>
+        <input class="ctrl" type="search" id="wgFind" placeholder="Find a unit" aria-label="Find a unit">
+      <div class="boardTools">
+        <button class="tab" id="wgBest" aria-pressed="true">Season best</button>
+        <button class="tab" id="wgLatest" aria-pressed="false">Latest score</button>
+        <button class="tab" id="wgStars" aria-pressed="false">★ Following</button>
       </div>
-      ${wgiEventsCard(season, division, year, finalsOnly)}`;
-    collapseRows(body.querySelector("tbody"), 10, "units");
+      <div id="wgResults"></div></div>${wgiEventsCard(season, division, year, finalsOnly)}`;
+    const el=id=>document.getElementById(id);
+    el("wgDivisionClass").onchange=e=>{location.hash=e.target.value;};
+    let latest=false, starred=false;
+    function draw(){
+      const query=el("wgFind").value.toLowerCase().trim();
+      const sorted=[...history.values()].map(list=>{
+        const best=list.reduce((a,b)=>a.score>b.score?a:b);
+        return {...(latest?list.at(-1):best),values:list.map(r=>r.score)};
+      }).sort((a,b)=>b.score-a.score||a.corps.localeCompare(b.corps));
+      let rank=0;
+      sorted.forEach((r,i)=>{if(!i||sorted[i-1].score!==r.score)rank=i+1;r.rank=rank;});
+      const rows=sorted.filter(r=>r.corps.toLowerCase().includes(query)&&(!starred||board.follows(r.corps,division)));
+      const label=latest?"Latest score":"Season best";
+      el("wgResults").innerHTML=(!starred&&!query?board.podium(rows,division,label,unitLink):"")+
+        `<p class="evdone">${rows.length} units · ${latest?"Latest score":"Season best"} across rounds</p>`+
+        (rows.length?`<div class="tscroll"><table class="boardRows"><thead><tr><th>#</th><th>Unit and show</th><th class="traceCol">Season</th><th class="num">Score</th><th aria-label="Follow"></th></tr></thead>
+        <tbody>${rows.map(r=>`<tr><td class="rank">${board.badge(r.rank)}</td>
+          <td><div class="teamLine">${board.icon(r.corps,division,true)}<div><a href="${unitLink(r)}"><strong>${esc(r.corps)}</strong></a>
+          <time>${esc(fmtDateY(r.date)||r.display||"Date unavailable")}</time><small>${esc(r.event)}</small></div></div></td>
+          <td class="traceCol">${board.trend(r.values)||"—"}</td>
+          <td class="num"><b>${score3(r.score)}</b><small>${r.rank===1?"Leader":score3(sorted[0].score-r.score)+" back"}</small></td>
+          <td>${board.star(r.corps,division)}</td></tr>`).join("")}</tbody></table></div>`:
+          '<p class="empty">'+(starred?"Star a unit in the full standings to follow it here.":"No matching units.")+'</p>');
+      if(rows.length)collapseRows(el("wgResults").querySelector("tbody"),10,"units");
+      for(const [id,value] of [["wgBest",!latest],["wgLatest",latest],["wgStars",starred]])el(id).setAttribute("aria-pressed",value);
+    }
+    el("wgBest").onclick=()=>{latest=false;draw();};
+    el("wgLatest").onclick=()=>{latest=true;draw();};
+    el("wgStars").onclick=()=>{starred=!starred;draw();};
+    el("wgFind").oninput=draw;
+    body.addEventListener("click",e=>{if(starred&&e.target.closest("[data-star]"))setTimeout(()=>{if(!stale())draw();},0);});
+    draw();
   }
 
   function divisionLabelCount(season, division) {
@@ -1765,7 +1825,7 @@
             <span class="kicker" style="white-space:nowrap">${esc(ev.date_display || ev.date || "")}</span>
           </div>
           <div class="evdone">${groups.length} ${groups.length === 1 ? "class" : "classes"} · ${units} units${
-            ev.recap_url ? ` · <a href="${encodeURI(ev.recap_url)}" target="_blank" rel="noopener">judge recap →</a>` : ""}</div>
+            ev.recap_url ? ` · <a href="#/wgi/captions${wgiQS(ctx)}">Plus · Judge sheets →</a>` : ""}</div>
           ${groups.map(g => `<div style="margin-top:8px">
             <div class="evdone" style="font-weight:700;color:var(--text-primary)">${esc(g.class)}</div>
             <div class="tscroll"><table class="t"><tbody>${(g.results || []).map((r, i) => `<tr>
@@ -1803,6 +1863,8 @@
     app.innerHTML = `
       <h1 class="page">${yearPickerHtml(year)} WGI ${esc(division)} Units
         <span class="kicker">· ${total.toLocaleString()} ${total === 1 ? "unit" : "units"}</span></h1>
+      <input type="search" id="unitSearch" class="ctrl" aria-label="Find a WGI unit" placeholder="Find a unit or class">
+      <p id="unitMatches" role="status"></p>
       ${classesInDiv.filter(c => byClass.has(c)).map(c => {
         const rows = [...byClass.get(c).entries()].sort((a, b) => b[1] - a[1]);
         return `<div class="card"><h2>${esc(c)}</h2>
@@ -1811,6 +1873,20 @@
             <td><a href="#/wgi/unit/${encodeURIComponent(wgiSlug(name))}${wgiQS(ctx)}">${esc(name)}</a></td>
             <td class="num score">${score3(sc)}</td></tr>`).join("")}</tbody></table></div></div>`;
       }).join("") || `<div class="card"><div class="empty">No ${esc(division)} units for ${year}.</div></div>`}`;
+    document.getElementById("unitSearch").oninput = e => {
+      const term=e.target.value.trim().toLowerCase();
+      let count=0;
+      for(const card of app.querySelectorAll(".card")){
+        const rows=card.querySelectorAll("tbody tr");
+        const group=card.querySelector("h2")?.textContent.toLowerCase()||"";
+        for(const row of rows){
+          row.hidden=!group.includes(term)&&!row.cells[1].textContent.toLowerCase().includes(term);
+          if(!row.hidden)count++;
+        }
+        card.hidden=rows.length>0&&!card.querySelector("tr:not([hidden])");
+      }
+      document.getElementById("unitMatches").textContent=term?count+" matching entries":"";
+    };
     wireYearPicker(years, year, y => { location.hash = `#/wgi/units?y=${y}&d=${encodeURIComponent(division)}`; });
   }
 
@@ -3540,8 +3616,9 @@
     // (recaps only exist for the DCI.org era — skip the fetch for old years)
     let capRows = [];
     let recEv = null;
+    const canSeeCaptions = +year >= 2013 && await window.CadPlus.active();
     try {
-      if (+year >= 2013) {
+      if (canSeeCaptions) {
         recEv = await recapEvent(year, ev.name, ev.date);
         const all = await data(`captions/${year}.json`);
         capRows = all.filter(r => r[1] === ev.name && (!ev.date || r[0] === ev.date));
@@ -3593,6 +3670,7 @@
       <div class="crumbs"><a href="#/events?y=${year}">Shows</a> / <a href="#/events?y=${year}">${year}</a> / ${esc(ev.name)}</div>
       <h1 class="page">${esc(ev.name)}</h1>
       <p class="lede">${esc(fmtDateY(ev.date) || ev.date_display || "")}${ev.location ? " · " + esc(ev.location) : ""}${ev.url ? h` · <a href="${encodeURI(ev.url)}" target="_blank" rel="noopener">source ↗</a>` : ""}</p>
+      ${!canSeeCaptions && ev.has_recap ? window.CadPlus.card() : ""}
       <button id="evShare" class="favtoggle" style="margin:0 0 12px" title="Share this show">${SHARE_SVG} Share</button>
       ${(ev.classes || []).map((c, ci) => h`
         <div class="card cardgap"><h2>${esc(c.label || c.class)}</h2>
@@ -3600,7 +3678,7 @@
         ${c.results.map(r => `<tr${FAVS.has(r.corps) || r.corps === focus ? ` class="favrow"${r.corps === focus ? ' data-focus="1"' : ""}` : ""}><td class="rank">${r.place ?? "—"}</td><td>${corpsLink(r.corps)}</td><td class="num score">${score3(r.score)}</td></tr>`).join("")}
         </tbody></table></div>
         ${capSection(c.class, ci)}</div>`).join("")}
-      ${ev.recap_url ? `<p style="font-size:12.5px;color:var(--muted)"><a href="${encodeURI(ev.recap_url)}" target="_blank" rel="noopener">Official recap on DCI.org ↗</a></p>` : ""}
+      ${canSeeCaptions && ev.recap_url ? `<p style="font-size:12.5px;color:var(--muted)"><a href="${encodeURI(ev.recap_url)}" target="_blank" rel="noopener">Official recap on DCI.org ↗</a></p>` : ""}
       ${ev.location ? `<p style="font-size:12.5px;color:var(--muted)"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((ev.name || "") + " " + ev.location)}" target="_blank" rel="noopener">Venue map ↗</a></p>` : ""}`;
     wireShare("evShare", `${ev.name} · Cadence`);
     document.querySelectorAll(".capcta").forEach(btn => wireCapCta(btn,
@@ -3934,7 +4012,7 @@
   }
 
   /* ============ DATABASE ============ */
-  const DB = { scores: null, captions: null, sort: [0, -1] };
+  const DB = { scores: null, sort: [0, -1] };
   async function loadScores() {
     if (DB.scores) return DB.scores;
     const idx = await data("db/index.json");
@@ -3943,12 +4021,11 @@
     return DB.scores;
   }
   async function loadCaptionRows() {
-    if (DB.captions) return DB.captions;
+
     const idx = await data("captions/index.json");
     const parts = await Promise.all(idx.seasons.map(s =>
       data(`captions/${s.year}.json`).then(rows => rows.map(r => [s.year, ...r]))));
-    DB.captions = parts.flat();
-    return DB.captions;
+    return parts.flat();
   }
 
   // dataset configs: column labels, key row indices, loader
@@ -4015,6 +4092,11 @@
       const gen = ++dbGen;
       document.getElementById("dbtable").innerHTML = "<div class='loading'>Loading…</div>";
       cfg = DB_SETS[setKey];
+      rows = filtered = [];
+      if (setKey === "captions" && !await window.CadPlus.active()) {
+        if (!stale() && gen === dbGen) document.getElementById("dbtable").innerHTML = window.CadPlus.card();
+        return;
+      }
       let got;
       try { got = await cfg.load(); }
       catch (e) {
@@ -5060,7 +5142,7 @@
 
   // About, data sources, non-affiliation, and privacy — the app's honest
   // self-description. Everything stated here must stay true to the actual
-  // implementation (no accounts, no trackers, relay stores only what /subscribe
+  // implementation (account features are described separately from /subscribe
   // is sent). Update this page whenever that reality changes.
   function viewAbout() {
     setNav("");
@@ -5101,9 +5183,8 @@
       </div>
       <div class="card cardgap">
         <h2>Privacy</h2>
-        <p class="abouttxt">Cadence has no accounts and no sign-in. Your settings, favorites and predictions are stored in this browser. Optional score alerts also send preferences to the relay as described below.</p>
-        <p class="abouttxt">There is no advertising and no behavioral analytics. The app makes no
-          requests to tracking services.</p>
+        <p class="abouttxt">Your settings, favorites and predictions stay on this device. Community and Plus use Supabase for sign-in and account data. Community posts, replies, likes, reports, uploaded files and group memberships are stored online. Members can save copies of files they can access.</p>
+        <p class="abouttxt">Posts in the main feed are visible to signed-in members. Group posts require approval. Embedded YouTube videos use YouTube services. Stripe processes web subscriptions. Cadence stores membership status and saved season plans.</p>
         <p class="abouttxt"><b>Score alerts</b> are the one optional feature that stores anything
           off-device: turning them on registers an anonymous browser push endpoint${relayHost ? ` with the
           alert relay (<span class="mono">${esc(relayHost)}</span>)` : ""} along with your starred corps and
@@ -5164,9 +5245,9 @@
   /* ============ router ============ */
   const routes = [
     [/^#\/community(?:\?.*)?$/,()=>{setNav("community");return window.communityView(app);}],
-    [/^#\/boa(?:\/(shows|bands))?$/,m=>{
+    [/^#\/boa(?:\/(shows|bands))?(?:\?y=(\d{4}))?$/,(m,st)=>{
       setNav(m[1]==="shows"?"events":m[1]==="bands"?"corps":"rankings");
-      return window.boaView(app,m[1]);
+      return window.boaView(app,m[1],+m[2],st);
     }],
     // "#/" is the current season; "#/?y=1994" is that season's board
     [/^#?\/?(?:\?(.*))?$/, (m, st) => viewRankings(m[1], st)],
@@ -5186,12 +5267,8 @@
     [/^#\/news$/, viewNews],
     [/^#\/predictions$/, viewPredictions],
     [/^#\/(?:seasons|champions)$/, viewSeasons],
-    // Stats hub entry — lands on the captions front page. "#/data" is the
-    // legacy name for the same hub; keep both redirecting forever so old
-    // shared links never break.
-    // Stats no longer owns the caption views, so it lands on its own first
-    // tab. #/captions is a top-level route now and keeps working untouched.
-    [/^#\/(?:stats|data)$/, () => { location.replace("#/compare"); }],
+    // Both Data entry points open the first tab.
+    [/^#\/(?:stats|data)$/, () => { location.replace("#/champions"); }],
     [/^#\/season\/(\d{4})$/, m => { location.replace(`#/events?y=${m[1]}`); }],
     [/^#\/event\/(\d{4})\/(\d+)(?:\?(.*))?$/, (m, st) => viewEvent(m[1], m[2], st, m[3])],
     [/^#\/captions(?:\?(.*))?$/, (m, st) => viewCaptions(m[1], st)],
@@ -5248,6 +5325,13 @@
     const hashv = location.hash || "#/";
     rememberSpot();
     window.scrollTo(0, 0);
+    if (/^#\/(?:wgi\/)?(?:captions|judges|breakdown)(?:\?|$)/.test(hashv)) {
+      setNav("captions");
+      app.innerHTML = '<div class="loading">Checking Plus access…</div>';
+      const paid = await window.CadPlus.active();
+      if (stale()) return;
+      if (!paid) { app.innerHTML = window.CadPlus.card(); return; }
+    }
     for (const [re, fn] of routes) {
       const m = hashv.match(re);
       if (m) {

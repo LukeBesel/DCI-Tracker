@@ -1,11 +1,11 @@
 // Include an offline snapshot and refresh data from the same public site.
-import {cpSync,readFileSync,existsSync,renameSync,mkdtempSync,writeFileSync} from 'node:fs';
+import {readFileSync,existsSync,renameSync,mkdtempSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 execFileSync(process.env.PYTHON || 'python3',['../scraper/validate_data.py']);
 const meta=JSON.parse(readFileSync('../docs/data/meta.json'));
 if(!meta.seasons.length || meta.source?.name==="Fictional sample results")throw Error("Missing real results");
 if(existsSync("www")) renameSync("www",mkdtempSync("./.previous-")+"/www");
-cpSync('../docs','www',{recursive:true});
+execFileSync(process.env.PYTHON || 'python3',['../accounts/public_build.py','www']);
 for(const path of ['www/app.js','www/planner/tour.js','www/social.js']){
   const code=readFileSync(path,'utf8');
   const fetchData=`async function latestScoreFile(path,options){

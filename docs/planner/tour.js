@@ -85,7 +85,9 @@ function indexTour(){
 }
 function badge(name){
   const c=$("circuit").value,img=sample?null:CadMarks.url(name,c);
-  return '<b style="--team:hsl('+palette(name)+' 54% 30%)">'+esc(CadMarks.code(name,c))+
+  // A neutral musical symbol remains if an image is unavailable.
+  return '<b aria-hidden="true" style="--team:hsl('+palette(name)+' 54% 30%)">'+
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="white"><path d="M9 5l12-3v14a4 3 0 1 1-2-2.6V7L11 9v9a4 3 0 1 1-2-2.6Z"/></svg>'+
     (img?'<img alt="" src="'+esc(img)+'" onerror="this.remove()">':"")+'</b>';
 }
 let movers=[],practice={},extras=[],fraction=0;
@@ -112,6 +114,7 @@ function prepareMap(){
   const icon=L.divIcon({className:"tour-marker",html:'<div class="pin">'+badge(name)+'</div>',iconSize:[1,1],iconAnchor:[0,0]});
   const marker=L.marker(legs[0].xy,{icon,title:name,alt:name,keyboard:true}).on("click",()=>details(name,legs)).addTo(markers);
   const el=marker.getElement(),pin=el.firstChild;
+  el.setAttribute("aria-label",name);
   const line=document.createElement("i");line.className="leader";el.prepend(line);
   const trail=chosen.size?L.polyline([],{color,weight:3,interactive:false}).addTo(markers):null;
   movers.push({name,legs,marker,el,pin,line,trail,dx:0,dy:0});
@@ -129,7 +132,7 @@ function projectRoutes(){
 }
 function animateMap(time,dt=0){
  const size=map.getSize(),offset=map.containerPointToLayerPoint([0,0]);
- const radius=chosen.size?19:size.x<600?12:15;
+ const radius=chosen.size?19:size.x<600?14:17;
  for(const m of movers){
   const a=m.a,b=m.b;
   if(!a)continue;
@@ -145,7 +148,7 @@ function animateMap(time,dt=0){
  }
  // Relax touching badges in place. Preserve their separation between days,
  // never re-sort positions or fit the camera while playing.
- for(let pass=0;pass<(dt?2:12);pass++){
+ for(let pass=0;pass<(dt?3:48);pass++){
   for(let i=0;i<movers.length;i++){
    const m=movers[i];
    for(let j=0;j<i;j++){
@@ -240,6 +243,9 @@ async function load(preferred) {
     e.classes=e.classes.filter(cl=>cl.division===query.get("d"));
   if(stamp!==version)return;
   data=appearances(year,shows,sample?[]:announced,city=>cities[names.get(cityKey(city))]);
+  if(!sample&&$("circuit").value==="DCI"){
+    for(const row of data)row.name=CadMarks.canonical(row.name);
+  }
   if(sample&&$("circuit").value!=="DCI"){
     const c=$("circuit").value;
     for(const r of data){
@@ -277,12 +283,12 @@ async function circuit() {
       c==="DCI"?read("../data/upcoming.json").catch(()=>[]):[]]);
     if(stamp!==version)return;
     announced=schedule.filter(e=>e.date>=today);
-    for(const e of extras.filter(e=>e.date>=today)){
+    for(const e of extras.filter(e=>c==="DCI"&&e.date>=today)){
       const match=announced.find(r=>r.date===e.date&&r.location===e.location);
       if(match)match.lineup=[...new Set([...(match.lineup||[]),...e.lineup])];
       else announced.push({...e});
     }
-    resultYears=new Set(meta.seasons.filter(s=>s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
+    resultYears=new Set(meta.seasons.filter(s=>(c!=="WGI"||!d||s.divisions?.includes(d))&&s.events&&/^\d{4}$/.test(s.year)).map(s=>String(s.year)));
     years=new Set([...resultYears,...announced.map(e=>e.date.slice(0,4))]);
   }
   $("year").disabled=!years.size;
@@ -300,7 +306,7 @@ function choices(){
     const label=document.createElement("label"),box=document.createElement("input");
     box.type="checkbox"; box.checked=draft.has(name);
     box.onchange=()=>{if(box.checked)draft.add(name);else draft.delete(name);updateApply();};
-    label.append(box,name); $("choices").append(label);
+    label.append(box); label.insertAdjacentHTML("beforeend",badge(name)); label.append(name); $("choices").append(label);
   }
   if(!$("choices").childElementCount)$("choices").textContent="No matches";
   updateApply();

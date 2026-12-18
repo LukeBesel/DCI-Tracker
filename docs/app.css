@@ -1325,12 +1325,7 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
 .stream .socialHero p{margin:0 0 16px;color:#d7e5ef}
 .stream .socialHero small{display:none}
 .stream .socialHero .actions button{padding:9px 12px;font-size:14px;border-radius:20px;min-height:38px;border:0}
-.stream #circles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:6px 0 14px;scroll-snap-type:x proximity}
-.stream #circles button{flex:none;background:transparent;border:none;color:inherit;display:grid;justify-items:center;gap:6px;font-size:12px;padding:3px;scroll-snap-align:start}
-.stream #circles button span{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stream .face{display:grid;place-items:center;background:#fff;color:#143553;font-style:normal;font-weight:750;position:relative;width:46px;height:46px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #85b8b2;overflow:hidden;flex-shrink:0}
-.stream #circles .face{width:60px;height:60px;box-shadow:0 0 0 3px #74b1a6}
-.stream #circles .picked .face{box-shadow:0 0 0 3px #f49a20}
 .stream .face img{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;padding:3px;background:white}
 .stream .postHead{display:flex;gap:12px;align-items:center;margin:0 0 15px}
 .stream .postHead small{display:block;font-size:13px;font-weight:500;opacity:.8}
@@ -1354,3 +1349,195 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
 .stream .empty h2{margin:0 0 10px}
 .stream #updates button{margin:5px}
 @media(max-width:480px){.stream .socialHero .actions{gap:5px}.stream .socialHero .actions button{font-size:13px;padding:8px 10px}.stream .clip .actions button{padding:6px 9px}}
+:is(.corpslogo,.stream .face) img:is([src$="/rhythm-in-blue.png"],[src$="/en-corps-by-en-rich-ment.webp"]){background:#103c70}
+#mapBtn:not([hidden]){margin-left:auto;order:3;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--gold);color:var(--on-accent,#112945);border-radius:12px;min-height:40px;padding:0 11px;font-weight:750;flex:none}
+#mapBtn svg{width:21px;height:21px}
+@media(max-width:530px){#mapBtn span{display:none}#mapBtn:not([hidden]){padding:0 9px}.topbar .updated{display:none}}
+.streamTools{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.stream .streamTools button,.stream .sortBar select,.stream #filterSummary{background:var(--surface-1);color:var(--text-primary);font-size:14px;border-radius:12px;min-width:0;min-height:40px;padding:8px 10px}
+.stream .streamTools #postBtn{background:#0b685d;color:white;border-color:transparent}
+.stream .sortBar{position:relative;align-items:flex-start;gap:6px}
+.stream #filters{max-width:32%;min-width:76px}
+.stream #filterSummary{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border:1px solid #8499a780}
+.stream #filters[open]{position:absolute;z-index:6;background:var(--surface-1);top:0;right:0;box-shadow:0 12px 38px #00183033;max-width:100%;width:min(100%,400px);padding:12px;border-radius:15px}
+.stream #filters[open] summary:after{content:" ×";float:right}
+.stream #filterVideos select{width:100%;margin-top:10px}
+.stream .feedbar #team{margin:8px 0}
+.stream #feed .clip{margin-top:0}
+.stream #signin{max-width:430px;margin:24px auto}
+.stream #signin .provider{background:var(--surface-1);color:var(--text-primary)}
+.stream #notice:empty{display:none}
+.stream #notice:not(:empty){margin:10px 0}
+@media(max-width:380px){.stream .streamTools button,.stream .sortBar select,.stream #filterSummary{font-size:12px;padding:7px 6px}}
+.boa .socialHero{margin:0 0 12px;padding:16px 19px}
+.boa .socialHero h1{font-size:26px;margin:4px 0}
+.boa .socialHero p,.boaNote{margin:4px 0;font-size:14px}
+.boa .line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#unitSearch{width:100%;max-width:560px;padding:12px}
+
+/* Competition scoreboards */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.winner{display:block;isolation:isolate;position:relative;overflow:hidden;padding:20px;border-radius:20px;color:#fff;background:linear-gradient(125deg,#172953,#4f4297);font-variant-numeric:tabular-nums}
+.winner:first-child{background:linear-gradient(120deg,#082c50,#096a78)}
+.winner:nth-child(3){background:linear-gradient(130deg,#39254c,#923a5a)}
+.winner:after{content:"";position:absolute;z-index:-1;width:210px;height:310px;right:-146px;top:-95px;border-radius:45%;transform:rotate(32deg);border:18px solid #ffffff10;box-shadow:0 0 0 10px #ffffff06,0 0 0 12px #ffffff18,0 0 0 30px #ffffff0a,0 0 0 46px #ffffff09}
+a.winner:hover{color:white;text-decoration:none;box-shadow:inset 0 0 0 3px #f3bc37}
+.resultTag{display:flex;align-items:center;gap:9px;letter-spacing:1.3px;text-transform:uppercase;font-size:11px;font-weight:750;color:#e1ebfa}
+.resultTag b{padding:4px 9px;border-radius:8px;background:#e3e9fa;color:#1f2e51;font-size:13px;letter-spacing:0}
+.winner:first-child .resultTag b{background:#ffcf66}
+.winner:nth-child(3) .resultTag b{background:#ffc1a7}
+.teamLine{display:flex;align-items:center;gap:10px;min-width:0}
+.teamLine strong{overflow-wrap:anywhere;line-height:1.2}
+.winner .teamLine{font-size:19px;letter-spacing:-.35px;min-height:48px;margin:12px 0 4px}
+.teamIcon{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;overflow:hidden;flex:none;color:white;background:linear-gradient(135deg,hsl(var(--h) 48% 43%),hsl(calc(var(--h) + 32) 65% 28%))}
+.teamIcon svg{width:70%;height:70%}
+.teamIcon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;background:white}
+.teamIcon img[src$="/origins.webp"],.teamIcon img[src$="/broken-arrow.webp"],.teamIcon img[src$="/vista-murrieta.png"],.teamIcon img[src$="/carmel.webp"]{background:#112442}
+.winner .teamIcon{width:46px;height:46px;border:1px solid #ffffff4a;background:#ffffff1c}
+.heroScore{font-size:clamp(30px,3.1vw,42px);font-weight:800;letter-spacing:-1.5px;line-height:1.3}
+.heroScore small{font-size:12px;letter-spacing:0;padding-left:10px;color:#fff1cb}
+.winner time{display:block;font-size:14px;font-weight:700;margin-top:9px}
+.podiumEvent{color:#e4effa;font-size:13px}
+.boardTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.boardTools input{min-width:0;flex:1 1 140px}
+.boardTools .tab[aria-pressed=true],.social .boardTools button[aria-pressed=true]{background:#ffce69;color:#102744}
+button.fanStar,.social button.fanStar{background:transparent;min-height:36px;min-width:36px;padding:0;border:none;cursor:pointer;font:24px/1 system-ui;color:var(--text-secondary)}
+button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{color:var(--accent-ink);background:var(--accent-wash);border-radius:10px}
+.boardRows{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.boardRows td,.boardRows th{padding:12px 7px;border-bottom:1px solid var(--border)}
+.boardRows th{color:var(--text-secondary);font-size:12px}
+.boardRows .num{text-align:right}
+.boardRows .num b{font-size:18px}
+.boardRows time{display:block;color:var(--link);font-size:13px;font-weight:700;margin:4px 0 2px}
+.boardRows small,.boa .line small{display:block;font-size:13px;line-height:1.4;color:var(--text-secondary)}
+.boardRows .hid,.boardRows [hidden]{display:none}
+.boardRows tr:hover{background:var(--surface-2)}
+.scoreTrace{width:78px;height:28px;color:#0c9686}
+.boardRows .rank{font-size:14px;font-weight:bold}
+#wgiCls{display:flex;flex-wrap:wrap;gap:6px}
+#wgiCls .yearopt{padding:8px 11px;font-size:14px}
+#wgiCls .yearopt.on{background:#ffcc61;color:#16233d}
+#wgiBody>.card{margin-bottom:16px}
+.boa{max-width:1080px}
+.boa #boaRows .line{padding:9px 0;border-bottom:1px solid var(--border);margin:0}
+.boa .line>.teamLine{flex:1;min-width:0;overflow-wrap:anywhere}
+.boa .line .position{min-width:34px;color:var(--text-secondary);font-weight:700}
+.boa .boardTools #findBand{width:auto;margin:0}
+.boa .scoreDate{font-size:14px;font-weight:700;color:var(--link)}
+.boa #boaRows h2{font-size:21px;margin:5px 0}
+@media(max-width:760px){
+ .podium{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .winner:first-child{grid-column:1/-1}
+ .winner{padding:12px;border-radius:14px}
+ .winner .teamLine{font-size:15px;gap:6px;min-height:36px;margin:7px 0}
+ .winner .teamIcon{width:31px;height:31px}
+ .winner:first-child .teamLine{font-size:19px}
+ .winner:first-child .heroScore{font-size:34px}
+ .heroScore{font-size:25px;letter-spacing:-.9px}
+ .winner:not(:first-child) .heroScore small{display:block;padding:0;font-weight:550}
+ .winner time,.podiumEvent{font-size:12px}
+ .resultTag{font-size:9px;letter-spacing:.6px;gap:5px}
+ .resultTag b{font-size:11px;padding:3px 5px}
+ .boardRows td,.boardRows th{padding:10px 3px}
+ .boardRows .teamIcon,.boardRows .traceCol{display:none}
+ .boardRows .num b{font-size:15px}
+ .boardRows .teamLine{font-size:14px}
+ .boardRows small,.boardRows time{font-size:12px}
+ .boa .line .teamIcon{width:29px;height:29px}
+ .boa .line{font-size:14px}
+ .boa .line .position{min-width:25px}
+}
+.stream.signedFeed{max-width:1150px}
+.streamSide,.streamBody{min-width:0}
+.streamSide #filters{max-width:none;width:100%;position:static}
+.streamSide #filters[open]{box-shadow:none;border:1px solid var(--border)}
+.streamSide #filters summary{padding:9px 12px}
+.streamSide #filters:not([open]){margin-bottom:10px}
+.stream #feed .clip:first-child{margin-top:0}
+.stream .postHead>div{min-width:0}
+.stream .clip .watch>iframe,.stream .clip .watch>video{width:100%;height:100%}
+@media(min-width:850px){
+ .stream.signedFeed{display:grid;grid-template-columns:minmax(230px,28%) minmax(0,1fr);gap:26px;align-items:start}
+ .streamSide{position:sticky;top:88px;border:1px solid var(--border);border-radius:20px;background:var(--surface-1);padding:18px}
+ .stream .streamTools{display:grid;grid-template-columns:1fr 1fr}
+ .stream .streamTools button{padding-inline:4px}
+ .stream .sortBar{display:grid;grid-template-columns:1fr 1fr}
+ .stream .sortBar select{width:100%;padding-inline:6px}
+ .stream .streamBody .clip{padding:22px 20px 12px}
+ .stream .streamBody .clip .watch{margin-inline:-20px}
+ .stream #feed .empty{margin:0;padding:60px 34px}
+ .boa #boaRows:has(>details),.boa #boaRows:has(>article):not(:has(details)){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ .boa #boaRows>details{margin:0}
+}
+@media(max-width:849px){
+ .streamSide{display:grid;grid-template-columns:1fr minmax(98px,33%);gap:7px;align-items:center;margin-bottom:10px}
+ .streamSide .streamTools,.streamSide #filters[open]{grid-column:1/-1}
+ .streamSide .sortBar{margin:0}
+ .streamSide #filters:not([open]){margin:0}
+ .streamSide #filters:not([open]) summary{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
+ .streamSide #filters[open]{grid-row:3}
+ .streamSide:has(#filters[open]) .sortBar{grid-column:1/-1}
+}
+@media(min-width:900px) and (max-width:1300px){
+ .topbar{gap:9px}
+ #nav a{padding:9px 10px;font-size:14px}
+ .topbar .updated{display:none}
+}
+
+/* Keep the first results above the fold. */
+.boaTitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.boaTitle h1{font-size:22px;margin:0}
+.boaTitle p,.boaNote{font-size:13px;color:var(--text-secondary);margin:0}
+.boa #boaRows h2{white-space:normal;overflow:visible;line-height:1.25}
+.boa #boaRows h2+p{font-size:14px;color:var(--text-secondary);margin:4px 0}
+#wgDivisionClass{display:none}
+@media(min-width:850px){#wgFind{float:right;width:min(35%,380px);margin-top:10px}#wgResults{clear:both}}
+.winner{padding:12px 16px}
+.winner .teamLine{min-height:32px;margin:5px 0}
+.winner .teamIcon{width:32px;height:32px}
+.winner .heroScore{font-size:27px}
+.winner time{margin-top:3px}
+@media(max-width:849px){
+ .podium,#wgiCls{display:none}
+ #wgDivisionClass{display:block;width:100%;padding:6px 9px;min-height:36px}
+ #wgiBody>.card,.boa #boaRows .card{padding:10px;margin-block:8px}
+ .boardTools{gap:5px;margin:6px 0}
+ .boardTools .tab,.boa .boardTools button{font-size:13px;padding:6px;min-height:36px;flex:1 0 auto}
+ .boa .boardTools button{flex:0 0 auto}
+ .boa .boardTools #findBand,#wgFind{min-height:38px;padding:6px 9px;flex:1 1 120px}
+ #wgResults .evdone{font-size:12px;margin:5px 0}
+ .boardRows td,.boardRows th{padding:7px 2px}
+ .boardRows .teamLine{gap:5px;overflow-wrap:anywhere;white-space:normal}
+ .boardRows .teamIcon{display:inline-flex;width:25px;height:25px;flex:none}
+ .boardRows .num small{font-size:11px;white-space:nowrap}
+ .boa #boaRows h2{font-size:17px;margin-block:2px}
+ .boa #boaRows .line{padding:5px 0;gap:4px}
+ .boa #boaRows summary{padding:6px 0;font-size:14px}
+ .boa .line .teamLine{gap:5px}
+ .boa .line b{white-space:nowrap}
+ .boa .line small{font-size:11px}
+ .boaTitle h1{font-size:19px}
+ .boaTitle p{font-size:12px}
+ .boardRows tr:first-child td,.boa details .line:first-of-type{background:var(--accent-wash)}
+}
+@media(max-width:440px){
+ .topbar .brandwrap[data-mode^="wgi:"] .brand svg:first-child{display:none}
+ .topbar{gap:5px;padding-inline:8px}
+ .topbar .brandwrap[data-mode^="wgi:"] .brand{font-size:clamp(12px,3.35vw,14px);gap:4px}
+ .topbar .joinPlus{font-size:13px;padding:6px 8px}
+}
+.placeBadge{display:inline-grid;place-items:center;min-width:29px;height:29px;padding-inline:4px;flex:none;border-radius:50%;font:750 14px/1 system-ui;font-variant-numeric:tabular-nums;color:var(--text-primary);background:var(--surface-2);border:1px solid var(--border)}
+.placeBadge[data-place="1"]{background:linear-gradient(140deg,#ffe59c,#ffbf31);border-color:#ebb137;color:#553100}
+.placeBadge[data-place="2"]{background:linear-gradient(140deg,#eff6ff,#b7c8dc);border-color:#b4c3d2;color:#243952}
+.placeBadge[data-place="3"]{background:linear-gradient(140deg,#ffe3c5,#e49667);border-color:#de9b75;color:#592a0c}
+.seasonNote{background:var(--surface-1);border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;margin:8px 0;font-size:15px}
+.seasonNote a{display:inline-block;font-weight:bold}
+.boa #boaYear{border:0;border-bottom:2px solid var(--gold);border-radius:0;background:transparent;color:inherit;min-height:34px;padding:2px}
+.boa #boaYear option{background:var(--surface-1)}
+@media(max-width:849px){
+ #wgiBody>.card:has(#wgResults){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
+ #wgiBody #wgFind{padding:6px 8px;min-height:36px}
+ #wgDivisionClass,#wgFind{width:100%;min-width:0;grid-row:1;margin:0;font-size:14px}
+ #wgResults{grid-column:1/-1;min-width:0}
+ #wgiBody .boardTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;margin:0}
+}

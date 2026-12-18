@@ -1,9 +1,9 @@
 /* DCI Tracker service worker — network-first with cache fallback.
    Fresh data always wins when online; the app shell and the last-seen data
    keep working offline. Nothing is ever served stale while connected. */
-const CACHE = "cadence-v62";
+const CACHE = "cadence-v64";
 const SHELL = ["./", "index.html", "app.css", "app.js", "social.js", "boa.json", "planner/marks.js", "charts.js", "recap.js", "arcade.js", "wrapped.js", "install.js",
-  "lib/config.js", "lib/live-core.js", "lib/season-utils.js", "onthisday.json", "manifest.webmanifest"];
+  "lib/scoreboard.js", "lib/plus.js", "lib/auth.js", "lib/config.js", "lib/live-core.js", "lib/season-utils.js", "onthisday.json", "manifest.webmanifest"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -56,6 +56,7 @@ self.addEventListener("fetch", e => {
   // checkout routes out, even if they move to this origin later.
   const url = new URL(req.url);
   const path = url.pathname.slice(new URL(scope).pathname.length);
+  if (/^data\/(?:wgi\/)?(?:captions|recaps|judges|caption_titles)(?:\/|\.)/.test(path)) return;
   if (!SHELL.includes(path || "./") && !path.startsWith("icons/") &&
       !(path.startsWith("data/") && path.endsWith(".json"))) return;
   // The score poller adds a timestamp on each request. Reuse one entry.

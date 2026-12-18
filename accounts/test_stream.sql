@@ -26,5 +26,10 @@ begin
 end $$;
 reset role;
 set local role anon;
-select count(*) as public_posts from public.tour_stream(null,'','new',0,'{}','all');
+do $$ begin
+ if has_function_privilege('public.tour_feed(uuid,text,boolean,integer)','execute')
+ or has_function_privilege('public.tour_stream(uuid,text,text,integer,text[],text)','execute')
+ or has_function_privilege('public.member_stream(uuid,text,text,integer,text[],text,text)','execute')
+ then raise exception 'anonymous access'; end if;
+end $$;
 rollback;

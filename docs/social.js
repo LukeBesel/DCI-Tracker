@@ -3,35 +3,54 @@
 const escape=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const $=id=>document.getElementById(id);
 const boa=()=>fetch("boa.json").then(r=>r.json());
-window.boaView=async(app,view)=>{
- const {results,schedule}=await boa();
+window.boaView=async(app,view,requested,stale)=>{
+ const {results:archive,schedule}=await boa();
+ if(stale())return;
  if(!location.hash.startsWith("#/boa"))return;
  const shows=view==="shows",bands=view==="bands";
- const all=results.flatMap(e=>e.classes[0].results.map(r=>({...r,event:e})));
+ const board=window.CadBoard;let followingOnly=false;
+ const ranked=e=>e.classes[0].results.map((r,i,rows)=>({...r,event:e,place:rows.findIndex(x=>x.score===r.score)+1}));
+ const years=[...new Set(archive.map(e=>+e.date.slice(0,4)))].sort((a,b)=>b-a);
+ const choices=board.selectable(years.concat(schedule.filter(e=>e.date).map(e=>+e.date.slice(0,4))));
+ const selected=choices.includes(requested)?requested:years[0]||choices[0];
+ const results=bands?archive:archive.filter(e=>+e.date.slice(0,4)===selected);
+ const all=results.flatMap(ranked);
+ const season=[...new Set(results.map(e=>e.date.slice(0,4)))].sort().join("–");
+ const searchHint=shows?"Find a city, venue or show":bands?"Find a finalist by band or state":"Find a band, city or show";
  const names=[...new Set(all.map(r=>r.corps))].sort();
- app.innerHTML='<div class="social"><div class="socialHero"><small>BANDS OF AMERICA</small><h1>'+
- (shows?'2027 schedule':bands?'Band finder':'2026 finals')+'</h1><p>'+
+ app.innerHTML='<div class="social boa"><div class="boaTitle"><h1>'+
+ (shows?(schedule.find(e=>e.date)?.date.slice(0,4)||"Upcoming")+' schedule':bands?'Band finder':'<select id="boaYear" aria-label="Season">'+choices.map(y=>'<option '+(y===selected?'selected':'')+'>'+y+'</option>').join("")+'</select> finals')+'</h1><p>'+
  (shows?schedule.length+' announced events · '+schedule.filter(e=>e.date).length+' with dates':results.length+' competitions · '+names.length+' finalists')+
- '</p></div><input id="findBand" type="search" placeholder="Find a band, city or show" aria-label="Find a band, city or show"><div id="boaRows"></div></div>';
+ '</p></div>'+(shows?'<p class="boaNote">'+('Dates and venues can change. '+(schedule.some(e=>e.lineup?.length)?'Select a show for its published lineup.':'Band lineups are pending.'))+'</p>':'')+'<div class="boardTools"><input id="findBand" type="search" placeholder="'+searchHint+'" aria-label="'+searchHint+'">'+(shows?'':'<button id="boaStars" aria-pressed="false">★ Following</button>')+'</div><div id="boaRows"></div></div>';
+ if($("boaYear")){
+  $("boaYear").onchange=e=>location.hash="#/boa?y="+e.target.value;
+  const prev=years.find(y=>y<selected);
+  if(selected>=new Date().getFullYear()||!all.length)$("boaRows").insertAdjacentHTML("beforebegin",board.opening(selected,all.length,prev,"#/boa?y="+prev));
+  if(!all.length){app.querySelector(".boardTools").hidden=true;app.querySelector(".boaTitle p").hidden=true;return;}
+ }
  const score=(n,s)=>'<div class="line"><span>'+escape(n)+'</span><b>'+s.toFixed(3)+'</b></div>';
  function render(){
   const query=$("findBand").value.trim().toLowerCase(),match=s=>s.toLowerCase().includes(query);
   const cards=[];
   if(bands){
-   for(const name of names.filter(match)){
-    const entries=all.filter(r=>r.corps===name);
-    cards.push('<details class="card"><summary>'+escape(name)+' · '+entries.length+'</summary>'+entries.map(r=>score(r.event.name,r.score)).join("")+'</details>');
+   for(const name of names.filter(n=>match(n)&&(!followingOnly||board.follows(n,"BOA")))){
+    const entries=all.filter(r=>r.corps===name).sort((a,b)=>b.event.date.localeCompare(a.event.date));
+    cards.push('<details class="card"><summary><span class="teamLine">'+board.icon(name,"BOA")+escape(name)+' · '+entries.length+(entries.length===1?' final':' finals')+'</span></summary>'+board.star(name,'BOA')+'<p>Best finals score · '+Math.max(...entries.map(r=>r.score)).toFixed(3)+'</p>'+entries.map(r=>score(r.event.date+' · #'+r.place+' · '+r.event.name,r.score)).join("")+'</details>');
    }
   }else for(const e of shows?schedule:results){
-   const list=e.classes?.[0].results||[],info=[e.name,e.site,e.location].join(" ");
-   const visible=match(info)?list:list.filter(r=>match(r.corps));
+   const list=shows?[]:ranked(e),info=[e.name,e.site,e.location,...(e.lineup||[])].join(" ");
+   const visible=list.filter(r=>(match(info)||match(r.corps))&&(!followingOnly||board.follows(r.corps,'BOA')));
+   if(followingOnly&&!visible.length)continue;
    if(!match(info)&&!visible.length)continue;
-   cards.push('<article class="card"><small>'+escape(e.display||e.date)+'</small><h2>'+escape(e.name)+'</h2><p>'+escape([e.location,e.site].filter(Boolean).join(" · "))+'</p>'+
-    (shows?'':'<details '+(query||!cards.length?'open':'')+'><summary>Finals · '+escape(list[0].corps)+' · '+list[0].score.toFixed(3)+'</summary>'+visible.map(r=>score(r.corps,r.score)).join("")+'</details>')+
+   cards.push('<article class="card"><div class="scoreDate">'+escape(shows?(e.display||board.date(e.date)):board.date(e.date))+'</div><h2>'+escape(e.name)+'</h2><p>'+escape([e.location,e.site].filter(Boolean).join(" · "))+'</p>'+
+    (!shows&&!query&&!followingOnly&&!cards.length?board.podium(list.map(r=>({...r,event:e.name,date:e.date})),"BOA","Finals",null):"")+
+    (shows?(e.lineup?.length?'<p>'+escape(e.lineup.join(' · '))+'</p>':''):'<details '+(query||!cards.length?'open':'')+'><summary>Finals · '+visible.length+' bands</summary>'+visible.map(r=>'<div class="line">'+board.badge(r.place)+'<div class="teamLine">'+board.icon(r.corps,"BOA",true)+'<strong>'+escape(r.corps)+'</strong></div><b>'+r.score.toFixed(3)+'<small>'+(r.place===1?'Leader':(list[0].score-r.score).toFixed(3)+' back')+'</small></b>'+board.star(r.corps,"BOA")+'</div>').join("")+'</details>')+
     '<a class="source" href="'+escape(e.url)+'" target="_blank" rel="noopener">Official '+(shows?'schedule':'recap')+' ↗</a></article>');
   }
-  $("boaRows").innerHTML=cards.join("")||"<p>No matches. Try a different name.</p>";
+  $("boaRows").innerHTML=cards.join("")||(followingOnly?"<p>Star bands in Finals to follow their scores here.</p>":"<p>No matches. Try a different name.</p>");
  }
+ if($("boaStars"))$("boaStars").onclick=()=>{followingOnly=!followingOnly;$("boaStars").setAttribute("aria-pressed",followingOnly);render();};
+ $("boaRows").onclick=e=>{if(followingOnly&&e.target.closest("[data-star]"))setTimeout(()=>{if($("boaRows"))render();},0);};
  $("findBand").oninput=render;render();
 };
 const base="https://ggnjvgvtzmqqmzljpydp.supabase.co";
@@ -45,7 +64,11 @@ async function api(path,method="GET",body,representation){
  if(body)headers["Content-Type"]=file?body.type:"application/json";
  const r=await fetch(base+path,{method,headers,body:body?(file?body:JSON.stringify(body)):undefined,cache:"no-store"});
  if(!r.ok){
-  if(r.status===401&&token){sessionStorage.removeItem("cad-session");throw Error("Session expired. Reload to sign in.");}
+  if(r.status===401&&token){if(sessionStorage.getItem("cad-session")===token){
+    sessionStorage.removeItem("cad-session");
+    if(location.hash.startsWith("#/community"))location.reload();
+   }
+   throw Error("Session expired. Reload to sign in.");}
   if(r.status===429)throw Error("Email limit reached. Please wait before requesting another code.");
   if(path.includes("/auth/"))throw Error("Sign-in unavailable. Check your code or request a new one.");
   if(path.includes("/storage/"))throw Error("File unavailable or upload limit reached. Check file size and group access.");
@@ -55,10 +78,13 @@ async function api(path,method="GET",body,representation){
 }
 const db=(path,...args)=>api("/rest/v1/"+path,...args);
 const following=new Set(JSON.parse(localStorage.getItem("cad-community-follow")||"[]"));
-const mark=n=>{
- const url=window.CadMarks.url(n,"DCI");
- return '<i class="face">'+escape(window.CadMarks.code(n,"DCI"))+(url?'<img src="'+escape(url)+'" alt="" onerror="this.remove()">':'')+'</i>';
+const mark=(n,type)=>{
+ const url=window.CadMarks.url(n,type?.split(" ")[0]);
+ return '<i class="face" aria-hidden="true">♫'+(url?'<img src="'+escape(url)+'" alt="" onerror="this.remove()">':'')+'</i>';
 };
+const ensembleTypes=["DCI World Class","DCI Open Class","DCI All-Age","DCI Other","BOA","WGI Color Guard","WGI Percussion","WGI Winds","Other"];
+const typeLabel=t=>t.replace(/^(DCI|WGI) /,"$1 – ");
+const typeOptions=ensembleTypes.map(t=>'<option value="'+t+'">'+typeLabel(t)+'</option>').join("");
 let inbox=[],seenAlerts=new Set();
 async function checkInbox(){
  const token=sessionStorage.getItem("cad-session");
@@ -86,16 +112,28 @@ poll();setInterval(poll,60000);window.addEventListener("focus",poll);
 window.communityView=async app=>{
  const token=sessionStorage.getItem("cad-session");
  const page=document.createElement("div");page.className="social stream";app.replaceChildren(page);
- page.innerHTML=`<div class="socialHero"><small>CADENCE / COMMUNITY</small><h1>Community</h1>
- <p>Clips, show nights and updates from your groups.</p><div class="actions"><button id="postBtn">＋ Post</button><button id="groupsBtn">Groups</button><button id="inboxCount">Alerts</button><button id="authBtn">${token?"Sign out":"Sign in"}</button></div></div>
- <div id="circles" aria-label="Quick performer filters"></div>
+ if(token){
+  page.textContent="Checking sign-in…";
+  try{
+   const user=await api("/auth/v1/user");
+   if(!user?.id)throw Error("Sign in again.");
+  }catch{
+   if(page.isConnected){
+    page.textContent="Unable to confirm your sign-in. ";
+    const retry=document.createElement("button");retry.textContent="Retry";retry.onclick=()=>location.reload();page.append(retry);
+   }
+   return;
+  }
+  if(!page.isConnected||token!==sessionStorage.getItem("cad-session"))return;
+ }
+ page.innerHTML=`<div class="streamTools"><button id="postBtn">＋ Post</button><button id="groupsBtn">Groups</button><button id="inboxCount">Alerts</button><button id="authBtn">Sign out</button></div>
  <div role="status" id="notice"></div>
  <section class="card" id="inbox" hidden><h2>Group alerts</h2><p>New announcements appear here while Cadence is open.</p><div id="updates"></div><button id="notify">Enable device alerts</button></section>
- <form id="signin" class="card" hidden><h2>Sign in to participate</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button>Send email code</button></form>
+ <form id="signin" class="card" hidden><h2>Sign in to Community</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button type="submit">Send email code</button></form>
  <section class="card" id="clubs" hidden><h2>Private groups</h2><p>Share the code privately. Owners approve each request. Only approved members can see group posts.</p><div id="myGroups"></div>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form>
  <form id="join"><label>Invite code<input required name="code"></label><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><button>Request access</button></form></section>
- <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><label>Corps or band<input name="corps" list="names" maxlength="110" required></label>
+ <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><label>Ensemble type<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label><label>Corps or band<input name="corps" list="names" maxlength="110" required></label>
  <label>Post type<select name="kind" id="kind"><option value="video">Video</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
  <label>Caption or update<textarea name="caption" maxlength="240" required placeholder="What’s happening?" rows="3"></textarea></label>
  <div id="musicField" hidden><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
@@ -105,10 +143,10 @@ window.communityView=async app=>{
  <p>Four uploads per account while storage is available. YouTube videos keep their original visibility. Use a direct upload for private clips.</p></div>
  <label><input type="checkbox" required> I have permission to share this post and any recording or music it contains.</label>
  <button>Publish post</button></form>
- <div class="feedbar"><select id="room" aria-label="Feed"><option value="">Public feed</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
- <form class="feedbar" id="filterVideos"><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Filter</button></form>
+ <div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
+ <details id="filters"><summary id="filterSummary">Filters</summary><form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
  <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
- <section id="feed"></section><button hidden id="more">More posts</button>`;
+ </details><section id="feed"></section><button hidden id="more">More posts</button>`;
  let offset=0,version=0,groups=[],audience="",category="all",userId="";
  const msg=text=>{if(page.isConnected){$("notice").textContent=text;if(text)$("notice").scrollIntoView({block:"nearest"});}};
  const safe=fn=>async e=>{e?.preventDefault();const target=e?.currentTarget;if(target?.dataset.busy)return;
@@ -119,12 +157,23 @@ window.communityView=async app=>{
  $("signin").onsubmit=safe(async()=>{
   const email=$("mail").value.trim();
   if($("verify").hidden){
-   await api("/auth/v1/otp","POST",{email,create_user:true});$("verify").hidden=false;$("otp").required=true;$("signin").querySelector("button").textContent="Verify code";msg("Check your inbox for a sign-in code.");
+   await api("/auth/v1/otp","POST",{email,create_user:true});$("verify").hidden=false;$("otp").required=true;$("signin").querySelector("[type=submit]").textContent="Verify code";msg("Check your inbox for a sign-in code.");
   }else{
    const result=await api("/auth/v1/verify","POST",{email,type:"email",token:$("otp").value.trim()});
    sessionStorage.setItem("cad-session",result.access_token);location.reload();
   }
  });
+ if(!token){
+  const form=$("signin");
+  page.replaceChildren($("notice"),form);
+  form.hidden=false;window.CadAuth.mount(form);return;
+ }
+ page.classList.add("signedFeed");
+ const sidebar=document.createElement("aside");sidebar.className="streamSide";
+ const flow=document.createElement("div");flow.className="streamBody";
+ sidebar.append(page.querySelector(".streamTools"),$("room").parentElement,$("filters"));
+ flow.append($("notice"),$("inbox"),$("clubs"),$("postVideo"),$("feed"),$("more"));
+ page.replaceChildren(sidebar,flow);
  $("authBtn").onclick=safe(async()=>{if(!signed())return;try{await api("/auth/v1/logout","POST");}finally{sessionStorage.removeItem("cad-session");location.reload();}});
  const button=(root,label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=safe(fn);root.append(b);};
  async function roster(){
@@ -133,12 +182,12 @@ window.communityView=async app=>{
   const requests=await db("tour_members?select=group_id,user_id,nickname,approved");
   if(!page.isConnected)return;
   userId=user.id;groups=gs;const prev=$("room").value;
-  $("room").replaceChildren(new Option("Public feed",""));$("myGroups").replaceChildren();
+  $("room").replaceChildren(new Option("Everyone",""));$("myGroups").replaceChildren();
   for(const g of groups){
    $("room").add(new Option(g.title,g.id));
    const area=document.createElement("article");$("myGroups").append(area);
    area.innerHTML="<h3>"+escape(g.title)+"</h3>";
-   button(area,"View group",async()=>{$("room").value=g.id;$("clubs").hidden=true;category="all";$("team").value="";await feed();});
+   button(area,"View group",async()=>{$("room").value=g.id;$("clubs").hidden=true;category="all";$("ensemble").value="";$("team").value="";await feed();});
    if(g.owner_id===user.id){
     const code=document.createElement("p");code.textContent="Invite · "+g.invite;area.append(code);
     for(const m of requests.filter(m=>m.group_id===g.id)){
@@ -154,17 +203,18 @@ window.communityView=async app=>{
  $("groupsBtn").onclick=safe(async()=>{if(signed()){$("clubs").hidden=!$("clubs").hidden;$("postVideo").hidden=true;if(!$("clubs").hidden)await roster();}});
  $("create").onsubmit=safe(async e=>{await db("tour_groups","POST",{title:e.target.elements.namedItem("title").value.trim()});e.target.reset();await roster();});
  $("join").onsubmit=safe(async e=>{const a=e.target.elements;await db("rpc/request_tour_group","POST",{code:a.code.value.trim(),alias_name:a.nickname.value.trim()});e.target.reset();msg("Request sent. Refresh Groups after approval.");});
- const mode=new URLSearchParams(location.hash.split("?")[1]).get("mode")||"dci";
- let featured=mode==="boa"||mode.startsWith("wgi")?[]:["Bluecoats","Boston Crusaders","Blue Devils","Carolina Crown","Phantom Regiment","Santa Clara Vanguard","Blue Stars","The Cavaliers","Mandarins","Troopers","Colts"];
- function circles(){
-  $("circles").replaceChildren();
-  for(const n of [...new Set([...following,...featured])].slice(0,32)){
-   const chip=document.createElement("button");chip.innerHTML=mark(n)+"<span>"+escape(n)+"</span>";chip.title=n;
-   chip.classList.toggle("picked",$("team").value===n);
-   chip.onclick=safe(async()=>{$("team").value=$("team").value===n?"":n;$("sort").value="new";await feed();});
-   $("circles").append(chip);
-  }
+
+ const rosterTypes=new Map();
+ function options(type){
+  const values=[...rosterTypes].filter(([,types])=>!type||types.has(type)||[...types].some(t=>t.startsWith(type+" "))).map(([name])=>name).sort();
+  $("names").innerHTML=values.map(n=>'<option value="'+escape(n)+'"></option>').join("");
  }
+ $("ensemble").onchange=()=>{$("team").value="";$("team").oninput();options($("ensemble").value);};
+ $("postType").onchange=()=>options($("postType").value);
+ $("postVideo").elements.corps.onchange=e=>{
+  const matches=rosterTypes.get(e.target.value);
+  if(matches?.size===1)$("postType").value=[...matches][0];
+ };
  function types(){
   const kind=$("kind").value;
   $("videoField").hidden=kind!=="video";
@@ -177,6 +227,8 @@ window.communityView=async app=>{
   $("clubs").hidden=$("inbox").hidden=true;audience=$("room").value;
   $("audience").textContent="Post to "+$("room").selectedOptions[0].textContent;
   for(const o of $("kind").options)o.disabled=(["pdf","audio","announcement"].includes(o.value)&&!audience)||(o.value==="announcement"&&!groups.some(g=>g.id===audience&&g.owner_id===userId));
+  $("postType").value=$("ensemble").value==="DCI"||$("ensemble").value==="WGI"?"":$("ensemble").value;
+  options($("postType").value);
   $("kind").value="video";types();$("postVideo").hidden=!$("postVideo").hidden;
  };
  $("inboxCount").onclick=safe(async()=>{
@@ -186,7 +238,7 @@ window.communityView=async app=>{
   await checkInbox();await roster();
   $("updates").textContent=inbox.length?"":"You’re caught up.";
   for(const r of inbox)button($("updates"),r.title+" · "+new Date(r.posted).toLocaleDateString(),async()=>{
-   $("room").value=r.group_id;$("team").value="";category="announcement";$("sort").value="new";
+   $("room").value=r.group_id;$("team").value="";$("ensemble").value="";category="announcement";$("sort").value="new";
    $("inbox").hidden=true;
    await feed();sessionStorage.setItem("seen-"+r.group_id,r.posted);await checkInbox();
   });
@@ -200,7 +252,7 @@ window.communityView=async app=>{
   alertLabel();
  });
  $("postVideo").onsubmit=safe(async e=>{
-  const {video,music,kind,link,nickname,corps,caption}=Object.fromEntries(new FormData(e.target));
+  const {video,music,kind,link,nickname,corps,caption,ensemble}=Object.fromEntries(new FormData(e.target));
   if(audience!==$("room").value)throw Error("Reopen the composer to confirm the audience.");
   if(kind==="video"&&!!video.size===!!link)throw Error("Choose one file or one YouTube link.");
   const file=["pdf","audio"].includes(kind);
@@ -212,9 +264,9 @@ window.communityView=async app=>{
     youtube=u.hostname==="youtu.be"?u.pathname.slice(1):u.pathname.startsWith("/shorts/")?u.pathname.split("/")[2]:u.searchParams.get("v");
    if(!/^[\w-]{11}$/.test(youtube||""))throw Error("Use a YouTube watch, Shorts or youtu.be link.");
   }else if(kind==="video"&&(video.size>20971520||!["video/mp4","video/webm"].includes(video.type)))throw Error("Choose an MP4 or WebM up to 20 MB.");
-  const [clip]=await db("tour_clips","POST",{nickname:nickname.trim(),corps:corps.trim(),caption:caption.trim(),group_id:audience||null,youtube,kind},true);
+  const [clip]=await db("tour_clips","POST",{nickname:nickname.trim(),corps:corps.trim(),caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
   if(file||kind==="video"&&!youtube)try{await api("/storage/v1/object/"+(file?"cadence-scores/":"cadence-clips/")+clip.id,"POST",file?music:video);}catch(error){await db("tour_clips?id=eq."+clip.id,"DELETE");throw error;}
-  e.target.reset();e.target.hidden=true;category="all";$("team").value="";$("sort").value="new";await feed();
+  e.target.reset();e.target.hidden=true;category="all";$("ensemble").value="";$("team").value="";$("sort").value="new";await feed();
  });
  async function feed(more=false){
   const stamp=++version;
@@ -222,15 +274,17 @@ window.communityView=async app=>{
   const room=$("room").value||null;
   if(!room&&["announcement","music"].includes(category))category="all";
   for(const chip of $("categories").children){chip.hidden=!room&&["music","announcement"].includes(chip.dataset.kind);chip.classList.toggle("selected",chip.dataset.kind===category);}
-  circles();$("team").oninput();
-  const clips=await db("rpc/tour_stream","POST",{room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
-  if(!page.isConnected||stamp!==version)return;
+  $("team").oninput();
+  $("filters").open=false;
+  $("filterSummary").textContent=[typeLabel($("ensemble").value),$("team").value.trim(),category==="all"?"":category].filter(Boolean).join(" · ")||"All circuits";
+  const clips=await db("rpc/member_stream","POST",{ensemble_type:$("ensemble").value,room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
+  if(!page.isConnected||stamp!==version||token!==sessionStorage.getItem("cad-session"))return;
   if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No posts here yet</h2><p>Start a conversation or post a clip you recorded. Follow your favorite performers to build your feed.</p></div>';
   offset+=clips.length;$("more").hidden=clips.length<12;
   for(const c of clips){
    const article=document.createElement("article");article.className="card clip";
    const file=["pdf","audio"].includes(c.kind);
-   article.innerHTML='<div class="postHead">'+mark(c.corps)+'<div><strong>'+escape(c.corps)+'</strong><small>'+escape(c.nickname)+' · '+new Date(c.posted).toLocaleDateString()+'</small></div></div><div class="watch"></div><p>'+escape(c.caption)+'</p><div class="actions"></div><div class="replies" hidden></div>';
+   article.innerHTML='<div class="postHead">'+mark(c.corps,c.ensemble)+'<div><strong>'+escape(c.corps)+'</strong><small>'+escape(c.nickname)+' · '+escape(typeLabel(c.ensemble))+' · '+new Date(c.posted).toLocaleDateString()+'</small></div></div><div class="watch"></div><p>'+escape(c.caption)+'</p><div class="actions"></div><div class="replies" hidden></div>';
    const head=article.querySelector(".postHead"),viewer=article.querySelector(".watch"),actions=article.querySelector(".actions");
    button(head,following.has(c.corps)?"Following":"+ Follow",async e=>{
     if(following.has(c.corps))following.delete(c.corps);else following.add(c.corps);
@@ -286,6 +340,8 @@ window.communityView=async app=>{
   }
  }
  for(const chip of $("categories").children)chip.onclick=safe(async()=>{category=chip.dataset.kind;await feed();});
+ $("clearFilters").onclick=safe(async()=>{$("ensemble").value="";$("team").value="";category="all";options("");await feed();});
+ $("filters").ontoggle=()=>{if($("filters").open)options($("ensemble").value);};
  $("filterVideos").onsubmit=safe(()=>feed());$("room").onchange=$("sort").onchange=safe(()=>feed());$("more").onclick=safe(()=>feed(true));
  $("team").onsearch=safe(()=>feed());
  $("filterVideos").insertAdjacentHTML("afterend",'<button id="followTeam" hidden></button>');
@@ -296,19 +352,19 @@ window.communityView=async app=>{
  if(token)await safe(roster)();
  const [bands,dc,wgi]=await Promise.all([
   boa().catch(()=>({results:[]})),
-  fetch("data/corps_index.json").then(r=>r.json()).catch(()=>[]),
+  fetch("data/rankings.json").then(r=>r.json()).catch(()=>({standings:{}})),
   fetch("data/wgi/rankings.json").then(r=>r.json()).catch(()=>({standings:{}}))
  ]);
  if(!page.isConnected)return;
- const finalists=bands.results.flatMap(e=>e.classes[0].results.map(r=>r.corps));
- const winter=Object.entries(wgi.standings).flatMap(([division,classes])=>
-  Object.entries(classes).flatMap(([group,{rows}])=>rows.map(r=>({...r,division,group}))));
- if(mode==="boa")featured=finalists.slice(0,14);
- if(mode.startsWith("wgi"))featured=winter.filter(r=>mode==="wgi"||mode==="wgi:"+r.division)
-  .sort((a,b)=>Number(b.group.includes("World"))-Number(a.group.includes("World"))||a.rank-b.rank)
-  .slice(0,18).map(r=>r.corps);
- circles();
- const names=new Set([...dc.filter(r=>r.last>=2025).map(r=>r.name),...finalists,...winter.map(r=>r.corps)]);
- $("names").innerHTML=[...names].sort().map(n=>'<option value="'+escape(n)+'"></option>').join("");
+ function add(name,type){
+  if(!rosterTypes.has(name))rosterTypes.set(name,new Set());
+  rosterTypes.get(name).add(type);
+ }
+ for(const [group,{rows}] of Object.entries(dc.standings))for(const r of rows)
+  add(r.corps,ensembleTypes.includes("DCI "+group)?"DCI "+group:"DCI Other");
+ for(const event of bands.results)for(const r of event.classes[0].results)add(r.corps,"BOA");
+ for(const [division,classes] of Object.entries(wgi.standings))for(const {rows} of Object.values(classes))
+  for(const r of rows)add(r.corps,"WGI "+division);
+ options($("ensemble").value);
 };
 })();

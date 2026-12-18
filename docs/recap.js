@@ -468,7 +468,11 @@
     window.CadWrapped.openViewer([{ canvas: cv, filename: "cadence-recap-" + recap.date + ".png",
       title: "DCI recap · " + recap.event, caption: recap.event + " · " + shortDate(recap.date) }]);
   }
-  function openCaptions(btn) {
+  async function openCaptions(btn) {
+    if (!await window.CadPlus.active()) {
+      btn.outerHTML = window.CadPlus.card();
+      return;
+    }
     var recap = stackList[stackIdx];
     if (!window.CadWrapped || !window.CadWrapped.captionsCard) return;
     var orig = btn.innerHTML; btn.disabled = true; btn.innerHTML = "Loading caption sheet…";

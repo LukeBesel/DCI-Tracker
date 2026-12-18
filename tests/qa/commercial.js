@@ -14,6 +14,7 @@ const path=require("node:path");
   await p.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**",r=>{
     const req=r.request(),url=new URL(req.url()),json=req.postDataJSON();
     const ok=body=>r.fulfill({json:body,headers:{"Access-Control-Allow-Origin":"*"}});
+    if(url.pathname.endsWith("/settings"))return ok({external:{email:true}});
     if(url.pathname.endsWith("/otp"))return ok({});
     if(url.pathname.endsWith("/verify"))return ok({access_token:"mock"});
     assert.equal(req.headers().authorization,"Bearer mock");

@@ -417,10 +417,8 @@
   // each caption, and flags any caption that changed hands since that class's
   // previous show ("upsets"). Cols per row:
   //   [date, event, class, corps, ge1, ge2, ge, vp, va, cg, vis, br, ma, pc, mus, pen, tot]
-  var CAP = {};
   function loadCaptions(year) {
-    return CAP[year] || (CAP[year] = fetch("data/captions/" + year + ".json", { cache: "no-cache" })
-      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+    return window.CadPlus.read("captions/" + year + ".json").catch(function () { return null; });
   }
   var CAP_IDX = { ge1: 4, ge2: 5, ge: 6, vp: 7, va: 8, cg: 9, vis: 10, br: 11, ma: 12, pc: 13, mus: 14, tot: 16 };
   var CAP_DEFS = [
@@ -455,10 +453,8 @@
   // recaps/<year>.json carries every judge's column; the card lists each
   // judge's caption with its winner — the detail the sheet's winners strip
   // used to spell out.
-  var REC = {};
   function loadRecaps(year) {
-    return REC[year] || (REC[year] = fetch("data/recaps/" + year + ".json", { cache: "no-cache" })
-      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+    return window.CadPlus.read("recaps/" + year + ".json").catch(function () { return null; });
   }
   var SUB_SHORT = [[/^General Effect/, "GE"], [/^Visual Proficiency/, "Visual Prof."],
     [/^Visual\s*[-–]\s*/, "Visual "], [/^Music\s*[-–]\s*Analysis/, "Music Analysis"], [/^Music\s*[-–]\s*/, ""]];
