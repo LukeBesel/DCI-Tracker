@@ -54,7 +54,7 @@ const {createHash}=require("node:crypto");
     await p.waitForSelector("#back");assert.equal(await p.evaluate(()=>sessionStorage.getItem("cad-session")),null);
    }else{
     await p.waitForSelector("#feed .empty");assert.ok(handled);
-    assert.equal(await p.innerText("#filterSummary"),"All circuits");
+    assert.equal(await p.innerText("#filterSummary"),"Filters");
    }
    assert.ok(!p.url().includes("?code="));await p.close();
    console.log("Simulated",provider,"passed");

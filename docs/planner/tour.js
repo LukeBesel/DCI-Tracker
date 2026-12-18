@@ -13,7 +13,23 @@ const markers = L.layerGroup().addTo(map);
 let announced=[], resultYears=new Set();
 let cities,names,data=[],current=[],start=0,timer,version=0,demo,speed=2;
 let chosen=new Set(),draft=new Set(),performers=[],sample=false;
-const included=row=>!chosen.size||chosen.has(row.name);
+let division="World Class",classes=new Map(),classYear="";
+const included=row=>chosen.size?chosen.has(row.name):!division||row.unassigned||classes.get(row.name)===division;
+// Count appearances so a crossover round does not change a corps' home division.
+function classify(events){
+ const counts=new Map();
+ for(const event of events)for(const group of event.classes||[])for(const entry of group.results||[]){
+  if(!entry.corps||!group.class)continue;
+  const name=sample?entry.corps:CadMarks.canonical(entry.corps);
+  if(!counts.has(name))counts.set(name,new Map());
+  const tally=counts.get(name);
+  tally.set(group.class,(tally.get(group.class)||0)+1);
+ }
+ return new Map(performers.map(name=>{
+  const ranks=[...(counts.get(name)||[])].sort((a,b)=>b[1]-a[1]);
+  return [name,ranks[0]?.[0]||"Unclassified"];
+ }));
+}
 const palette=name=>[...name].reduce((v,c)=>(v*31+c.codePointAt(0))%360,7);
 const read=async url=>window.CadPublic?CadPublic(url.replace(/^\.\.\//,""),()=>readLocal(url)):readLocal(url);
 const readLocal=async url=>{
@@ -224,7 +240,7 @@ function position(preferred) {
   stop();
   indexTour();
   const chosenRows=data.filter(included);
-  $("filter").textContent=!performers.length?"Lineups pending":chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" selected":"All corps";
+  $("filter").textContent=!performers.length?"Lineups pending":chosen.size===1?[...chosen][0]:chosen.size?chosen.size+" selected":division||"All corps";
   start=Math.min(Date.parse(chosenRows[0]?.date||today),...[...tracks.values()].map(a=>a[0].ms));
   const end=Date.parse(chosenRows.at(-1)?.date||today);
   $("timeline").max=(end-start)/DAY;
@@ -243,10 +259,15 @@ async function load(preferred) {
   $("play").disabled=$("timeline").disabled=true;
   $("retry").hidden=true;
   const shows=sample?demo[year]:resultYears.has(year)?await read("../data/seasons/"+year+".json"):[];
+  const fallback=!sample&&!shows.length&&[...resultYears].filter(y=>y<year).sort().at(-1);
+  const reference=fallback?await read("../data/seasons/"+fallback+".json").catch(()=>[]):shows;
   if(stamp!==version)return;
+  classYear=fallback||year;
   data=appearances(year,shows,sample?[]:announced,city=>cities[names.get(cityKey(city))]);
   if(!sample)for(const row of data)row.name=CadMarks.canonical(row.name);
   performers=[...new Set(data.filter(r=>!r.unassigned).map(r=>r.name))].sort();
+  classes=classify(reference);
+  if(![...classes.values()].includes(division))division="";
   $("filter").disabled=!performers.length;
   chosen=new Set([...chosen].filter(n=>performers.includes(n)));
   position(preferred);
@@ -276,20 +297,38 @@ async function seasons(){
   if(years.has(requested))$("year").value=requested;
   await load(query.get("date"));
 }
+function divisionButtons(){
+ const panel=$("divisions");
+ panel.replaceChildren();
+ const available=new Set(classes.values());
+ const order=["World Class","Open Class","All-Age"];
+ for(const value of ["",...new Set([...order.filter(c=>available.has(c)),...available])]){
+  const btn=document.createElement("button");
+  btn.textContent=value||"All corps";
+  btn.setAttribute("aria-pressed",String(!draft.size&&value===division));
+  btn.onclick=()=>{
+   division=value;chosen.clear();
+   $("chooser").close();position(iso(start+Number($("timeline").value)*DAY));
+  };
+  panel.append(btn);
+ }
+ $("classNote").textContent=classYear!==$("year").value?"Divisions based on "+classYear+" results":"";
+}
 function choices(){
   const term=$("search").value.trim().toLowerCase();
   $("choices").replaceChildren();
   for(const name of performers.filter(n=>n.toLowerCase().includes(term))){
     const label=document.createElement("label"),box=document.createElement("input");
     box.type="checkbox"; box.checked=draft.has(name);
-    box.onchange=()=>{if(box.checked)draft.add(name);else draft.delete(name);updateApply();};
+    box.onchange=()=>{if(box.checked)draft.add(name);else draft.delete(name);divisionButtons();updateApply();};
     label.append(box); label.insertAdjacentHTML("beforeend",badge(name)); label.append(name); $("choices").append(label);
   }
   if(!$("choices").childElementCount)$("choices").textContent="No matches";
   updateApply();
 }
 function updateApply(){
-  $("apply").textContent=draft.size?"Follow "+draft.size+" selected":"Show everyone";
+  $("apply").disabled=!draft.size;
+  $("apply").textContent=draft.size?"Show "+draft.size+" selected":"Select individual corps";
 }
 function play(){
   if(timer)return stop();
@@ -328,14 +367,14 @@ async function init(){
   $("insightClose").onclick=()=>{$("insights").classList.remove("open");$("statsToggle").setAttribute("aria-expanded","false");};
   $("year").onchange=()=>load().catch(failed);
   $("filter").onclick=()=>{
-    stop();draft=new Set(chosen);$("search").value="";choices();$("chooser").showModal();$("search").focus();
+    stop();draft=new Set(chosen);$("search").value="";divisionButtons();choices();$("chooser").showModal();
   };
   $("search").oninput=choices;
-  $("clear").onclick=()=>{draft.clear();choices();};
-  $("all").onclick=()=>{draft=new Set(performers);choices();};
+  $("clear").onclick=()=>{draft.clear();divisionButtons();choices();};
+
   $("apply").onclick=()=>{
     const date=iso(start+Number($("timeline").value)*DAY);
-    chosen=draft.size===performers.length?new Set():new Set(draft);
+    chosen=new Set(draft);
     $("chooser").close();position(date);
   };
   $("speed").onclick=()=>{speed=speed === 4 ? 0.5 : speed * 2;$("speed").textContent=speed+"×";};

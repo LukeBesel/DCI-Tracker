@@ -1495,7 +1495,7 @@
       // corps' LAST score — and a handful of archived seasons end with corps at
       // different late-season shows, so the top row isn't always the champion
       document.getElementById("standTitle").innerHTML =
-        `${esc(classLabel)} Standings <span class="sub">${seasonOver ? rk.season+" · last score" : "Latest scores"}</span>`;
+        `${esc(classLabel)} Standings <span class="sub">${seasonOver ? "last score of the "+rk.season+" season" : "Latest scores"}</span>`;
       document.getElementById("standings").innerHTML = `
         <div class="tscroll"><table class="t standings"><thead><tr><th>#</th><th>Corps · last event</th><th class="num">Score</th><th class="num col-high">3-show avg</th><th class="num col-high">Season high</th><th class="num">vs prev</th><th class="col-trend">Trend</th></tr></thead><tbody>
         ${sorted.map(r => h`<tr${FAVS.has(r.corps) ? ' class="favrow"' : ""}>

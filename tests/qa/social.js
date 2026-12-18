@@ -43,6 +43,15 @@ const assert=require("node:assert/strict");
  assert.equal(await p.locator("#authBtn,#inboxCount:visible").count(),0);
  await p.waitForSelector(".launchArt");
  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Feed.png"});
+ for(const width of [320,1350,390]){
+  await p.setViewportSize({width,height:844});
+  assert.ok(await p.isHidden("#room")&&await p.isHidden("#team")&&await p.isHidden("#sort"));
+  await p.click("#filterSummary");
+  assert.ok(await p.isVisible("#room")&&await p.isVisible("#team")&&await p.isVisible("#sort"));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Filters-"+width+".png"});
+  await p.click("#filterSummary");
+ }
  await p.click("#groupsBtn");await p.waitForSelector("#starterList article");
  assert.equal(await p.locator("#starterList article").count(),4);
  for(const width of [320,1350,390]){
@@ -55,7 +64,7 @@ const assert=require("node:assert/strict");
  assert.equal(filter.room,"ca000000-0000-4000-8000-000000000001");
  await p.click("#postBtn");assert.equal(await p.inputValue("#kind"),"post");assert.equal(await p.locator('#kind option[value="pdf"]').evaluate(o=>o.disabled),true);
  await p.click("#closePost"); // Close the mobile composer to switch feeds.
- await p.selectOption("#room","");await p.waitForSelector("#feed article");
+ assert.ok(await p.isHidden("#room")&&await p.isHidden("#sort"));await p.click("#filterSummary");await p.selectOption("#room","");await p.waitForSelector("#feed article");
 
  for(const division of ["Percussion","Color Guard","Winds"]){
    await p.click("#filterSummary");
@@ -72,9 +81,9 @@ const assert=require("node:assert/strict");
  await p.click("#filterSummary");await p.click("#clearFilters");
  await p.waitForSelector("#feed article");
  await p.waitForSelector("#room option[value=group]",{state:"attached"});
- await p.selectOption("#room","group");await p.waitForSelector("#feed .empty");
+ assert.ok(await p.isHidden("#room")&&await p.isHidden("#sort"));await p.click("#filterSummary");await p.selectOption("#room","group");await p.waitForSelector("#feed .empty");
  await p.click("#postBtn");await p.click("#tagMore");await p.selectOption("#kind","pdf");assert.ok(await p.isVisible("#musicField"));
- await p.selectOption("#kind","announcement");await p.click("#tagBand");await p.selectOption("#postType","DCI World Class");
+ await p.selectOption("#kind","announcement");await p.selectOption("#postType","DCI World Class");
  for(const [name,v] of Object.entries({corps:"Brass",caption:"Rehearsal at noon"}))await p.fill("#postVideo [name="+name+"]",v);
  await p.check("#postVideo [type=checkbox]");await p.click("#postVideo button[type=submit]");
  await p.waitForSelector(".announcement");assert.equal(post.group_id,"group");

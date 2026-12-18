@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#142844"><title>Cadence · Tour map</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="tour.css">
@@ -11,7 +11,7 @@
 <header><div class="row">
 <a id="exit" href="../index.html#/" aria-label="Close map">×</a>
 <select id="year" aria-label="Season"></select>
-<button id="filter" aria-label="Search and select corps">All corps</button>
+<button id="filter" aria-label="Search and select corps">World Class</button>
 <button id="speed" aria-label="Playback speed">2×</button>
 <button id="list" aria-label="List tour stops"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg></button>
 </div><div id="demo" hidden>FICTIONAL TOUR · PREVIEW</div></header>
@@ -27,7 +27,7 @@
 </footer>
 <dialog id="sheet"><button class="close" aria-label="Close details">×</button><div id="details"></div></dialog>
 <dialog id="chooser"><button class="close" aria-label="Close search">×</button>
-<h2>Follow the tour</h2><input type="search" id="search" aria-label="Search by name" placeholder="Search by name">
-<div class="row"><button id="all">Select all</button><button id="clear">Clear</button></div>
+<h2>Choose corps</h2><div id="divisions" role="group" aria-label="Division"></div><small id="classNote"></small>
+<div class="row"><input type="search" id="search" aria-label="Search by name" placeholder="Search all corps"><button id="clear">Clear</button></div>
 <div id="choices"></div><button id="apply" class="primary">Show everyone</button></dialog>
 </body></html>

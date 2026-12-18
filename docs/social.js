@@ -221,11 +221,10 @@ window.communityView=async app=>{
  <div class="authorRow"><span aria-hidden="true"></span><div><strong></strong><small id="audience"></small></div></div>
  <div class="composeTags">
  <button type="button" id="tagShow"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></svg>Show</button>
- <button type="button" id="tagBand" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-2v12"/><ellipse cx="6" cy="17" rx="3" ry="3"/><ellipse cx="18" cy="15" rx="3" ry="3"/></svg>Performer</button>
  <button type="button" id="tagMore" aria-expanded="false">More</button></div>
  <button type="button" id="showTag" hidden></button>
- <div id="bandFields" hidden><select aria-label="Circuit" id="postType" name="ensemble" required>${typeOptions}</select><input aria-label="Performer (optional)" placeholder="Performer (optional)" name="corps" list="names" maxlength="110"></div>
- <div id="formats" hidden><select aria-label="Post format" name="kind" id="kind"><option value="photo">Photo</option><option value="video">YouTube link</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></div>
+ <div id="formats" hidden><div id="bandFields"><select aria-label="Circuit" id="postType" name="ensemble" required>${typeOptions}</select><input aria-label="Corps, band or unit (optional)" placeholder="Corps, band or unit (optional)" name="corps" list="names" maxlength="110"></div>
+ <select aria-label="Post format" name="kind" id="kind"><option value="photo">Photo</option><option value="video">YouTube link</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></div>
  <textarea aria-label="Caption or update" name="caption" maxlength="240" placeholder="What’s on your mind?" rows="4"></textarea>
  <div id="musicField" hidden><label>Folder<select id="destination"><option value="">Unfiled</option></select></label><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
  <label id="photoField" hidden>Photo · JPEG, PNG or WebP up to 40 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -236,8 +235,8 @@ window.communityView=async app=>{
  <div class="composeFoot">
  <label class="shareConsent"><input type="checkbox" required> I have permission to share this content.</label>
  <div class="composeSend"><button type="button" id="addPhoto"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg>Photo</button><button type="submit">Publish post</button></div></div></form>
- <div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
- <details id="filters"><summary id="filterSummary">Filters</summary><form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
+ <details id="filters"><summary id="filterSummary">Filters</summary><div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
+ <form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
  <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="photo">Photos</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
  </details><div id="activeRoom" hidden></div><section class="card" id="library" hidden></section><section id="feed"></section><button hidden id="more">More posts</button>`;
  let offset=0,version=0,groups=[],audience="",category="all",userId="";
@@ -302,7 +301,7 @@ window.communityView=async app=>{
  }).catch(()=>{}); // Fail closed during a rollout or network interruption.
  const sidebar=document.createElement("aside");sidebar.className="streamSide";
  const flow=document.createElement("div");flow.className="streamBody";
- sidebar.append(page.querySelector(".streamTools"),$("room").parentElement,$("filters"));
+ sidebar.append(page.querySelector(".streamTools"),$("filters"));
  flow.append($("notice"),$("inbox"),$("clubs"),$("postVideo"),$("activeRoom"),$("library"),$("feed"),$("more"));
  page.replaceChildren(sidebar,flow);
  flow.append(shell);shell.append(composer);
@@ -316,13 +315,14 @@ window.communityView=async app=>{
  }
  $("tagShow").onclick=()=>pickShow(composer,chooseShow);
  tag.onclick=()=>{chooseShow(null);if(!composer.elements.corps.value)$("postType").value="Other";};
- for(const [id,panel] of [["tagBand","bandFields"],["tagMore","formats"]]){
-  $(id).onclick=()=>{$(panel).hidden=!$(panel).hidden;$(id).setAttribute("aria-expanded",String(!$(panel).hidden));};
- }
+ $("tagMore").onclick=()=>{
+  $("formats").hidden=!$("formats").hidden;
+  $("tagMore").setAttribute("aria-expanded",String(!$("formats").hidden));
+ };
  composer.addEventListener("reset",()=>{
   chooseShow(null);
-  $("formats").hidden=$("bandFields").hidden=true;
-  $("tagBand").setAttribute("aria-expanded","false");$("tagMore").setAttribute("aria-expanded","false");
+  $("formats").hidden=true;
+  $("tagMore").setAttribute("aria-expanded","false");
  });
  $("addPhoto").onclick=()=>composer.elements.photo.click();
  composer.elements.photo.addEventListener("change",()=>{
@@ -338,7 +338,7 @@ window.communityView=async app=>{
   $("feed").hidden=open;
   $("activeRoom").hidden=open||!$("room").value;
   $("more").hidden=open||!hasMore;
-  $("room").parentElement.hidden=$("filters").hidden=open;
+  $("filters").hidden=open;
   $("filters").open=false;
  }
  let hasMore=false;
@@ -678,7 +678,8 @@ window.communityView=async app=>{
   for(const chip of $("categories").children){chip.hidden=(!room||isOpen(room))&&["music","announcement"].includes(chip.dataset.kind);chip.classList.toggle("selected",chip.dataset.kind===category);}
   $("team").oninput();
   $("filters").open=false;
-  $("filterSummary").textContent=[typeLabel($("ensemble").value),$("team").value.trim(),category==="all"?"":category].filter(Boolean).join(" · ")||"All circuits";
+  const count=[$("room").value,$("sort").value!=="new",$("ensemble").value,$("team").value.trim(),category!=="all"].filter(Boolean).length;
+  $("filterSummary").textContent=count?"Filters ("+count+")":"Filters";
   const clips=shared||await db("rpc/member_stream","POST",{ensemble_type:$("ensemble").value,room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
   const ids=clips.map(c=>c.id).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
   const tags=ids.length?db("tour_clips?select=id,show_tag&show_tag=not.is.null&id=in.("+ids.join(",")+")").catch(()=>[]):Promise.resolve([]);
@@ -816,7 +817,7 @@ window.communityView=async app=>{
   }
  }
  for(const chip of $("categories").children)chip.onclick=safe(async()=>{category=chip.dataset.kind;await feed();});
- $("clearFilters").onclick=safe(async()=>{$("ensemble").value="";$("team").value="";category="all";options("");await feed();});
+ $("clearFilters").onclick=safe(async()=>{$("sort").value="new";$("ensemble").value="";$("team").value="";category="all";options("");await feed();});
  $("filters").ontoggle=()=>{if($("filters").open)options($("ensemble").value);};
  $("filterVideos").onsubmit=safe(()=>feed());$("room").onchange=$("sort").onchange=safe(()=>feed());$("more").onclick=safe(()=>feed(true));
  $("team").onsearch=safe(()=>feed());

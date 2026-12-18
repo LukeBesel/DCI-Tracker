@@ -1359,7 +1359,7 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
 .stream .sortBar{position:relative;align-items:flex-start;gap:6px}
 .stream #filters{max-width:32%;min-width:76px}
 .stream #filterSummary{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border:1px solid #8499a780}
-.stream #filters[open]{position:absolute;z-index:6;background:var(--surface-1);top:0;right:0;box-shadow:0 12px 38px #00183033;max-width:100%;width:min(100%,400px);padding:12px;border-radius:15px}
+.stream #filters[open]{position:static;background:var(--surface-1);max-width:100%;width:100%;padding:10px;border-radius:10px}
 .stream #filters[open] summary:after{content:" ×";float:right}
 .stream #filterVideos select{width:100%;margin-top:10px}
 .stream .feedbar #team{margin:8px 0}
@@ -1466,13 +1466,14 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
  .boa #boaRows>details{margin:0}
 }
 @media(max-width:849px){
- .streamSide{display:grid;grid-template-columns:minmax(0,1fr) minmax(98px,33%);gap:7px;align-items:center;margin-bottom:10px}
- .streamSide .streamTools,.streamSide #filters[open]{grid-column:1/-1}
+ .streamSide{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:10px}
+ .streamSide:has(#filters[open],#filters[hidden]) .streamTools,.streamSide #filters[open]{grid-column:1/-1}
  .streamSide .sortBar{margin:0;min-width:0}
  .streamSide #filters:not([open]){margin:0}
  .streamSide #filters:not([open]) summary{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
- .streamSide #filters[open]{grid-row:3}
- .streamSide:has(#filters[open]) .sortBar{grid-column:1/-1}
+ .streamSide #filters[open]{grid-row:2}
+ .streamSide .streamTools{margin:0;gap:5px}
+ .stream .streamSide .streamTools button{padding-inline:2px}
 }
 @media(min-width:900px) and (max-width:1300px){
  .topbar{gap:9px}
@@ -1740,7 +1741,8 @@ body:has(.postShell[open]){overflow:hidden}
 .rk-stand #standTitle{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .standings .lastev time{font-weight:600;color:var(--text-secondary);white-space:nowrap}
 .standings .lastev span{display:block;margin-top:2px}
-.standings tbody tr:first-child{background:var(--accent-wash)}
+.standings tbody tr:first-child{background:#fff7e4}
+:root[data-theme="dark"] .standings tbody tr:first-child{background:#363126}
 .standings td.score{font-size:17px}
 .social.boa input:not([type=checkbox]),.social.boa select{background:var(--surface-1);color:var(--text-primary);border-color:var(--border)}
 .boa .boardTools #boaStars{background:#153b59;border-color:#476278}
@@ -1783,3 +1785,14 @@ body:has(.postShell[open]){overflow:hidden}
  .stream .composeTags{margin:8px 0}
  .stream .composeSend{flex-shrink:0}
 }
+
+.stream .streamSide #filters .sortBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 0}
+.stream #filters .sortBar select{width:100%;min-width:0}
+.stream #filterSummary{cursor:pointer}
+.stream #formats #bandFields{margin-bottom:7px}
+@media(max-width:480px){.stream #postVideo #bandFields:not([hidden]){grid-template-columns:1fr}}
+.stream #filterVideos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0}
+.stream #filterVideos :is(input,select){grid-column:1/-1;width:100%;margin:0;min-width:0}
+.stream #filterVideos #clearFilters{color:var(--text-primary);background:var(--surface-2);border:1px solid var(--border)}
+.stream #categories{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.stream #categories button{padding:6px 9px;font-size:13px}

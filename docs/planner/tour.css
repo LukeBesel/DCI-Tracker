@@ -166,3 +166,18 @@ footer .row:first-child{gap:4px;margin-bottom:0}
  #summary{font-size:12px}
 }
 @media(max-height:540px){header{width:min(56vw,395px)}footer{width:min(55vw,405px)}}
+
+#chooser[open]{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;max-height:92dvh}
+#chooser h2{margin:0 40px 0 0;font-size:19px}
+#divisions{display:flex;flex-wrap:wrap;gap:5px}
+#divisions button{background:#edf4f1;color:#153f36;font-size:13px;min-height:38px;border-radius:8px;padding:6px 10px;font-weight:600}
+#divisions button[aria-pressed=true]{background:#103d34;color:white}
+#classNote:empty{display:none}
+#classNote{color:#455866}
+#chooser .row{margin:0}
+#chooser #search{min-width:0;flex:1;font-size:16px;margin:0}
+#chooser #choices{min-height:65px;overscroll-behavior:contain}
+#chooser #apply{margin:0;flex-shrink:0;border-radius:10px;background:#103d34}
+@media(max-height:510px){#chooser:has(#search:focus) :is(#divisions,#classNote,h2){display:none}#chooser:has(#search:focus) .row{margin-right:34px}}
+#chooser .close{position:absolute;right:8px;top:6px;width:40px;min-width:40px;min-height:40px;background:transparent}
+#chooser h2{min-height:30px}
