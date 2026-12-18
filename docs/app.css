@@ -1653,3 +1653,29 @@ body:has(.stream) .foot :is(#srcCredit,div:has(>#pushBtn)){display:none}
 .peoplePanel a small{display:block;font-weight:500;margin-bottom:5px;color:var(--text-secondary)}
 .peoplePanel section>header{position:static;display:block;background:linear-gradient(110deg,#0b2942,#0c7066);border-radius:15px;padding:18px;color:white}
 .peoplePanel section>button:hover,.peoplePanel a:hover{background:var(--surface-2)}
+.uploadPreview:not(:empty){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border-radius:14px;padding:10px;margin-block:8px;grid-column:1/-1}
+.uploadPreview img{max-width:100%;max-height:210px;border-radius:9px;object-fit:contain;margin:auto}
+.stream .uploadPreview button{background:var(--card);color:var(--ink);font-weight:600}
+.sharedPhoto{cursor:zoom-in}
+.stream dialog.fullPhoto{padding:0;border:0;background:transparent;max-width:100vw;max-height:100dvh;margin:auto}
+.fullPhoto::backdrop{background:#061421f5}
+.fullPhoto img{display:block;max-width:100vw;max-height:100dvh;object-fit:contain}
+.stream .fullPhoto button{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));border-radius:50%;width:46px;height:46px;background:#102536ee;color:white;font-size:28px;line-height:1;padding:0}
+.stream #postVideo{padding:16px}
+.stream #postVideo label{font-size:14px;font-weight:600;margin:9px 0}
+.stream #postVideo .composeTypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stream #postVideo .composeTypes label{min-width:0;margin:0}
+.stream #postVideo :is(select,textarea,input:not([type=checkbox])){display:block;width:100%;margin:4px 0;font-size:16px;font-weight:400}
+.stream #postVideo .shareConsent{display:flex;align-items:center;gap:9px;min-height:42px;font-weight:400}
+.stream #postVideo input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:#0b6a60}
+.stream #postVideo button[type=submit]{width:100%}
+.stream #postVideo input[type=file],.stream .replies input[type=file]{font-size:14px;padding:6px;background:var(--surface-2);border:1px dashed #8499a780}
+.stream input[type=file]::file-selector-button{background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:9px;font-weight:650;margin-right:9px;padding:9px;cursor:pointer}
+.stream .uploadPreview{position:relative}
+.stream .uploadPreview img{max-height:155px}
+.stream .uploadPreview button{position:absolute;right:8px;top:8px;min-height:40px;background:#102536e6;color:white;font-size:14px}
+@media(max-width:760px){
+ .stream:has(#postVideo:not([hidden])) .streamSide :is(.sortBar,#filters,#followTeam){display:none}
+ .stream #postVideo{margin-top:8px;padding:13px}
+ .stream #postVideo .uploadPreview img{max-height:clamp(84px,calc(100dvh - 710px),145px)}
+}

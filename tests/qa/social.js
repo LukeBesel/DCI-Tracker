@@ -54,6 +54,7 @@ const assert=require("node:assert/strict");
  await p.waitForSelector("#feed .empty");
  assert.equal(filter.room,"ca000000-0000-4000-8000-000000000001");
  await p.click("#postBtn");assert.equal(await p.inputValue("#kind"),"post");assert.equal(await p.locator('#kind option[value="pdf"]').evaluate(o=>o.disabled),true);
+ await p.click("#postBtn"); // Close the mobile composer to switch feeds.
  await p.selectOption("#room","");await p.waitForSelector("#feed article");
 
  for(const division of ["Percussion","Color Guard","Winds"]){

@@ -22,8 +22,11 @@ begin
  perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000002',true);
  insert into public.tour_likes(clip_id) values(v);
  if not exists(select from public.tour_feed(g,'Test',true) where likes=1 and liked) or exists(select from public.tour_feed() where id=v) then raise exception 'feed isolation';end if;
- insert into public.tour_clips(nickname,corps,caption,group_id) values('tester','Test','uploaded',g) returning id into v;
- if not cadence_private.can_upload_clip(v::text) then raise exception 'upload blocked';end if;
+ if public.video_uploads_enabled() then raise exception 'video gate open';end if;
+ begin
+  insert into public.tour_clips(nickname,corps,caption,group_id,kind) values('tester','Test','uploaded',g,'video');
+  raise exception 'direct upload allowed';
+ exception when insufficient_privilege then null;end;
  delete from public.tour_members where group_id=g;
  if exists(select from public.tour_feed(g)) or cadence_private.can_view_clip(v::text) then raise exception 'removed member';end if;
 end $$;

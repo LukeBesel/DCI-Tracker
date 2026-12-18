@@ -138,7 +138,7 @@ window.communityView=async app=>{
   }
   if(!page.isConnected||token!==sessionStorage.getItem("cad-session"))return;
  }
- page.innerHTML=`<div class="streamTools"><button id="postBtn">＋ Post</button><button id="groupsBtn" aria-expanded="false" aria-controls="clubs">Groups</button></div>
+ page.innerHTML=`<div class="streamTools"><button id="postBtn" aria-controls="postVideo">＋ Post</button><button id="groupsBtn" aria-expanded="false" aria-controls="clubs">Groups</button></div>
  <div role="status" id="notice"></div>
  <section class="card" id="inbox" hidden><h2>Group alerts</h2><p>New announcements appear here while Cadence is open.</p><div id="updates"></div><button id="notify">Enable device alerts</button></section>
  <form id="signin" class="card" hidden><h2>Sign in to Community</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button type="submit">Send email code</button><button type="button" id="restartEmail" hidden>Start over</button></form>
@@ -147,17 +147,16 @@ window.communityView=async app=>{
  <details><summary>＋ Create a private group</summary><p>Share the invite code privately. You approve each request.</p>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form></details><details><summary>Join with an invite code</summary>
  <form id="join"><label>Invite code<input required name="code"></label><button>Request access</button></form></details></section>
- <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Ensemble type<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label><label>Performer (optional)<input name="corps" list="names" maxlength="110"></label>
- <label>Post type<select name="kind" id="kind"><option value="photo">Photo</option><option value="video">Video</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
- <label>Caption or update<textarea name="caption" maxlength="240" required placeholder="What’s happening?" rows="3"></textarea></label>
+ <form class="card" id="postVideo" hidden><h2 id="audience"></h2><div class="composeTypes"><label>Post type<select name="kind" id="kind"><option value="photo">Photo</option><option value="video">YouTube link</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
+ <label>Circuit<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label></div><label><input aria-label="Performer (optional)" placeholder="Performer (optional)" name="corps" list="names" maxlength="110"></label>
+ <label><textarea aria-label="Caption or update" name="caption" maxlength="240" required placeholder="What’s happening?" rows="2"></textarea></label>
  <div id="musicField" hidden><label>Folder<select id="destination"><option value="">Unfiled</option></select></label><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
- <label id="photoField" hidden>Photo · JPEG, PNG or WebP<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <label id="photoField" hidden>Photo · JPEG, PNG or WebP up to 40 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
  <div id="videoField">
- <label>Upload a clip · MP4 or WebM · 10 minutes, 50 MB max<input name="video" type="file" accept="video/mp4,video/webm"></label>
- <label>Or share a YouTube link<input name="link" type="url" placeholder="https://youtu.be/…"></label>
- <p>Four uploads per account while storage is available. YouTube videos keep their original visibility. Use a direct upload for private clips.</p></div>
- <label><input type="checkbox" required> I have permission to share this post and any recording or music it contains.</label>
- <button>Publish post</button></form>
+ <label>YouTube link<input name="link" type="url" placeholder="https://youtu.be/…"></label>
+ <p>Group privacy doesn’t change who can watch on YouTube.</p></div>
+ <label class="shareConsent"><input type="checkbox" required> I have permission to share this content.</label>
+ <button type="submit">Publish post</button></form>
  <div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
  <details id="filters"><summary id="filterSummary">Filters</summary><form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
  <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="photo">Photos</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
@@ -166,7 +165,10 @@ window.communityView=async app=>{
  const msg=text=>{if(page.isConnected){$("notice").textContent=text;if(text)$("notice").scrollIntoView({block:"nearest"});}};
  const safe=fn=>async e=>{e?.preventDefault();const target=e?.currentTarget;if(target?.dataset.busy)return;
   if(target)target.dataset.busy="1";
-  try{msg("");await fn(e);}catch(err){msg(err.message);}finally{if(target)delete target.dataset.busy;}
+  const submit=target?.matches("#postVideo,.replies form")?target.querySelector("button:not([type=button])"):null;
+  const label=submit?.textContent;
+  if(submit){submit.disabled=true;submit.textContent="Publishing…";}
+  try{msg("");await fn(e);}catch(err){msg(err.message);}finally{if(target)delete target.dataset.busy;if(submit){submit.disabled=false;submit.textContent=label;}}
  };
  function signed(){if(token)return true;$("signin").hidden=false;$("mail").focus();return false;}
  $("restartEmail").onclick=()=>location.reload();
@@ -186,6 +188,17 @@ window.communityView=async app=>{
   form.hidden=false;window.CadAuth.mount(form);return;
  }
  page.classList.add("signedFeed");
+ const composer=$("postVideo"),toggle=$("postBtn");
+ const syncComposer=()=>{toggle.textContent=composer.hidden?"＋ Post":"× Close";toggle.setAttribute("aria-expanded",String(!composer.hidden));};
+ new MutationObserver(syncComposer).observe(composer,{attributes:true,attributeFilter:["hidden"]});syncComposer();
+ CadMedia.attachPreview($("postVideo").elements.photo);
+ let directVideo=false;
+ db("rpc/video_uploads_enabled","POST",{}).then(enabled=>{
+  if(!page.isConnected||enabled!==true)return;
+  directVideo=true;
+  $("kind").querySelector('[value="video"]').textContent="Video";
+  $("videoField").insertAdjacentHTML("afterbegin",'<label>Clip · MP4 or WebM · 10 min, 50 MB max<input name="video" type="file" accept="video/mp4,video/webm"></label>');
+ }).catch(()=>{}); // Fail closed during a rollout or network interruption.
  const sidebar=document.createElement("aside");sidebar.className="streamSide";
  const flow=document.createElement("div");flow.className="streamBody";
  sidebar.append(page.querySelector(".streamTools"),$("room").parentElement,$("filters"));
@@ -343,6 +356,7 @@ window.communityView=async app=>{
  function types(){
   const kind=$("kind").value;
   $("photoField").hidden=kind!=="photo";
+  $("photoField").nextElementSibling.hidden=kind!=="photo";
   $("videoField").hidden=kind!=="video";
   $("postVideo").elements.link.disabled=kind!=="video";
   $("musicField").hidden=!["pdf","audio"].includes(kind);
@@ -394,18 +408,21 @@ window.communityView=async app=>{
  });
  $("postVideo").onsubmit=safe(async e=>{
   const {video,music,kind,link,photo,corps,caption,ensemble}=Object.fromEntries(new FormData(e.target));
-  if(audience!==$("room").value)throw Error("Reopen the composer to confirm the audience.");
-  if(kind==="video"&&!!video.size===!!link)throw Error("Choose one file or one YouTube link.");
+  const destination=audience;
+  if(destination!==$("room").value)throw Error("Reopen the composer to confirm the audience.");
+  if(kind==="video"&&!directVideo&&!link)throw Error("Enter a YouTube link. Video uploads are paused.");
+  if(kind==="video"&&!!video?.size===!!link)throw Error("Choose one file or one YouTube link.");
   const file=["pdf","audio"].includes(kind);
   if(file&&(!audience||!music.size||music.size>10485760||!(kind==="pdf"?["application/pdf"]:["audio/mpeg","audio/mp4"]).includes(music.type)))throw Error("Use a matching PDF or audio file up to 10 MB in a private group.");
   let youtube=null;
   if(kind==="video"&&link){
-   const u=new URL(link);
+   let u;try{u=new URL(link);}catch{throw Error("Enter a valid YouTube link.");}
    if(u.protocol==="https:"&&["www.youtube.com","youtube.com","m.youtube.com","youtu.be"].includes(u.hostname))
     youtube=u.hostname==="youtu.be"?u.pathname.slice(1):u.pathname.startsWith("/shorts/")?u.pathname.split("/")[2]:u.searchParams.get("v");
    if(!/^[\w-]{11}$/.test(youtube||""))throw Error("Use a YouTube watch, Shorts or youtu.be link.");
   }else if(kind==="video")await CadMedia.video(video);
   const picture=kind==="photo"?await CadMedia.photo(photo):null;
+  if(destination!==audience||destination!==$("room").value||e.target.hidden||!page.isConnected)throw Error("Confirm the audience and try again.");
   const folder=file?$("destination").value:null;
   if(!caption.trim())throw Error("Write a caption first.");
   const [clip]=await db("tour_clips","POST",{folder_id:folder||null,corps:corps.trim()||$("room").selectedOptions[0].textContent,caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
@@ -416,6 +433,19 @@ window.communityView=async app=>{
   const img=document.createElement("img");img.alt=alt;img.className="sharedPhoto";host.append(img);
   try{
    const {signedURL}=await api("/storage/v1/object/sign/cadence-photos/"+id,"POST",{expiresIn:120});
+   img.decoding="async";img.tabIndex=0;img.setAttribute("role","button");
+   img.setAttribute("aria-label","View full photo · "+alt);
+   img.onclick=()=>{
+    const dialog=document.createElement("dialog"),close=document.createElement("button"),large=new Image();
+    dialog.className="fullPhoto";dialog.setAttribute("aria-label","Full photo");
+    close.type="button";close.textContent="×";close.setAttribute("aria-label","Close photo");
+    large.alt=alt;large.src=img.src;
+    close.onclick=()=>dialog.close();
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+    dialog.onclose=()=>dialog.remove();
+    dialog.append(large,close);page.append(dialog);dialog.showModal();
+   };
+   img.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();img.click();}};
    img.src=base+"/storage/v1"+signedURL;
   }catch{img.replaceWith("Photo unavailable");}
  }
@@ -519,7 +549,7 @@ window.communityView=async app=>{
   const clips=shared||await db("rpc/member_stream","POST",{ensemble_type:$("ensemble").value,room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
   const totals=clips.length?await db("rpc/reactions","POST",{ids:clips.map(c=>c.id)}).catch(()=>[]):[];
   if(!page.isConnected||stamp!==version||token!==sessionStorage.getItem("cad-session"))return;
-  if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No posts here yet</h2><p>Start a conversation or post a clip you recorded. Follow your favorite performers to build your feed.</p></div>';
+  if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No posts here yet</h2><p>Start a conversation or share a photo. Follow your favorite performers to build your feed.</p></div>';
   if(post&&!clips.length)$("feed").innerHTML='<div class="card empty">Post unavailable. Private posts require approved membership.</div>';
   offset+=clips.length;hasMore=clips.length===12;$("more").hidden=!hasMore||!$("clubs").hidden;
   for(const c of clips){
@@ -617,6 +647,7 @@ window.communityView=async app=>{
      }
      const form=document.createElement("form");
      form.innerHTML='<input name="body" aria-label="Reply" maxlength="240" placeholder="Write a reply…"><label>Attach a photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><button>Reply</button>';
+     if(form.elements.photo)CadMedia.attachPreview(form.elements.photo);
      form.onsubmit=safe(async()=>{
       const body=form.elements.body.value.trim(),file=form.elements.photo.files[0];
       if(!body&&!file)throw Error("Write a reply or choose a photo.");
