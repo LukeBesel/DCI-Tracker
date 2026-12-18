@@ -5470,6 +5470,7 @@
   // Public snapshots arrive independently of web push.
   // the top-bar stamp reads as "how fresh", not a raw timestamp — it
   // re-renders every half minute and rolls forward whenever data applies
+  let indexCheck;
   function paintUpdated(metaStamp) {
     const el = document.getElementById("updated");
     if (!el) return;
@@ -5483,6 +5484,15 @@
       : mins < 180 ? `${mins} min ago`
       : mins < 36 * 60 ? `${Math.round(mins / 60)} h ago`
       : `${Math.round(mins / 1440)} d ago`;
+    // A successful mirror check is separate from a published score update.
+    const checked=Date.parse(indexCheck?.checked);
+    const age=Date.now()-checked;
+    if(indexCheck?.snapshot===s && checked>=t && age>=0 && age<300000 && currentMode().id==="dci"){
+      el.textContent="Index checked "+(age<60000?"just now":Math.floor(age/60000)+" min ago");
+      el.title="DCI results index at drum-corps.net checked "+new Date(checked).toLocaleString()+". Score data updated "+s+".";
+      el.classList.toggle("stale",mins>120);
+      return;
+    }
     // Scheduled runs can be delayed. Always show the actual snapshot age.
     const stale = mins > 120;
     el.classList.toggle("stale", stale);
@@ -5576,18 +5586,33 @@
     // freshest stamp available right now: raw on show days (with Pages
     // fallback), Pages otherwise. `?t=` busts any browser/proxy cache.
     async function freshMeta() {
-      if (showActive) {
+      if (showActive || onBoard()) {
         try {
-          const r = await fetch(RAW + "meta.json?t=" + Math.floor(Date.now()/5000), { cache: "no-store",signal:AbortSignal.timeout(4000) });
+          const r = await fetch(RAW + "meta.json?t=" + Math.floor(Date.now()/(showActive?5000:30000)), { cache: "no-store",signal:AbortSignal.timeout(4000) });
           if (r.ok) { const m = await r.json(); if (m && m.updated) return { updated: m.updated, raw: true }; }
         } catch (e) { /* raw hiccup — fall through to Pages */ }
       }
       const m=await CadPublic("data/meta.json",async()=>{const r=await fetch("data/meta.json?t="+Date.now(),{cache:"no-cache"});return r.ok?r.json():null;});
       return m && m.updated ? { updated: m.updated, raw: false } : null;
     }
+    let nextIndexRead=0;
+    async function readIndexTime(){
+      if(!onBoard()||Date.now()<nextIndexRead)return;
+      nextIndexRead=Date.now()+30000;
+      try{
+        const res=await fetch("https://raw.githubusercontent.com/LukeBesel/DCI-Tracker/score-checks/index.json?t="+Math.floor(Date.now()/30000),
+         {credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(4000)});
+        if(!res.ok)return;
+        const record=await res.json();
+        if(typeof record.checked==="string" && typeof record.snapshot==="string"){
+          indexCheck=record;paintUpdated();
+        }
+      }catch{/* Keep the actual snapshot age when the check is unavailable. */}
+    }
     async function check(auto) {
       if (document.hidden || busy || !navigator.onLine) return;
       busy=true;
+      readIndexTime();
       try {
         const m = await freshMeta();
         if (!m) return;
@@ -5636,7 +5661,7 @@
     function schedule(){
       clearTimeout(poll);
       if(document.hidden || !navigator.onLine)return;
-      poll=setTimeout(()=>{check(false);schedule();},showActive?(onBoard()?5000:30000):60000);
+      poll=setTimeout(()=>{check(false);schedule();},showActive&&onBoard()?5000:onBoard()||showActive?30000:60000);
     }
     refreshShowFlag().then(()=>{check(false);schedule();});
     setInterval(()=>{if(!document.hidden && navigator.onLine)refreshShowFlag();},15*60*1000);

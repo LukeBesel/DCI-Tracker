@@ -20,6 +20,9 @@ import html as _html
 import json
 import re
 import sys
+import os
+from datetime import datetime, timezone
+from pathlib import Path
 
 from common import ROOT, fetch, log, norm_space, canon_corps, slugify
 
@@ -49,7 +52,8 @@ def _norm_name(s: str) -> str:
 
 
 def _index_for_year(year: int) -> list[tuple[str, str]]:
-    page = fetch(INDEX, force=True) or fetch(INDEX)
+    fresh = fetch(INDEX, force=True)
+    page = fresh or fetch(INDEX)
     if not page:
         return []
     tag = f"({year})"
@@ -60,6 +64,9 @@ def _index_for_year(year: int) -> list[tuple[str, str]]:
             continue
         seen.add(sid)
         out.append((sid, _norm_name(raw)))
+    marker = os.environ.get("CADENCE_INDEX_MARKER")
+    if marker and fresh and out:
+        Path(marker).write_text(datetime.now(timezone.utc).isoformat())
     return out
 
 
@@ -176,7 +183,6 @@ def main(year: int) -> int:
 
 
 if __name__ == "__main__":
-    from datetime import datetime, timezone
     _year = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() \
         else datetime.now(timezone.utc).year
     raise SystemExit(main(_year))

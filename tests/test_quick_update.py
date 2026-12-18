@@ -51,3 +51,24 @@ def test_rss_adds_multiple_headlines(monkeypatch, tmp_path):
     assert news.main() == 0
     articles = json.loads((tmp_path / "dci_news.json").read_text())["articles"]
     assert [a["date"] for a in articles] == ["2026-12-12", "2026-12-11", "2026-12-01"]
+
+
+def test_shift_interval():
+    import season_shift
+    now = datetime(2027, 7, 2, 5, tzinfo=timezone.utc)
+    assert season_shift.interval([], now) == 210
+    assert season_shift.interval([{"date":"2027-07-01"}], now) == 30
+
+
+def test_check_marker_requires_fresh_parseable_index(monkeypatch, tmp_path):
+    import scrape_drumcorpsnet as mirror
+    marker = tmp_path / "checked"
+    monkeypatch.setenv("CADENCE_INDEX_MARKER",str(marker))
+    valid = '<a href="/scores/dci/7">Finals (2026)</a>'
+    for fresh in (None, "challenge", valid.replace("2026", "2025")):
+        monkeypatch.setattr(mirror,"fetch",lambda url, force=False: fresh if force else valid)
+        mirror._index_for_year(2026)
+        assert not marker.exists()
+    monkeypatch.setattr(mirror,"fetch",lambda *a,**kw:valid)
+    assert mirror._index_for_year(2026)
+    assert datetime.fromisoformat(marker.read_text()).tzinfo == timezone.utc

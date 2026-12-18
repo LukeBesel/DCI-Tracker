@@ -19,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
         with:
@@ -98,3 +98,12 @@ jobs:
             sleep $((10 * i))
           done
           echo "::warning::could not dispatch Pages; the next update will retry"
+
+      - name: Check DCI between scheduled starts for up to four hours
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "dci-tracker-bot"
+          git config user.email "actions@users.noreply.github.com"
+          python scraper/season_shift.py
