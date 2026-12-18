@@ -1,1 +1,0 @@
-deploy: Run actions/deploy-pages@v4
