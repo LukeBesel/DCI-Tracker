@@ -52,6 +52,7 @@ const assert=require("node:assert/strict");
   await p.selectOption("#kind","photo");await p.selectOption("#postType","BOA");
   await p.fill('#postVideo [name=corps]',"Example");await p.fill('#postVideo textarea',"Show day");
   const photo=require("path").resolve(__dirname,"../../docs/icons/icon-192.png");
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/AddPhoto.png"});
   await p.setInputFiles("#photoField input",{name:"bad.jpg",mimeType:"image/jpeg",buffer:Buffer.from("invalid")});
   await p.waitForSelector(".uploadPreview:text('Couldn’t open')");
   await p.setInputFiles("#photoField input",photo);
@@ -59,7 +60,12 @@ const assert=require("node:assert/strict");
   assert.equal(await p.inputValue("#photoField input"),"");
   await p.setInputFiles("#photoField input",photo);
   await p.waitForSelector(".uploadPreview img");
-  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Composer.png"});
+  await p.waitForSelector(".uploadPreview span:text('192 × 192')");
+  for(const width of [320,1280,390]){
+   await p.setViewportSize({width,height:825});
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  if(process.env.CAD_SHOTS){await p.mouse.move(1,1);await p.screenshot({path:process.env.CAD_SHOTS+"/Composer.png"});}
   await p.check("#postVideo [type=checkbox]");await p.getByText("Publish post",{exact:true}).click();
   await p.waitForSelector(".picture img");
   await p.click(".picture img");await p.waitForSelector(".fullPhoto img");await p.keyboard.press("Escape");

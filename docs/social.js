@@ -147,9 +147,9 @@ window.communityView=async app=>{
  <details><summary>＋ Create a private group</summary><p>Share the invite code privately. You approve each request.</p>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form></details><details><summary>Join with an invite code</summary>
  <form id="join"><label>Invite code<input required name="code"></label><button>Request access</button></form></details></section>
- <form class="card" id="postVideo" hidden><h2 id="audience"></h2><div class="composeTypes"><label>Post type<select name="kind" id="kind"><option value="photo">Photo</option><option value="video">YouTube link</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
+ <form class="card" id="postVideo" hidden><h2 id="audience"></h2><div class="composeTypes"><label>Format<select name="kind" id="kind"><option value="photo">Photo</option><option value="video">YouTube link</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
  <label>Circuit<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label></div><label><input aria-label="Performer (optional)" placeholder="Performer (optional)" name="corps" list="names" maxlength="110"></label>
- <label><textarea aria-label="Caption or update" name="caption" maxlength="240" required placeholder="What’s happening?" rows="2"></textarea></label>
+ <label><textarea aria-label="Caption or update" name="caption" maxlength="240" required placeholder="Write a caption or update…" rows="2"></textarea></label>
  <div id="musicField" hidden><label>Folder<select id="destination"><option value="">Unfiled</option></select></label><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
  <label id="photoField" hidden>Photo · JPEG, PNG or WebP up to 40 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
  <div id="videoField">
@@ -559,12 +559,12 @@ window.communityView=async app=>{
    const head=article.querySelector(".postHead"),viewer=article.querySelector(".watch"),actions=article.querySelector(".actions");
    const editorial=/^cb000000-0000-4000-8000-00000000000[1-6]$/.test(c.id);
    if(editorial){
-    head.innerHTML='<img width="42" height="42" src="icons/icon-192.png" alt=""><div><strong>Cadence</strong><small>Launch post · '+new Date(c.posted).toLocaleDateString()+'</small></div>';
+    head.innerHTML='<img width="42" height="42" src="icons/icon-192.png" alt=""><div><strong>Cadence</strong><small>Team · '+new Date(c.posted).toLocaleDateString()+'</small></div>';
     if(!room){
      const welcome=c.id.endsWith("1");
      const banner=document.createElement("div");
      banner.className="launchArt"+(welcome?"":" feedbackArt");
-     banner.innerHTML=welcome?"<small>DCI &nbsp; / &nbsp; BOA &nbsp; / &nbsp; WGI</small>Welcome to the stands.":"<small>COMMUNITY</small>What’s missing on show day?";
+     banner.textContent=welcome?"Welcome to the stands.":"What’s missing on show day?";
      viewer.before(banner);
     }
    }else if(c.ensemble!=="Other")button(head,following.has(c.corps)?"Following":"+ Follow",async e=>{

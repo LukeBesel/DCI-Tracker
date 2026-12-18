@@ -28,11 +28,24 @@ window.CadMedia=(()=>{
   }finally{image.close();canvas.width=canvas.height=0;}
  }
  function attachPreview(input){
+  const label=input.parentElement,reply=!!input.closest(".replies");
   const output=document.createElement("div");
+  label.classList.add("photoPicker");
+  label.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg><span><strong>Add photo</strong><small>JPEG, PNG or WebP · Up to 40 MB</small></span>';
+  input.setAttribute("aria-label",reply?"Attach a photo":"Add photo");
+  label.append(input);
   output.className="uploadPreview";output.setAttribute("role","status");
-  input.parentElement.after(output);
-  const clear=()=>{output.replaceChildren();input.setCustomValidity("");};
+  label.after(output);
+  const clear=()=>{output.replaceChildren();label.classList.remove("hasPhoto");};
   input.form.addEventListener("reset",clear);
+  label.ondragover=e=>{e.preventDefault();label.classList.add("dragging");};
+  label.ondragleave=()=>label.classList.remove("dragging");
+  label.ondrop=e=>{
+   e.preventDefault();label.classList.remove("dragging");
+   const file=e.dataTransfer.files[0];if(!file)return;
+   const files=new DataTransfer();files.items.add(file);input.files=files.files;
+   input.dispatchEvent(new Event("change",{bubbles:true}));
+  };
   input.onchange=async()=>{
    clear();
    const file=input.files[0];if(!file)return;
@@ -40,13 +53,19 @@ window.CadMedia=(()=>{
    try{
     const result=await photo(file);
     if(!input.isConnected||input.files[0]!==file)return;
-    const img=new Image(),url=URL.createObjectURL(result);
+    const img=new Image(),url=URL.createObjectURL(result),info=document.createElement("span");
     img.alt="Photo preview";
-    img.onload=img.onerror=()=>URL.revokeObjectURL(url);
+    img.onload=()=>{
+     URL.revokeObjectURL(url);
+     info.textContent=img.naturalWidth+" × "+img.naturalHeight+" · "+(result.size>=1000000?(result.size/1000000).toFixed(1)+" MB":Math.ceil(result.size/1000)+" KB");
+    };
+    img.onerror=()=>URL.revokeObjectURL(url);
     img.src=url;
     const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";
+    remove.setAttribute("aria-label","Remove photo");
     remove.onclick=()=>{input.value="";clear();input.focus();};
-    output.replaceChildren(img,remove);
+    label.classList.add("hasPhoto");
+    output.replaceChildren(img,info,remove);
    }catch(error){
     if(input.files[0]===file){input.value="";output.textContent=error.message;}
    }
