@@ -79,6 +79,10 @@ def shift():
             run("git", "add", "-A", "data", "docs/data")
             if run("git", "diff", "--cached", "--name-only"):
                 run("git", "commit", "-m", "Refresh validated season data")
+                # A UI-only release can land during the shift. Rebase only
+                # disjoint changes, and never force-push generated data.
+                run("git", "fetch", "origin", "main")
+                run("git", "rebase", "FETCH_HEAD")
                 run("git", "push", "origin", "HEAD:main")
                 subprocess.run(["gh", "workflow", "run", "pages.yml", "--ref", "main"],
                                check=True, timeout=45)

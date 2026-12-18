@@ -5,7 +5,7 @@ on:
     - cron: "*/5 * * * *"
   push:
     branches: [main]
-    paths: [".github/workflows/season.yml", "scraper/scrape_upcoming.py", "scraper/scrape_drumcorpsnet.py"]
+    paths: [".github/workflows/season.yml", "scraper/season_shift.py", "scraper/quick_update.py", "scraper/scrape_upcoming.py", "scraper/scrape_drumcorpsnet.py"]
   workflow_dispatch: {}
 
 permissions:

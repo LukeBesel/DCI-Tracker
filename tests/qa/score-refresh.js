@@ -24,6 +24,8 @@ const path=require("node:path");
    const u=new URL(r.request().url());
    const raw=u.hostname==="raw.githubusercontent.com";
    if(!raw&&u.origin!==base)return r.abort();
+   if(raw&&u.pathname.endsWith("/refs/heads/score-checks/index.json"))
+    return r.fulfill({json:{snapshot:fresh,checked:new Date(now).toISOString()}});
    if(u.pathname.endsWith("/upcoming.json"))return r.fulfill({json:[{date:new Date(now).toISOString().slice(0,10),lineup:[],name:"Fixture"}]});
    if(u.pathname.endsWith("/meta.json")){
     if(raw)checks++;
@@ -51,11 +53,13 @@ const path=require("node:path");
   await p.waitForTimeout(300);
   assert.ok(reads>0);
   assert.equal(await p.getAttribute("#updated","data-stamp"),old);
+  assert.doesNotMatch(await p.innerText("#updated"),/Index checked/);
   const initial=checks;
   failed=false;
   await p.waitForFunction(value=>document.querySelector("#updated").dataset.stamp===value,fresh);
   assert.ok(checks>initial);
   assert.equal(await p.locator("#updated.stale").count(),0);
+  assert.match(await p.locator("#updated").textContent(),/Index checked/);
   assert.deepEqual(errors,[]);
   console.log("Score alert, stale fallback and automatic foreground refresh passed",checks,"checks");
  }finally{await browser.close();srv.close();}

@@ -52,10 +52,10 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   assert.equal(ctx.pages().length,1);assert.equal(oauth,native?0:1);
   assert.equal(new URL(p.url()).hash.startsWith("#/captions"),true);
   assert.equal(await p.isVisible("#statsBtn"),false);
-  await p.waitForSelector("#app table");
+  await p.waitForSelector("#app table:not(.publicRecaps table)");
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Reports.png"});
   if(native){
-   await p.close();p=await ctx.newPage();await p.goto(target);await p.waitForSelector("#app table");assert.equal(refresh,1);
+   await p.close();p=await ctx.newPage();await p.goto(target);await p.waitForSelector("#app table:not(.publicRecaps table)");assert.equal(refresh,1);
   }
   paid=true;await p.reload();await p.waitForSelector("#statsBtn");
   await p.goto(base+"/#/");await p.waitForSelector("#statsBtn",{state:"hidden"});

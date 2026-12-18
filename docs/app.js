@@ -5600,7 +5600,7 @@
       if(!onBoard()||Date.now()<nextIndexRead)return;
       nextIndexRead=Date.now()+30000;
       try{
-        const res=await fetch("https://raw.githubusercontent.com/LukeBesel/DCI-Tracker/score-checks/index.json?t="+Math.floor(Date.now()/30000),
+        const res=await fetch("https://raw.githubusercontent.com/LukeBesel/DCI-Tracker/refs/heads/score-checks/index.json?t="+Math.floor(Date.now()/30000),
          {credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(4000)});
         if(!res.ok)return;
         const record=await res.json();

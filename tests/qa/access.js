@@ -9,8 +9,9 @@ const assert=require("node:assert/strict");
   const base="http://127.0.0.1:"+port;
   p.setDefaultTimeout(9000);
   await p.addInitScript(()=>{localStorage.setItem("cad-onboard","1");localStorage.setItem("cad-rc-autoseen","1");sessionStorage.setItem("cad-rc-session","1");});
-  let denied=0;
+  let denied=0,privateFiles=0;
   await p.route("**/*",r=>{
+    if(/\/data\/(?:wgi\/)?(?:captions|judges|recaps|caption_titles)(?:\/|\.)/.test(r.request().url()))privateFiles++;
     if(r.request().url().startsWith(base+"/"))return r.continue();
     if(r.request().url().endsWith("/cadence-reports")){denied++;return r.fulfill({status:403,json:{}});}
     return r.abort();
@@ -23,7 +24,12 @@ const assert=require("node:assert/strict");
   for(const route of ["wgi/captions","breakdown","judges","wgi/breakdown","wgi/judges","captions"]){
     await p.goto(base+"/index.html#/"+route);
     await p.waitForSelector(".plusGate");
-    assert.equal(await p.locator("#app table").count(),0);
+    await p.waitForSelector(".plusGate .publicRecaps tbody tr");
+    assert.equal(await p.locator("#app table").count(),1);
+    assert.deepEqual(await p.locator("#app table th").allTextContents(),
+      ["#",route.startsWith("wgi/")?"Unit":"Corps","Overall","Back"]);
+    assert.equal(await p.locator("#app tbody tr:not(:has(td:nth-child(4))),#app tbody td:nth-child(5),#showCmpBody,.subtabs").count(),0);
+    assert.equal(privateFiles,0);
   }
   assert.equal(denied,6);
   await p.goto(base+"/index.html#/event/2026/0");
