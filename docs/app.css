@@ -191,9 +191,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
 .dsk2 { display: grid; gap: 14px; }
 .dsk2[hidden] { display: none; } /* display:grid would defeat the hidden attribute */
 .dsk2 > *, .rk-grid > * { min-width: 0; } /* wide tables scroll inside, never stretch the track */
-/* Scoreboard shell: single column on phones (standings → chart → move → battle,
+/* Scoreboard shell: single column on phones (chart → standings → move → battle,
    same as always); on wide screens the chart takes the left with the Move and
-   Battle cards beside it, with full-width standings above */
+   Battle cards beside it, and the standings stretch across beneath */
 .rk-grid { display: grid; gap: 14px; align-items: start; }
 /* Wide layouts kick in at 700px so a phone turned sideways (≈670–930px) gets
    the two-column arrangements instead of a stretched single column — the
@@ -205,8 +205,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
   .dsk2 > .setcard { margin-bottom: 0; max-width: none; }
   .rk-grid {
     grid-template-columns: 8fr 4fr;
-    grid-template-areas: "stand stand" "trend move" "trend battle" "trend .";
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "trend move" "trend battle" "trend ." "stand stand";
+    grid-template-rows: auto auto 1fr auto;
   }
   .rk-trend { grid-area: trend; }
   .rk-stand { grid-area: stand; }
@@ -1737,13 +1737,6 @@ body:has(.postShell[open]){overflow:hidden}
 .showMeta{margin-bottom:10px}
 .nextSchedule{font-size:15px;font-weight:650}
 .venueName{margin-top:12px;font-size:14px;line-height:1.5}
-#newsMount:not(:empty){margin-top:18px}
-.rk-stand #standTitle{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
-.standings .lastev time{font-weight:600;color:var(--text-secondary);white-space:nowrap}
-.standings .lastev span{display:block;margin-top:2px}
-.standings tbody tr:first-child{background:#fff7e4}
-:root[data-theme="dark"] .standings tbody tr:first-child{background:#363126}
-.standings td.score{font-size:17px}
 .social.boa input:not([type=checkbox]),.social.boa select{background:var(--surface-1);color:var(--text-primary);border-color:var(--border)}
 .boa .boardTools #boaStars{background:#153b59;border-color:#476278}
 .boa .boardTools #boaStars[aria-pressed=true]{background:#ffce69;color:#102744}
@@ -1760,17 +1753,6 @@ body:has(.postShell[open]){overflow:hidden}
 .gapExample i:after{content:"";display:block;width:calc(var(--w) / 2);height:100%;margin-left:50%;background:#21857b}
 .gapExample .behind:after{margin-left:calc(50% - var(--w) / 2);background:#ce7146}
 @media(max-width:699px){
- .rk-stand.card{padding:12px}
- .standings .corpscell{gap:6px}
- .standings .corpscell-name{line-height:1.25;overflow-wrap:anywhere}
- .standings .corpscell-body{flex:1}
- .standings .lastev,[data-fs] .standings .lastev{max-width:none;white-space:normal;line-height:1.3}
- .standings .lastev span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- .standings td:nth-child(6),.standings th:nth-child(6){display:none}
- .standings.t td,.standings.t th{padding:9px 3px}
- .standings.t td.score{font-size:16px}
- .standings .corpslogo{width:29px;height:29px}
- .standings .corpscell-name a{font-weight:700}
  .stream button.fanStar,.boa button.fanStar,.boardRows button.fanStar{min-height:44px}
  .showHeading .page{font-size:clamp(20px,5.8vw,26px)}
  .plusGate .gapExample{padding:12px;font-size:13px}

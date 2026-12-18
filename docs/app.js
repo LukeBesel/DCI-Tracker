@@ -1070,8 +1070,8 @@
       let dismissed = true;
       try { dismissed = !!localStorage.getItem("cad-follow-hint") || localStorage.getItem("cad-onboard") !== "1"; } catch (e) {}
       mount.innerHTML = dismissed ? "" : `
-        <div class="folhint">★ Pin a corps ·
-          <button type="button" class="linklike" id="folPick">Choose favorites</button>
+        <div class="folhint">★ Star a corps to pin it here —
+          <button type="button" class="linklike" id="folPick">choose favorites</button>
           <button type="button" class="folhint-x" aria-label="Dismiss">×</button></div>`;
       const pick = mount.querySelector("#folPick");
       if (pick) pick.onclick = () => CadOnboard.open(true);
@@ -1382,14 +1382,14 @@
       ${isCurrent ? '<div id="followMount"></div>' : ""}
       <div class="filters"><div id="clsSel"></div></div>
       <div class="rk-grid">
-        <div class="card rk-stand">
-          <h2 id="standTitle"></h2>
-          <div id="standings"></div>
-        </div>
         <div class="card rk-trend">
           <h2 id="trendTitle">Season Progression <span class="sub" id="trendSub">score by date · top 12</span></h2>
           <div class="filters" style="margin:2px 0 8px"><div id="trendCorpsSel"></div><button class="tab" id="trendReset" hidden>Top 12</button><button class="tab" id="trendShare" title="Share this progression as an image">${SHARE_SVG} Share</button></div>
           <div class="chartwrap" id="trendChart"></div>
+        </div>
+        <div class="card rk-stand">
+          <h2 id="standTitle"></h2>
+          <div id="standings"></div>
         </div>
         <div class="card rk-move" id="moveCard"></div>
         <div class="card rk-battle" id="battleCard"></div>
@@ -1495,12 +1495,14 @@
       // corps' LAST score — and a handful of archived seasons end with corps at
       // different late-season shows, so the top row isn't always the champion
       document.getElementById("standTitle").innerHTML =
-        `${esc(classLabel)} Standings <span class="sub">${seasonOver ? "last score of the "+rk.season+" season" : "Latest scores"}</span>`;
+        `${esc(classLabel)} Standings <span class="sub">${seasonOver
+          ? `each corps' last score of the ${rk.season} season · your favorites are starred`
+          : "each corps' most recent score · your favorites are starred"}</span>`;
       document.getElementById("standings").innerHTML = `
         <div class="tscroll"><table class="t standings"><thead><tr><th>#</th><th>Corps · last event</th><th class="num">Score</th><th class="num col-high">3-show avg</th><th class="num col-high">Season high</th><th class="num">vs prev</th><th class="col-trend">Trend</th></tr></thead><tbody>
         ${sorted.map(r => h`<tr${FAVS.has(r.corps) ? ' class="favrow"' : ""}>
-          <td class="rank">${CadBoard.badge(r.rank)}</td>
-          <td><span class="corpscell">${corpsLogo(r.corps, 26)}<span class="corpscell-body"><span class="corpscell-name">${corpsLink(r.corps)}${isCurrent && LIVE.corpsLive(r.corps) ? LIVE_BADGE : ""}${showClassTags ? `<span class="classbadge ${r.class === "Open Class" ? "open" : "world"}" title="${esc(r.class)}">${r.class === "Open Class" ? "Open" : "World"}</span>` : ""}</span><div class="lastev"><time>${esc(fmtDateY(r.date))}</time> <span>${esc(r.event)}</span></div></span></span></td>
+          <td class="rank">${r.rank}</td>
+          <td><span class="corpscell">${corpsLogo(r.corps, 26)}<span class="corpscell-body"><span class="corpscell-name">${corpsLink(r.corps)}${isCurrent && LIVE.corpsLive(r.corps) ? LIVE_BADGE : ""}${showClassTags ? `<span class="classbadge ${r.class === "Open Class" ? "open" : "world"}" title="${esc(r.class)}">${r.class === "Open Class" ? "Open" : "World"}</span>` : ""}</span><div class="lastev">${esc(fmtDateY(r.date))} · ${esc(r.event)}</div></span></span></td>
           <td class="num score">${score3(r.score)}</td>
           <td class="num col-high" data-tip="${r.trend.length === 1 ? "Their only scored show this season"
             : `Average of the last ${Math.min(3, r.trend.length)} shows — smooths out one judging panel`}">${score3(r.trend.slice(-3).reduce((a, t) => a + t[1], 0) / Math.min(3, r.trend.length))}</td>
@@ -3050,7 +3052,7 @@
       history.replaceState(null, "", `#/events?y=${year}`);
       const mount = document.getElementById("seasonMount");
       if (mount) mount.innerHTML = "<div class='loading'>Loading…</div>";
-      await renderSeason(year, () => stale() || g !== gen, schedule, scored.includes(year));
+      await renderSeason(year, () => stale() || g !== gen, schedule, scored.includes(year), year === Math.max(...scored));
     }
     // the year IS the control (same component as the Scoreboard). Picking a
     // season re-routes, so the whole view rebuilds with the new heading —
@@ -3164,7 +3166,7 @@
         <p class="newsnote">Announcements straight from DCI and the corps — dates and details live in each article.</p></div>` : ""}`;
   }
 
-  async function renderSeason(year, stale, schedule, hasScores) {
+  async function renderSeason(year, stale, schedule, hasScores, latestResults) {
     const mount = () => document.getElementById("seasonMount");
     let events;
     try { events = hasScores ? await data(`seasons/${year}.json`) : []; }
@@ -3201,7 +3203,9 @@
         events.push({ name: o.name, date: o.date, end: o.end, location: o.location,
           url: o.url, corps: o.corps, kind: o.kind || "camp", future: true });
       }
-      // corps announcements + DCI headlines, scraped from dci.org/news
+    }
+    if (latestResults || +year >= new Date().getFullYear() || !hasScores) {
+      // Keep news on the default Shows page while waiting for the first new score.
       news = await data("news.json").catch(() => null);
       if (stale()) return;
     }
@@ -3246,11 +3250,11 @@
       </div>
       <div id="evcount" class="kicker" style="margin:0 0 10px"></div>
       ${recordStrip}
-      <div id="evlist"></div>
-      <div id="newsMount"></div>`;
+      <div id="newsMount"></div>
+      <div id="evlist"></div>`;
 
     const list = document.getElementById("evlist");
-    if(hasScores)renderNews(document.getElementById("newsMount"), news);
+    renderNews(document.getElementById("newsMount"), news);
 
     function toggle(row, force) {
       const body = row.querySelector(".evbody");
