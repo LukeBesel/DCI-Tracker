@@ -1,0 +1,46 @@
+.stream.signedFeed .streamTools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px;background:var(--surface-1);border-radius:16px;border:1px solid var(--border)}
+.stream.signedFeed .streamTools button{height:54px;min-width:0;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text-primary);border:none;background:none;font-size:clamp(10px,2.85vw,12px);letter-spacing:-.1px;font-weight:650}
+.stream.signedFeed .streamTools svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stream.signedFeed .streamTools #postBtn{background:#096658;color:#fff;border-radius:12px}
+.stream.signedFeed .streamTools button:hover,.stream.signedFeed .streamTools button[aria-expanded=true]{background:var(--surface-2)}
+.stream .memberPanel{width:min(560px,100vw);max-width:100vw;max-height:88dvh;margin:auto;padding:0 20px 24px;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;line-height:1.4}
+.stream .memberPanel .panelBar{position:sticky;top:0;z-index:2;background:var(--surface-1);padding:10px 0;border-bottom:1px solid var(--border)}
+.stream .memberPanel h2{font-size:18px;letter-spacing:-.3px}
+.stream .memberPanel h3{margin:0;font-size:20px;color:inherit}
+.memberPanel [role=status]:empty,.memberPanel [hidden]{display:none!important}
+.stream .memberPanel :is(button,a){min-height:42px;padding:9px 13px;line-height:1.35;font-size:14px;font-weight:650;border-radius:10px;color:var(--text-primary);background:var(--surface-2);border:1px solid var(--border);overflow-wrap:anywhere;text-decoration:none}
+.stream .memberPanel button.primary,.stream .memberPanel button[aria-pressed=true]{background:#096658;color:white}
+.stream .memberPanel .memberTop{display:flex;align-items:center;gap:16px;margin:18px 0 14px;overflow-wrap:anywhere}
+.stream .memberTop p{margin:5px 0 0;font-size:13px}
+.memberPanel .portrait,.stream .postHead .portrait,.authorRow span:has(img){display:grid;place-items:center;background:linear-gradient(145deg,#114562,#117061);color:white;overflow:hidden;border-radius:50%;flex:none}
+.memberPanel .portrait{width:74px;height:74px;position:relative}
+.memberPanel .portrait[role=button]{cursor:pointer}
+.memberPanel .portrait::before{content:"";width:25px;height:25px;background:#fff;border-radius:50%;margin-top:-15px;box-shadow:0 39px 0 14px white}
+.memberPanel .portrait[role=button]:after{content:"Edit";position:absolute;bottom:0;background:#021a2dbb;inset-inline:0;text-align:center;font-size:11px;padding:2px 0;color:#fff}
+.stream .portrait img,.stream .authorRow span img{object-fit:cover;width:100%;height:100%;border-radius:50%}
+.memberPanel .portrait img{position:absolute;inset:0}
+.stream .memberPanel .memberActions{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.stream .memberPanel .memberActions button{flex:1 1 auto}
+.memberPanel .memberBio,.memberPanel .seasonRow{font-size:15px;overflow-wrap:anywhere}
+.memberPanel .parts,.memberPanel .minor{font-size:14px;font-weight:600;color:var(--text-secondary);margin-top:8px}
+.memberPanel .career{margin:10px 0;border-block:1px solid var(--border);padding:8px 0}
+.memberPanel .career summary{cursor:pointer;font-weight:700;padding:6px 0}
+.seasonRow{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:8px 0}
+.seasonRow span{grid-column:1/-1;color:var(--text-secondary);font-size:13px}
+.stream .memberPanel .cardEditor{display:grid;gap:13px}
+.stream .cardEditor label{display:grid;gap:5px;margin:0;min-width:0;font-size:14px;font-weight:600}
+.stream .cardEditor label.switchRow{display:flex;align-items:center;gap:9px}
+.stream .cardEditor input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:#096658}
+.stream .memberPanel :is(input:not([type=checkbox]),select,textarea){margin:0;min-width:0;width:100%;font-size:16px;border:1px solid var(--border);border-radius:11px;background:var(--surface-1);color:inherit;padding:10px}
+.memberPanel canvas{display:block;width:min(100%,320px);border-radius:50%;margin:16px auto}
+.stream .memberPanel .historyEntry{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background:var(--surface-2)}
+.historyEntry label:first-child,.historyEntry label:nth-child(4){grid-column:1/-1}
+.stream .memberPanel .memberPosts a,.stream .memberPanel .searchRow{display:block;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);width:100%;border-radius:0;padding:12px 0}
+.stream .memberPanel .photoGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.stream .memberPanel .photoGrid a{aspect-ratio:1;overflow:hidden;padding:0}
+.photoGrid img{width:100%;height:100%;object-fit:cover}
+@media(max-width:600px){.stream .memberPanel{width:100vw;height:100dvh;max-height:100dvh;border:none;border-radius:0;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}}
+@media(min-width:901px){.stream.signedFeed .streamTools{grid-template-columns:1fr;gap:3px}.stream.signedFeed .streamTools button{height:44px;flex-direction:row;font-size:15px;gap:12px;justify-content:start;padding-left:16px}}
+.stream .groupCover{display:block;width:100%;height:clamp(90px,25vw,170px);object-fit:cover;border-radius:10px;margin-bottom:10px}
+.stream #myGroups p{overflow-wrap:anywhere}
+.stream progress{max-width:28%;height:6px;accent-color:var(--accent)}

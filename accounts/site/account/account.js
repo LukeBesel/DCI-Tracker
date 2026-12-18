@@ -47,7 +47,7 @@ async function load(){
  const a=accounts[0];
  active=a?.status==="active"&&Date.parse(a.expires_at)>Date.now();
  el("editor").hidden=!active;el("portal").hidden=!a;el("checkout").hidden=!!a&&!["none","canceled","incomplete_expired"].includes(a.status);
- el("status").textContent=active?"Plus · "+(a.cancel_at_period_end?"Ends ":"Renews ")+new Date(a.expires_at).toLocaleDateString():a?"Plus inactive · You can still export or delete existing plans.":"Free account · Upgrade to save show nights.";
+ el("status").textContent=active?"Plus · "+(a.cancel_at_period_end?"Ends ":"Renews ")+new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(a.expires_at)):a?"Plus inactive · You can still export or delete existing plans.":"Free account · Upgrade to save show nights.";
  saved=rows[0]?.revision||0;
  plans=rows[0]?.shows||[];render();
 }

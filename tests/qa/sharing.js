@@ -72,8 +72,8 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   assert.match(await p.innerText(".peoplePanel"),/New uniforms!/);
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Profile.png"});
   await p.keyboard.press("Escape");
-  await p.getByRole("button",{name:"People",exact:true}).click();await p.fill(".peoplePanel input","Inst");
-  await p.click(".peoplePanel form button");await p.click(".peoplePanel section button");
+  await p.getByRole("button",{name:"Discover",exact:true}).click();await p.fill(".peoplePanel input","Inst");
+  await p.click(".peoplePanel form button");await p.click(".peoplePanel .searchRow");
   await p.waitForSelector(".peoplePanel a");await p.keyboard.press("Escape");
   await p.click(".actions button:has-text('Replies')");
   await p.click(".replies .personLink");await p.waitForSelector(".peoplePanel a");await p.keyboard.press("Escape");

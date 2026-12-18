@@ -7,7 +7,11 @@ const path=require("node:path");
  const browser=await chromium.launch({executablePath:process.env.PW_EXECUTABLE});
  try{
   const p=await browser.newPage({viewport:{width:375,height:830},acceptDownloads:true});
-  p.setDefaultTimeout(5500);
+  // The local staging server injects this session-only helper before account.js.
+  const stage=require("node:fs").readFileSync(path.resolve(__dirname,"../../accounts/stage.mjs"),"utf8");
+  const auth=stage.match(/const sandboxAuth=`([\s\S]*?)`;/)[1];
+  await p.route("**/account/account.js",r=>r.fulfill({contentType:"text/javascript",body:auth+require("node:fs").readFileSync(path.resolve(__dirname,"../../accounts/site/account/account.js"),"utf8")}));
+  p.setDefaultTimeout(10000);
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
   let rows=[],accounts=[],checkout=false;

@@ -1,3 +1,4 @@
+import {period} from "./period.mjs";
 // Supabase Edge Function for the separate Cadence Accounts project.
 // Sandbox only. Never send Stripe or service credentials to the browser.
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
@@ -44,8 +45,7 @@ Deno.serve(async req => {
       item.price.recurring?.interval_count===1 && item.quantity===1;
     const {error} = await accounts().update({
       subscription_id:sub?.id??null, status:eligible?sub.status:"none",
-      expires_at:eligible?new Date(item.current_period_end*1000).toISOString():null,
-      cancel_at_period_end:sub?.cancel_at_period_end??false,checked_at:checked
+      ...period(eligible?sub:null,item),checked_at:checked
     }).eq("customer_id",customer).lte("checked_at",checked);
     if(error) throw error;
     return sub;

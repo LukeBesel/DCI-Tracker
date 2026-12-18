@@ -13,8 +13,15 @@ begin
   raise exception 'duplicate';
  exception when unique_violation then null;end;
  insert into public.tour_clips(corps,caption,group_id,kind,folder_id) values('Band','Sheet',g,'pdf',f) returning id into v;
+ perform public.room_action(g,'about','Local ensemble');
+ perform public.room_action(g,'rename',jsonb_build_object('title','Concert','id',v)::text);
+ if not exists(select from public.tour_clips where id=v and caption='Concert') or jsonb_array_length(public.room_action(g,'members'))<>1 then raise exception 'room update';end if;
  perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000002',true);
  perform public.display_profile('FixtureGuest');
+ begin
+  perform public.room_action(g,'members');
+  raise exception 'roster leak';
+ exception when others then if sqlerrm<>'Members only' then raise;end if;end;
  perform public.request_tour_group(code,'requester');
  if exists(select from public.tour_folders where id=f) then raise exception 'pending access';end if;
  begin

@@ -24,10 +24,16 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
  assert.ok(Object.values(origins).every(Boolean));
  const stack=p.locator(".tour-marker:not([hidden]) .pin.stack").first();
  const count=Number((await stack.locator(".extra").innerText()).slice(1));
- await stack.evaluate(el=>el.click());
+ await stack.locator(".extra").click();
  assert.equal(await p.locator("#details .stop").count(),count+1);
  await p.click("#sheet .close");await p.click("#play");await p.waitForSelector("#play.playing");await p.click("#play");
  assert.ok(await p.evaluate(()=>Number(document.querySelector("#timeline").value)<5));
+ await p.evaluate(()=>{stop();chooseDay(+$("timeline").max);});
+ await stack.locator(".extra").click();
+ const first=p.locator("#details .rosterStop").first();
+ const chosenName=await first.locator("strong").innerText();
+ await first.click();assert.equal(await p.innerText("#filter"),chosenName);
+ await p.goto(base+"&year=2027");await p.waitForSelector(".pin");
  await p.click("#filter");await p.fill("#search","Boston");await p.locator("#choices label").first().click();await p.click("#apply");
  assert.match(await p.innerText("#leaders"),/Castleton/);
  // Step actual playback frames through a crowded venue on a phone. A line

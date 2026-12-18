@@ -13,7 +13,7 @@ global.fetch=async (url,options)=>{
   const secrets=JSON.parse(options.body);
   assert.equal(secrets.length,6);
   assert.ok(secrets.some(s=>s.name==="STRIPE_TEST_WEBHOOK"&&s.value==="whsec_mock"));
-  return new Response(null,{status:204});
+  return new Response(null,{status:201});
  }
  if(options.method==="GET")return Response.json({data:[]});
  const form=options.body;

@@ -13,7 +13,10 @@ const admin="https://api.supabase.com/v1/projects/"+project;
 async function call(address,opts){
  const res=await fetch(address,{redirect:"error",...opts});
  if(!res.ok)throw Error(new URL(address).pathname+" returned HTTP "+res.status);
- return res.status===204?null:res.json();
+ // A successful secrets write can return an empty 200 or 201.
+ if(address===admin+"/secrets"&&opts?.method==="POST")return;
+ try{return await res.json();}
+ catch{throw Error(new URL(address).pathname+" returned HTTP "+res.status+" without valid JSON");}
 }
 const authorization="Bearer "+token;
 const projectInfo=await call(admin,{headers:{authorization}});

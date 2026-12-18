@@ -51,6 +51,7 @@ r.setAttribute("data-corps",name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replac
 var m=document.querySelector('meta[name="theme-color"]'),bar=localStorage.getItem("cad-corps-bar");if(m&&bar)m.content=bar;}})();</script>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="lib/auth.css">
+<link rel="stylesheet" href="lib/community.css">
 <script src="lib/config.js"></script>
 <script src="lib/plus.js"></script>
 <link rel="stylesheet" href="lib/picker.css"><script defer src="lib/picker.js"></script>
@@ -101,7 +102,7 @@ var m=document.querySelector('meta[name="theme-color"]'),bar=localStorage.getIte
   <div><a href="#" id="pushBtn"><b><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Score alerts</b> — get a ping when scores drop</a></div>
   <div id="srcCredit">Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · Update times vary by show</div>
   <div><a href="#/suggestions"><b>Suggestions</b> — tell us what to build next →</a></div>
-  <div class="credit">Created by Lucas Besel · an independent fan project, not affiliated with Drum Corps International or WGI · <a href="#/about">About &amp; privacy</a></div>
+  <div class="credit">Created by Lucas Besel · an independent fan project, not affiliated with Drum Corps International or WGI · <a href="#/about">About</a> · <a href="privacy/">Privacy</a></div>
 </footer>
 
 <div id="tooltip" class="tooltip" hidden></div>
@@ -120,6 +121,7 @@ var m=document.querySelector('meta[name="theme-color"]'),bar=localStorage.getIte
 <script src="lib/public-data.js"></script>
 <script src="lib/profile.js"></script>
 <script src="lib/media.js"></script>
+<script src="lib/community.js"></script>
 <script src="social.js"></script>
 <script src="app.js"></script>
 <script>

@@ -44,6 +44,8 @@ const path=require("node:path");
   await p.waitForSelector("#message:text('Unexpected payment URL')");
   assert.ok(checkout);assert.equal(await p.isVisible("#editor"),false);
   accounts=[{status:"active",expires_at:"2099-12-31"}];await p.click("#refresh");
+  await p.waitForSelector("#status:text('Renews')");accounts[0].cancel_at_period_end=true;await p.click("#refresh");
+  await p.waitForSelector("#status:text('Ends')");assert.match(await p.innerText("#status"),/2099.*\d+:\d+.*[A-Z]/);
   await p.selectOption("#matchYear","2026");
   await p.selectOption("#leftCorps","Bluecoats");
   await p.selectOption("#rightCorps","Boston Crusaders");

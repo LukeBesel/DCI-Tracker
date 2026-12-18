@@ -54,6 +54,29 @@ function chooseDay(value) {
   $("timeline").value=value;
   draw();
 }
+function arrivalsSheet(head){
+ const wasPlaying=!!timer;
+ stop();
+ const sheet=$("sheet"),list=$("details"),party=[...head.party];
+ const day=iso(start+Number($("timeline").value)*DAY);
+ const shows=[...new Set(party.map(m=>m.a.show))];
+ list.innerHTML='<small>'+esc(head.a.location)+' · '+party.length+' corps</small><h2>'+esc(shows.join(" / "))+'</h2><p>'+esc(head.a.venue||"City estimate")+' · '+esc(head.a.date)+'</p>';
+ let selected=false;
+ for(const m of party.sort((a,b)=>a.name.localeCompare(b.name))){
+  const row=document.createElement("button");
+  row.type="button";row.className="stop rosterStop";
+  const next=m.legs.find(r=>r.ms>m.a.ms);
+  const miles=routeStats(m.legs,m.a.ms).miles;
+  row.innerHTML=badge(m.name)+'<span><strong>'+esc(m.name)+'</strong><small>'+esc(classes.get(m.name)||"")+' · ~'+Math.round(miles).toLocaleString()+' mi</small><small>'+esc(next?"Next · "+next.location+" · "+next.date.slice(5):"Last listed stop")+'</small></span><span aria-hidden="true">›</span>';
+  row.setAttribute("aria-label","Follow "+m.name+" on map");
+  row.onclick=()=>{selected=true;sheet.close();chosen=new Set([m.name]);position(day);};
+  list.append(row);
+ }
+ sheet.addEventListener("close",()=>{
+  if(!selected&&wasPlaying&&!document.hidden&&head.el.isConnected)play();
+ },{once:true});
+ sheet.showModal();sheet.scrollTop=0;
+}
 function details(title,rows) {
   stop();
   $("details").innerHTML='<h2>'+esc(title)+'</h2>';
@@ -134,8 +157,11 @@ function prepareMap(){
   const trail=chosen.size?L.polyline([],{color,weight:3,interactive:false}).addTo(markers):null;
   const mover={name,legs,marker,el,pin,line,trail,dx:0,dy:0};
   marker.on("click",()=>mover.party
-    ?details(mover.a.location+" · "+mover.party.length+" corps",mover.party.map(m=>m.a))
+    ?arrivalsSheet(mover)
     :details(name,legs));
+  el.addEventListener("keydown",event=>{
+   if(mover.party&&["Enter"," "].includes(event.key)){event.preventDefault();event.stopPropagation();arrivalsSheet(mover);}
+  });
   movers.push(mover);
  }
  projectRoutes();
@@ -169,9 +195,10 @@ function showParty(head,members){
   if(!head.count){
    head.count=document.createElement("strong");head.count.className="extra";
    head.pin.append(head.count);
+   head.count.addEventListener("click",e=>{e.stopPropagation();if(head.party)arrivalsSheet(head);});
   }
   head.count.textContent="+"+extra;
-  head.el.title=members.length+" corps · "+head.a.location;
+  head.el.title="View "+members.length+" corps · "+head.a.location;
   head.el.style.zIndex=1600;
  }else if(head.count){head.count.remove();head.count=null;}
  head.el.setAttribute("aria-label",head.el.title);

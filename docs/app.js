@@ -5186,9 +5186,8 @@
       <div class="card cardgap">
         <h2>Privacy</h2>
         <p class="abouttxt">Your settings, favorites and predictions stay on this device. Community and Plus use Supabase for sign-in and account data. Community posts, replies, likes, reports, uploaded files and group memberships are stored online. Members can save copies of files they can access.</p>
-        <p class="abouttxt">Posts in the main feed are visible to signed-in members. Group posts require approval. Embedded YouTube videos use YouTube services. Stripe processes web subscriptions. Cadence stores membership status and saved season plans.</p>
-        <p class="abouttxt"><b>Score alerts</b> are the one optional feature that stores anything
-          off-device: turning them on registers an anonymous browser push endpoint${relayHost ? ` with the
+        <p class="abouttxt">Main feed posts are visible to members by default. Private profiles limit them to approved followers. Group posts follow membership rules. <a href="privacy/">Privacy and account controls</a>. Embedded YouTube videos use YouTube services. Stripe processes web subscriptions. Cadence stores membership status and saved season plans.</p>
+        <p class="abouttxt"><b>Score alerts</b> are optional. Turning them on registers an anonymous browser push endpoint${relayHost ? ` with the
           alert relay (<span class="mono">${esc(relayHost)}</span>)` : ""} along with your starred corps and
           class preferences, so notifications can be personalized. The endpoint identifies your browser subscription. No name or email is required. Turning alerts off asks the relay to delete that registration, and you can
           also revoke notification permission in your browser or device settings at any time. The
