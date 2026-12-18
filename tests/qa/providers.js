@@ -24,7 +24,10 @@ const {createHash}=require("node:crypto");
       challenge=url.searchParams.get("code_challenge");
       return r.fulfill({status:302,headers:{location:origin+"/auth/callback/?"+(provider==="cancel"?"error=denied":"code=abc")}});
     }
-    if(path.endsWith("/otp"))return ok({});
+    if(path.endsWith("/otp")){
+      assert.equal(url.searchParams.get("redirect_to"),origin+"/auth/callback/");
+      return ok({});
+    }
     if(path.endsWith("/verify")||path.endsWith("/token")){
       if(provider==="email")assert.equal(req.postDataJSON().token,"123456");
       else{
@@ -55,5 +58,36 @@ const {createHash}=require("node:crypto");
    assert.ok(!p.url().includes("?code="));await p.close();
    console.log("Simulated",provider,"passed");
   }
+  // Email links can open in a different browser, without a PKCE verifier.
+  for(const [path,fragment,valid] of [
+    ["/","#access_token=mock&refresh_token=unused&type=signup",true],
+    ["/auth/callback/","#access_token=mock&type=magiclink",true],
+    ["/auth/callback/","#access_token=invalid&type=signup",false],
+    ["/","#error=access_denied&error_code=otp_expired",false]
+  ]){
+    const p=await browser.newPage({serviceWorkers:"block"});
+    p.setDefaultTimeout(7000);
+    await p.addInitScript(()=>{localStorage.setItem("cad-onboard","1");localStorage.setItem("cad-rc-autoseen","1");});
+    await p.route("**/*",r=>{
+      const req=r.request(),url=new URL(req.url());
+      if(url.origin===origin)return r.continue();
+      if(!url.hostname.endsWith(".supabase.co"))return r.abort();
+      if(req.method()==="OPTIONS")return r.fulfill({status:204});
+      if(req.headers().authorization!=="Bearer mock")return r.fulfill({status:401,json:{}});
+      return r.fulfill({json:url.pathname.endsWith("/user")?
+        {id:"member",email:"member@example.invalid",email_confirmed_at:"2026-12-01"}:[]});
+    });
+    await p.goto(origin+path+fragment);
+    await p.waitForSelector(valid?"#emailActions":"#back");
+    assert.equal(p.url(),origin+"/auth/callback/");
+    assert.equal(await p.evaluate(()=>sessionStorage.getItem("cad-session")),null);
+    if(valid){
+      await p.click("#emailActions button:first-child");
+      await p.waitForSelector("#feed .empty");
+      assert.equal(await p.evaluate(()=>sessionStorage.getItem("cad-session")),"mock");
+    }
+    await p.close();
+  }
+  console.log("New-tab signup, returning user, invalid session and expired link passed");
  }finally{await browser.close();srv.close();}
 })();

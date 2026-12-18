@@ -129,7 +129,7 @@ window.communityView=async app=>{
  page.innerHTML=`<div class="streamTools"><button id="postBtn">＋ Post</button><button id="groupsBtn">Groups</button><button id="inboxCount">Alerts</button><button id="authBtn">Sign out</button></div>
  <div role="status" id="notice"></div>
  <section class="card" id="inbox" hidden><h2>Group alerts</h2><p>New announcements appear here while Cadence is open.</p><div id="updates"></div><button id="notify">Enable device alerts</button></section>
- <form id="signin" class="card" hidden><h2>Sign in to Community</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button type="submit">Send email code</button></form>
+ <form id="signin" class="card" hidden><h2>Sign in to Community</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button type="submit">Email me a sign-in link or code</button><button type="button" id="restartEmail" hidden>Start over</button></form>
  <section class="card" id="clubs" hidden><h2>Private groups</h2><p>Share the code privately. Owners approve each request. Only approved members can see group posts.</p><div id="myGroups"></div>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form>
  <form id="join"><label>Invite code<input required name="code"></label><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><button>Request access</button></form></section>
@@ -154,10 +154,11 @@ window.communityView=async app=>{
   try{msg("");await fn(e);}catch(err){msg(err.message);}finally{if(target)delete target.dataset.busy;}
  };
  function signed(){if(token)return true;$("signin").hidden=false;$("mail").focus();return false;}
+ $("restartEmail").onclick=()=>location.reload();
  $("signin").onsubmit=safe(async()=>{
   const email=$("mail").value.trim();
   if($("verify").hidden){
-   await api("/auth/v1/otp","POST",{email,create_user:true});$("verify").hidden=false;$("otp").required=true;$("signin").querySelector("[type=submit]").textContent="Verify code";msg("Check your inbox for a sign-in code.");
+   await api(CadAuth.emailPath,"POST",{email,create_user:true});$("verify").hidden=false;$("otp").required=true;$("signin").querySelector("[type=submit]").textContent="Verify code";$("mail").readOnly=true;$("otp").focus();msg(CadAuth.instructions);$("restartEmail").hidden=false;
   }else{
    const result=await api("/auth/v1/verify","POST",{email,type:"email",token:$("otp").value.trim()});
    sessionStorage.setItem("cad-session",result.access_token);location.reload();

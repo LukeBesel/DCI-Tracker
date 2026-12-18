@@ -52,3 +52,13 @@ p=out/'lib/config.js'
 p.write_text(p.read_text().replace("COMMERCIAL: false","COMMERCIAL: true").replace('"https://lukebesel.github.io/DCI-Tracker/"','location.origin + "/"').replace('"lukebesel.github.io/DCI-Tracker"','location.host'))
 if 'cadence-billing-test' in (account/'account.js').read_text() or 'salesOpen' not in (account/'account.js').read_text():
     raise SystemExit('Unexpected account template')
+
+# Cloudflare Pages uses the top-level 404 to disable its SPA fallback.
+# Missing reports must stay uncached, including on a custom domain.
+with (out/'_headers').open('a') as headers:
+    for path in ('/auth/*','/data/captions/*','/data/recaps/*','/data/judges/*',
+                 '/data/wgi/captions/*','/data/wgi/judges/*','/data/caption_titles.json'):
+        headers.write(f'\n{path}\n  Cache-Control: private, no-store\n  X-Robots-Tag: noindex\n')
+
+if not (out/'404.html').is_file():
+    raise SystemExit('Pages requires a top-level 404.html to prevent SPA fallback')

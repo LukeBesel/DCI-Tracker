@@ -21,8 +21,8 @@ async function run(fn){
 el("send").onsubmit=e=>{
  e.preventDefault();
  run(async()=>{
-  await request("/auth/v1/otp",{email:el("email").value.trim(),create_user:true});
-  el("check").hidden=false;el("message").textContent="Check your email for your sign-in code.";
+  await request(window.CadAuth?.emailPath||"/auth/v1/otp",{email:el("email").value.trim(),create_user:true});
+  el("check").hidden=false;el("message").textContent=window.CadAuth?.instructions||"Check your email for your sign-in code.";
  });
 };
 el("check").onsubmit=e=>{

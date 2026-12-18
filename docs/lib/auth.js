@@ -31,9 +31,34 @@ window.CadAuth = (() => {
       }
     } catch { /* Email remains available when providers cannot be checked. */ }
   }
+  // Supabase uses the confirmation template for new users and magic link for returning users.
+  const emailPath = "/auth/v1/otp?redirect_to="+encodeURIComponent(new URL("auth/callback/",root).href);
+  const instructions = "Enter the code from your email here. If you received a link instead, open it in this browser. A link signs in only the tab that opens it.";
   async function finish() {
+    const fragment=new URLSearchParams(location.hash.slice(1));
     const code = new URL(location.href).searchParams.get("code");
     history.replaceState(null,"",location.pathname);
+    // Verify emailed sessions with Auth before offering an explicit account choice.
+    // A private tab and a regular tab cannot share sessionStorage.
+    if(fragment.has("access_token")){
+      const token=fragment.get("access_token");
+      if(!token||fragment.has("error")||!["signup","magiclink","email",null].includes(fragment.get("type")))throw Error("Invalid link");
+      const res=await fetch(base+"user",{headers:{apikey,Authorization:"Bearer "+token},cache:"no-store",redirect:"error"});
+      if(!res.ok)throw Error("Expired");
+      const user=await res.json();
+      if(!user.id||!user.email||!user.email_confirmed_at)throw Error("Unconfirmed");
+      document.getElementById("result").textContent="Continue as "+user.email+"? Only this tab will be signed in. If this isn’t your email, close this tab.";
+      const actions=document.getElementById("emailActions");
+      actions.hidden=false;
+      for(const button of actions.querySelectorAll("button")){
+        if(button.dataset.target==="account/"&&!window.CadConfig?.COMMERCIAL){button.hidden=true;continue;}
+        button.onclick=()=>{
+          sessionStorage.setItem("cad-session",token);
+          location.replace(new URL(button.dataset.target,root));
+        };
+      }
+      return;
+    }
     const pending=JSON.parse(sessionStorage.getItem(key)||"null");
     sessionStorage.removeItem(key);
     const target=new URL(pending?.account?"account/":"#/community",root);
@@ -48,5 +73,5 @@ window.CadAuth = (() => {
     sessionStorage.setItem("cad-session",data.access_token);
     location.replace(target);
   }
-  return {mount,finish};
+  return {mount,finish,emailPath,instructions};
 })();

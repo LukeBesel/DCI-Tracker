@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// Older confirmation messages can redirect to the Site URL instead of /auth/callback/.
+(() => {
+  if(location.hash.startsWith("#/"))return;
+  const fields=new URLSearchParams(location.hash.slice(1));
+  const query=new URLSearchParams(location.search);
+  if(!fields.has("access_token")&&!fields.has("error")&&!query.has("error")&&!query.has("code"))return;
+  const target=new URL("auth/callback/",location.href);
+  if(fields.has("access_token")&&!fields.has("error")){
+    const keep=new URLSearchParams();
+    for(const key of ["access_token","type"])if(fields.has(key))keep.set(key,fields.get(key));
+    target.hash=keep.toString();
+  }else if(query.has("code"))target.searchParams.set("code",query.get("code"));
+  history.replaceState(null,"",location.pathname);
+  location.replace(target.href);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cadence — DCI Scores, Rankings & History</title>
 <meta name="description" content="Auto-updating DCI drum corps dashboard: current season rankings, multi-corps multi-year comparisons, every published score, caption recaps, corps histories and champions — straight from official DCI.org published scores.">
