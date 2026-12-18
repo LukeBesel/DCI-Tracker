@@ -16,7 +16,7 @@ window.CadProfile=async function(root,settings=false){
  try{
   const current=await profile();
   if(!root.isConnected)return false;
-  if(current.name&&!settings)return true;
+  if(current.name&&!settings){root.dataset.displayName=current.name;return true;}
   root.innerHTML=`<form class="card profileForm">
    <h2>${settings?"Your name":"What’s your name?"}</h2>
    <label>First name<input name="first" required maxlength="24" autocomplete="given-name"></label>

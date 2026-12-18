@@ -40,7 +40,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
     return ok(dirs);
    }
    if(path.endsWith("/group_library"))return ok(files);
-   if(path.endsWith("/tour_clips")){
+   if(path.endsWith("/tour_clips")&&req.method()==="POST"){
     files.push({...req.postDataJSON(),id:"test",nickname:"Director",can_move:true});
     return ok(files);
    }
@@ -84,7 +84,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   await p.getByText("＋ Upload").click();assert.equal(await p.inputValue("#destination"),"folder");
   await p.fill("#postVideo textarea","Long tones");
   await p.setInputFiles("#musicField input",{name:"test.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF-fixture")});
-  await p.check("#postVideo [type=checkbox]");await p.click("#postVideo button");
+  await p.check("#postVideo [type=checkbox]");await p.click("#postVideo button[type=submit]");
   await p.waitForSelector(".fileRows article");assert.equal(files[0].folder_id,"folder");
   await p.getByText("All folders").click();await p.waitForSelector(".libGrid button");
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Folders.png"});

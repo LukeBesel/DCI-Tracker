@@ -63,7 +63,7 @@ window.CadMedia=(()=>{
     img.src=url;
     const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";
     remove.setAttribute("aria-label","Remove photo");
-    remove.onclick=()=>{input.value="";clear();input.focus();};
+    remove.onclick=()=>{input.value="";clear();input.focus();input.dispatchEvent(new Event("photoremoved"));};
     label.classList.add("hasPhoto");
     output.replaceChildren(img,info,remove);
    }catch(error){

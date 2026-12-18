@@ -23,8 +23,9 @@ const assert=require("node:assert/strict");
     name=req.postDataJSON().proposed||name;return ok({name,editable:!name});
    }
    if(path.endsWith("/tour_clips")){
+    if(req.method()==="GET")return ok(post?.show_tag?[{id:post.id,show_tag:post.show_tag}]:[]);
     const data=req.postDataJSON();assert.ok(!("nickname" in data));
-    post={...data,id:"clip",nickname:name,posted:new Date().toISOString(),likes:0,comments:0};return ok([post]);
+    post={...data,id:"f0000000-0000-4000-8000-000000000003",nickname:name,posted:new Date().toISOString(),likes:0,comments:0};return ok([post]);
    }
    if(path.endsWith("/tour_comments")){
     if(req.method()==="POST"){
@@ -37,7 +38,7 @@ const assert=require("node:assert/strict");
    if(path.includes("/object/cadence-photos/")){
     assert.equal(req.headers()["content-type"],"image/jpeg");photos++;return ok({});
    }
-   if(path.endsWith("/member_stream"))return ok(post?[post]:[]);
+   if(path.endsWith("/member_stream"))return ok(post?[{...post,show_tag:undefined}]:[]);
    return ok([]);
   });
   await p.goto(base+"/#/community");
@@ -46,19 +47,33 @@ const assert=require("node:assert/strict");
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Name.png"});
   await p.click(".profileForm button");
   await p.waitForSelector("#feed .empty");
-  await p.click("#postBtn");await p.selectOption("#kind","video");
+  await p.click("#postBtn");await p.click("#tagMore");await p.selectOption("#kind","video");
   assert.equal(await p.locator('[name="video"]').count(),0);
   assert.equal(await p.isVisible("#videoField input[type=url]"),true);
-  await p.selectOption("#kind","photo");await p.selectOption("#postType","BOA");
-  await p.fill('#postVideo [name=corps]',"Example");await p.fill('#postVideo textarea',"Show day");
+  await p.selectOption("#kind","post");await p.click("#tagMore");
+  assert.equal(await p.innerText(".authorRow strong"),"Alex Rivera");
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/NewPost.png"});
+  await p.click("#tagShow");
+  for(const circuit of ["DCI","WGI"]){
+   await p.fill(".showChooser input",circuit);
+   await p.waitForSelector(".showChooser section button small:text('"+circuit+"')");
+  }
+  await p.fill(".showChooser input","Grand National Championships");
+  await p.waitForSelector(".showChooser section button");
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Shows.png"});
+  await p.locator(".showChooser section button").first().click();
+  assert.equal(await p.inputValue("#postType"),"BOA");
+  await p.click("#tagBand");
+  await p.fill('#postVideo [name=corps]',"Example");await p.click("#tagBand");
   const photo=require("path").resolve(__dirname,"../../docs/icons/icon-192.png");
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/AddPhoto.png"});
   await p.setInputFiles("#photoField input",{name:"bad.jpg",mimeType:"image/jpeg",buffer:Buffer.from("invalid")});
   await p.waitForSelector(".uploadPreview:text('Couldn’t open')");
   await p.setInputFiles("#photoField input",photo);
   await p.click(".uploadPreview button");
-  assert.equal(await p.inputValue("#photoField input"),"");
-  await p.setInputFiles("#photoField input",photo);
+  assert.equal(await p.inputValue("#photoField input"),"");assert.equal(await p.inputValue("#kind"),"post");
+  const picking=p.waitForEvent("filechooser");
+  await p.click("#addPhoto");await (await picking).setFiles(photo);
   await p.waitForSelector(".uploadPreview img");
   await p.waitForSelector(".uploadPreview span:text('192 × 192')");
   for(const width of [320,1280,390]){
@@ -68,12 +83,18 @@ const assert=require("node:assert/strict");
   if(process.env.CAD_SHOTS){await p.mouse.move(1,1);await p.screenshot({path:process.env.CAD_SHOTS+"/Composer.png"});}
   await p.check("#postVideo [type=checkbox]");await p.getByText("Publish post",{exact:true}).click();
   await p.waitForSelector(".picture img");
+  assert.match(await p.innerText(".eventTag"),/Grand National/);
+  assert.equal(post.caption,"");
   await p.click(".picture img");await p.waitForSelector(".fullPhoto img");await p.keyboard.press("Escape");
   await p.waitForSelector(".fullPhoto",{state:"detached"});
   assert.equal(await p.innerText(".postHead strong"),"Alex Rivera");await p.getByText("Replies · 0").click();
   assert.equal(await p.locator('.replies [name=name]').count(),0);
   await p.setInputFiles(".replies input[type=file]",photo);await p.waitForSelector(".replies .uploadPreview img");await p.click(".replies form > button");
   await p.waitForSelector(".replies img.sharedPhoto");assert.equal(photos,2);assert.equal(reply.body,"");assert.equal(reply.nickname,"Alex Rivera");
+  await p.click("#postBtn");await p.fill("#postVideo textarea","Just text");
+  await p.click("#postVideo button[type=submit]");
+  await p.waitForSelector(".clip p:text('Just text')");
+  assert.equal(post.kind,"post");assert.ok(!post.show_tag);
   const dimensions=await p.evaluate(async()=>{
    const canvas=document.createElement("canvas");canvas.width=4800;canvas.height=3200;
    const source=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
@@ -86,7 +107,7 @@ const assert=require("node:assert/strict");
   pilot=true;
   await p.reload();
   await p.waitForSelector('#videoField input[type=file]',{state:"attached"});
-  await p.click("#postBtn");await p.selectOption("#kind","video");
+  await p.click("#postBtn");await p.click("#tagMore");await p.selectOption("#kind","video");
   assert.ok(await p.isVisible("#videoField input[type=file]"));
   await p.fill("#postVideo textarea","Practice");await p.check("#postVideo [type=checkbox]");
   await p.setInputFiles("#videoField input[type=file]",{name:"invalid.mp4",mimeType:"video/mp4",buffer:Buffer.from("bad")});

@@ -120,6 +120,58 @@ async function checkInbox(){
 }
 const poll=()=>checkInbox().catch(()=>{});
 poll();setInterval(poll,60000);window.addEventListener("focus",poll);
+// Build the picker only on demand. A missing circuit should not block the others.
+async function pickShow(form,choose){
+ const panel=document.createElement("dialog");
+ panel.className="showChooser";panel.setAttribute("aria-label","Choose a show");
+ panel.innerHTML='<div><strong>Choose a show</strong><button type="button" aria-label="Close shows">×</button></div><input type="search" aria-label="Search shows" placeholder="Show, city or circuit"><section></section><small role="status">Loading shows…</small>';
+ form.append(panel);
+ const search=panel.querySelector("input"),list=panel.querySelector("section"),status=panel.querySelector("small");
+ panel.querySelector("button").onclick=()=>panel.close();
+ panel.onclose=()=>panel.remove();
+ panel.onkeydown=e=>{if(e.key==="Enter"&&e.target===search)e.preventDefault();};
+ panel.showModal();search.focus();
+ const shows=new Map();
+ function draw(){
+  const words=search.value.toLowerCase().split(/\s+/);
+  const rows=[...shows.values()].filter(x=>words.every(w=>x.search.includes(w))).sort((a,b)=>a.distance-b.distance);
+  list.replaceChildren();
+  for(const row of rows.slice(0,80)){
+   const b=document.createElement("button");b.type="button";
+   const title=document.createElement("strong"),meta=document.createElement("small");
+   title.textContent=row.name;meta.textContent=row.info;
+   b.append(title,meta);b.onclick=()=>{choose(row);panel.close();};list.append(b);
+  }
+  status.textContent=rows.length>80?"Showing the nearest 80. Search to narrow results.":rows.length?"":shows.size?"No matching shows.":"Loading shows…";
+ }
+ search.oninput=draw;
+ function add(events,circuit){
+  for(const e of events||[]){
+   if(!e.name)continue;
+   const division=circuit==="WGI"?e.classes?.[0]?.division:"";
+   const type=division?"WGI "+division:circuit==="DCI"?"DCI Other":circuit;
+   const time=Date.parse(e.date+"T12:00:00");
+   const date=Number.isFinite(time)?new Date(time).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):e.display;
+   const info=[division?type:circuit,date,e.location].filter(Boolean).join(" · ");
+   const label=(e.name+" · "+info).slice(0,220);
+   shows.set(label,{label,name:e.name,info,type,search:[label,e.date,e.site,e.venue].join(" ").toLowerCase(),distance:Number.isFinite(time)?Math.abs(Date.now()-time):Infinity});
+  }
+  draw();
+ }
+ const read=path=>CadPublic(path,()=>fetch(path).then(r=>r.json()));
+ async function season(prefix,circuit){
+  const meta=await read(prefix+"meta.json");
+  const year=Math.max(...meta.seasons.filter(x=>x.events).map(x=>Number(x.year)));
+  add(await read(prefix+"seasons/"+year+".json"),circuit);
+ }
+ const loads=await Promise.allSettled([
+  season("data/","DCI"),season("data/wgi/","WGI"),
+  read("data/upcoming.json").then(rows=>add(rows,"DCI")),
+  boa().then(b=>add([...(b.results||[]),...(b.schedule||[])],"BOA"))
+ ]);
+ if(!shows.size)status.textContent="Shows unavailable. Close to post without a show.";
+ else if(loads.some(x=>x.status==="rejected"))status.textContent="Some schedules are unavailable.";
+}
 window.communityView=async app=>{
  const token=sessionStorage.getItem("cad-session");
  const page=document.createElement("div");page.className="social stream";app.replaceChildren(page);
@@ -147,16 +199,27 @@ window.communityView=async app=>{
  <details><summary>＋ Create a private group</summary><p>Share the invite code privately. You approve each request.</p>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form></details><details><summary>Join with an invite code</summary>
  <form id="join"><label>Invite code<input required name="code"></label><button>Request access</button></form></details></section>
- <form class="card" id="postVideo" hidden><h2 id="audience"></h2><div class="composeTypes"><label>Format<select name="kind" id="kind"><option value="photo">Photo</option><option value="video">YouTube link</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
- <label>Circuit<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label></div><label><input aria-label="Performer (optional)" placeholder="Performer (optional)" name="corps" list="names" maxlength="110"></label>
- <label><textarea aria-label="Caption or update" name="caption" maxlength="240" required placeholder="Write a caption or update…" rows="2"></textarea></label>
+ <form id="postVideo" hidden>
+ <div class="composeHead"><button type="button" id="closePost" aria-label="Close new post">×</button><strong>New post</strong></div>
+ <div class="composeBody">
+ <div class="authorRow"><span aria-hidden="true"></span><div><strong></strong><small id="audience"></small></div></div>
+ <div class="composeTags">
+ <button type="button" id="tagShow"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></svg>Show</button>
+ <button type="button" id="tagBand" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-2v12"/><ellipse cx="6" cy="17" rx="3" ry="3"/><ellipse cx="18" cy="15" rx="3" ry="3"/></svg>Performer</button>
+ <button type="button" id="tagMore" aria-expanded="false">More</button></div>
+ <button type="button" id="showTag" hidden></button>
+ <div id="bandFields" hidden><select aria-label="Circuit" id="postType" name="ensemble" required>${typeOptions}</select><input aria-label="Performer (optional)" placeholder="Performer (optional)" name="corps" list="names" maxlength="110"></div>
+ <div id="formats" hidden><select aria-label="Post format" name="kind" id="kind"><option value="photo">Photo</option><option value="video">YouTube link</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></div>
+ <textarea aria-label="Caption or update" name="caption" maxlength="240" placeholder="What’s on your mind?" rows="4"></textarea>
  <div id="musicField" hidden><label>Folder<select id="destination"><option value="">Unfiled</option></select></label><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
  <label id="photoField" hidden>Photo · JPEG, PNG or WebP up to 40 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
  <div id="videoField">
  <label>YouTube link<input name="link" type="url" placeholder="https://youtu.be/…"></label>
  <p>Group privacy doesn’t change who can watch on YouTube.</p></div>
+ </div>
+ <div class="composeFoot">
  <label class="shareConsent"><input type="checkbox" required> I have permission to share this content.</label>
- <button type="submit">Publish post</button></form>
+ <div class="composeSend"><button type="button" id="addPhoto"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg>Photo</button><button type="submit">Publish post</button></div></div></form>
  <div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
  <details id="filters"><summary id="filterSummary">Filters</summary><form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
  <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="photo">Photos</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
@@ -189,7 +252,25 @@ window.communityView=async app=>{
  }
  page.classList.add("signedFeed");
  const composer=$("postVideo"),toggle=$("postBtn");
- const syncComposer=()=>{toggle.textContent=composer.hidden?"＋ Post":"× Close";toggle.setAttribute("aria-expanded",String(!composer.hidden));};
+ const shell=document.createElement("dialog");
+ shell.className="postShell";shell.setAttribute("aria-label","New post");
+ const syncComposer=()=>{
+  toggle.setAttribute("aria-expanded",String(!composer.hidden));
+  if(!composer.hidden&&!shell.open){
+   $("notice").textContent="";
+   composer.querySelector(".composeHead").after($("notice"));
+   shell.showModal();
+   composer.elements.caption.focus({preventScroll:true});
+  }else if(composer.hidden&&shell.open){
+   shell.close();flow.prepend($("notice"));
+  }
+ };
+ const closePost=()=>{if(!composer.dataset.busy){composer.reset();composer.hidden=true;}};
+ $("closePost").onclick=closePost;
+ shell.oncancel=e=>{e.preventDefault();closePost();};
+ const author=page.dataset.displayName;
+ composer.querySelector(".authorRow strong").textContent=author;
+ composer.querySelector(".authorRow span").textContent=author.split(/ +/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
  new MutationObserver(syncComposer).observe(composer,{attributes:true,attributeFilter:["hidden"]});syncComposer();
  CadMedia.attachPreview($("postVideo").elements.photo);
  let directVideo=false;
@@ -204,6 +285,30 @@ window.communityView=async app=>{
  sidebar.append(page.querySelector(".streamTools"),$("room").parentElement,$("filters"));
  flow.append($("notice"),$("inbox"),$("clubs"),$("postVideo"),$("activeRoom"),$("library"),$("feed"),$("more"));
  page.replaceChildren(sidebar,flow);
+ flow.append(shell);shell.append(composer);
+ const tag=$("showTag");
+ let show=null;
+ function chooseShow(row){
+  show=row;tag.hidden=!row;tag.textContent=row?row.label+"  ×":"";
+  if(row&&ensembleTypes.includes(row.type)){
+   $("postType").value=row.type;options(row.type);
+  }
+ }
+ $("tagShow").onclick=()=>pickShow(composer,chooseShow);
+ tag.onclick=()=>{chooseShow(null);if(!composer.elements.corps.value)$("postType").value="Other";};
+ for(const [id,panel] of [["tagBand","bandFields"],["tagMore","formats"]]){
+  $(id).onclick=()=>{$(panel).hidden=!$(panel).hidden;$(id).setAttribute("aria-expanded",String(!$(panel).hidden));};
+ }
+ composer.addEventListener("reset",()=>{
+  chooseShow(null);
+  $("formats").hidden=$("bandFields").hidden=true;
+  $("tagBand").setAttribute("aria-expanded","false");$("tagMore").setAttribute("aria-expanded","false");
+ });
+ $("addPhoto").onclick=()=>composer.elements.photo.click();
+ composer.elements.photo.addEventListener("change",()=>{
+  if(composer.elements.photo.files.length){$("kind").value="photo";types();}
+ });
+ composer.elements.photo.addEventListener("photoremoved",()=>{$("kind").value="post";types();composer.elements.caption.focus();});
  function directory(open){
   $("library").hidden=true;
   $("clubs").hidden=!open;
@@ -255,7 +360,7 @@ window.communityView=async app=>{
      for(const post of data.posts){
       const a=document.createElement("a");
       a.href="#/community?post="+post.id;
-      a.innerHTML="<small>"+escape(post.corps)+" · "+new Date(post.created_at).toLocaleDateString()+"</small>"+escape(post.caption);
+      a.innerHTML="<small>"+escape(post.corps)+" · "+new Date(post.created_at).toLocaleDateString()+"</small>"+escape(post.caption||"Photo");
       a.onclick=()=>dialog.close();results.append(a);
      }
     };
@@ -355,6 +460,14 @@ window.communityView=async app=>{
  };
  function types(){
   const kind=$("kind").value;
+  const textOnly=kind==="post";
+  const consent=composer.querySelector(".shareConsent");
+  consent.hidden=textOnly;consent.querySelector("input").required=!textOnly;
+  composer.elements.caption.required=kind!=="photo";
+  composer.elements.caption.placeholder=kind==="photo"?"Add a caption…":kind==="post"?"What’s on your mind?":"Write a caption or update…";
+  $("tagShow").hidden=["pdf","audio"].includes(kind);
+  tag.hidden=!show||$("tagShow").hidden;
+  $("addPhoto").hidden=!["photo","post"].includes(kind);
   $("photoField").hidden=kind!=="photo";
   $("photoField").nextElementSibling.hidden=kind!=="photo";
   $("videoField").hidden=kind!=="video";
@@ -375,7 +488,7 @@ window.communityView=async app=>{
     if(page.isConnected&&group===audience&&$("library").hidden)select.replaceChildren(new Option("Unfiled",""),...rows.map(d=>new Option(d.title,d.id)));
    }).catch(()=>msg("Folders unavailable. Open Files to retry."));
   }
-  $("audience").textContent="Post to "+$("room").selectedOptions[0].textContent;
+  $("audience").textContent=$("room").selectedOptions[0].textContent;
   for(const o of $("kind").options)o.disabled=(["pdf","audio","announcement"].includes(o.value)&&(!audience||isOpen(audience)))||(o.value==="announcement"&&!groups.some(g=>g.id===audience&&g.owner_id===userId));
   $("postType").value=$("ensemble").value==="DCI"||$("ensemble").value==="WGI"?"":$("ensemble").value;
   if(!$("postType").value)$("postType").value="Other";
@@ -424,8 +537,8 @@ window.communityView=async app=>{
   const picture=kind==="photo"?await CadMedia.photo(photo):null;
   if(destination!==audience||destination!==$("room").value||e.target.hidden||!page.isConnected)throw Error("Confirm the audience and try again.");
   const folder=file?$("destination").value:null;
-  if(!caption.trim())throw Error("Write a caption first.");
-  const [clip]=await db("tour_clips","POST",{folder_id:folder||null,corps:corps.trim()||$("room").selectedOptions[0].textContent,caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
+  if(kind!=="photo"&&!caption.trim())throw Error("Write a caption first.");
+  const [clip]=await db("tour_clips","POST",{folder_id:folder||null,...(show&&!file?{show_tag:show.label}:{}),corps:corps.trim()||$("room").selectedOptions[0].textContent,caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
   if(picture||file||kind==="video"&&!youtube)try{await api("/storage/v1/object/"+(picture?"cadence-photos/":file?"cadence-scores/":"cadence-clips/")+clip.id,"POST",picture||(file?music:video));}catch(error){await db("tour_clips?id=eq."+clip.id,"DELETE");throw error;}
   e.target.reset();e.target.hidden=true;if(file&&!$("library").hidden)return library(audience,folder);category="all";$("ensemble").value="";$("team").value="";$("sort").value="new";await feed();
  });
@@ -547,7 +660,11 @@ window.communityView=async app=>{
   $("filters").open=false;
   $("filterSummary").textContent=[typeLabel($("ensemble").value),$("team").value.trim(),category==="all"?"":category].filter(Boolean).join(" · ")||"All circuits";
   const clips=shared||await db("rpc/member_stream","POST",{ensemble_type:$("ensemble").value,room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
-  const totals=clips.length?await db("rpc/reactions","POST",{ids:clips.map(c=>c.id)}).catch(()=>[]):[];
+  const ids=clips.map(c=>c.id).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
+  const tags=ids.length?db("tour_clips?select=id,show_tag&show_tag=not.is.null&id=in.("+ids.join(",")+")").catch(()=>[]):Promise.resolve([]);
+  const reactions=clips.length?db("rpc/reactions","POST",{ids:clips.map(c=>c.id)}).catch(()=>[]):[];
+  const [totals,tagRows]=await Promise.all([reactions,tags]);
+  const showTags=new Map(tagRows.map(t=>[t.id,t.show_tag]));
   if(!page.isConnected||stamp!==version||token!==sessionStorage.getItem("cad-session"))return;
   if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No posts here yet</h2><p>Start a conversation or share a photo. Follow your favorite performers to build your feed.</p></div>';
   if(post&&!clips.length)$("feed").innerHTML='<div class="card empty">Post unavailable. Private posts require approved membership.</div>';
@@ -576,9 +693,12 @@ window.communityView=async app=>{
     head.querySelector("small").textContent=[c.corps,c.ensemble==="Other"?"":typeLabel(c.ensemble),new Date(c.posted).toLocaleDateString()].filter(Boolean).join(" · ");
     head.querySelector(":scope > button")?.setAttribute("aria-label",(following.has(c.corps)?"Unfollow ":"Follow ")+c.corps);
    }
+   const tagged=showTags.get(c.id);
+   if(tagged){const line=document.createElement("div");line.className="eventTag";line.textContent=tagged;head.after(line);}
+   if(!c.caption)article.querySelector(":scope > p")?.remove();
    if(c.kind==="announcement"){article.classList.add("announcement");viewer.textContent="GROUP OWNER · ANNOUNCEMENT";}
    if(c.kind==="post")viewer.remove();
-   if(c.kind==="photo"){viewer.className="picture";showPhoto(viewer,c.id,c.caption);}
+   if(c.kind==="photo"){viewer.className="picture";showPhoto(viewer,c.id,c.caption||"Photo from "+c.nickname);}
    if(file)fileControl(viewer,c);
    if(c.youtube)viewer.style.backgroundImage='linear-gradient(#0002,#0006),url(https://i.ytimg.com/vi/'+c.youtube+'/hqdefault.jpg)';
    if(c.kind==="video")button(viewer,"▶ Play video",async()=>{

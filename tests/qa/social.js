@@ -27,7 +27,7 @@ const assert=require("node:assert/strict");
    if(path.endsWith("/tour_groups"))json=[{id:"group",title:"Brass",owner_id:"owner",invite:"sample"}];
    if(path.endsWith("/join_starter"))joined=req.postDataJSON().room;
    if(path.endsWith("/tour_groups")&&joined)json.push({id:joined,title:"DCI Tour Talk",owner_id:null});
-   if(path.endsWith("/tour_clips")){post={...req.postDataJSON(),id:"test",posted:new Date().toISOString(),likes:0,comments:0};json=[post];}
+   if(path.endsWith("/tour_clips")&&req.method()==="POST"){post={...req.postDataJSON(),id:"test",posted:new Date().toISOString(),likes:0,comments:0};json=[post];}
    if(path.endsWith("/member_stream")){
      filter=req.postDataJSON();
      if(post)json=[post];
@@ -54,7 +54,7 @@ const assert=require("node:assert/strict");
  await p.waitForSelector("#feed .empty");
  assert.equal(filter.room,"ca000000-0000-4000-8000-000000000001");
  await p.click("#postBtn");assert.equal(await p.inputValue("#kind"),"post");assert.equal(await p.locator('#kind option[value="pdf"]').evaluate(o=>o.disabled),true);
- await p.click("#postBtn"); // Close the mobile composer to switch feeds.
+ await p.click("#closePost"); // Close the mobile composer to switch feeds.
  await p.selectOption("#room","");await p.waitForSelector("#feed article");
 
  for(const division of ["Percussion","Color Guard","Winds"]){
@@ -73,10 +73,10 @@ const assert=require("node:assert/strict");
  await p.waitForSelector("#feed article");
  await p.waitForSelector("#room option[value=group]",{state:"attached"});
  await p.selectOption("#room","group");await p.waitForSelector("#feed .empty");
- await p.click("#postBtn");await p.selectOption("#kind","pdf");assert.ok(await p.isVisible("#musicField"));
- await p.selectOption("#kind","announcement");await p.selectOption("#postType","DCI World Class");
+ await p.click("#postBtn");await p.click("#tagMore");await p.selectOption("#kind","pdf");assert.ok(await p.isVisible("#musicField"));
+ await p.selectOption("#kind","announcement");await p.click("#tagBand");await p.selectOption("#postType","DCI World Class");
  for(const [name,v] of Object.entries({corps:"Brass",caption:"Rehearsal at noon"}))await p.fill("#postVideo [name="+name+"]",v);
- await p.check("#postVideo [type=checkbox]");await p.click("#postVideo button");
+ await p.check("#postVideo [type=checkbox]");await p.click("#postVideo button[type=submit]");
  await p.waitForSelector(".announcement");assert.equal(post.group_id,"group");
  await p.getByText("Replies · 0").click();await p.waitForSelector(".replies form");
  await p.click("#brandBtn");await p.click('#modeMenu [href="#/settings"]');await p.waitForSelector("#themeSeg");await p.waitForSelector("#cadSignOut");
