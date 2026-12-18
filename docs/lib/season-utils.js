@@ -212,7 +212,21 @@
     return (now - Date.UTC(p[0], p[1] - 1, p[2], 12)) / 86400000;
   }
 
+  // Convert local calendar dates to day numbers so DST and time of day
+  // cannot change which shows count as yesterday or tomorrow.
+  function nearbyShows(rows, now) {
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return rows.map(row => {
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(row.date) ? Date.parse(row.date) : NaN;
+      const offset = Number.isFinite(day) ? (day - today) / 86400000 : Infinity;
+      const relative = offset === 0 ? "Today" : offset === -1 ? "Yesterday" : offset === 1 ? "Tomorrow" : "";
+      return {...row, offset, relative};
+    }).sort((a,b) => Math.abs(a.offset) - Math.abs(b.offset) ||
+      a.offset - b.offset || a.name.localeCompare(b.name));
+  }
+
   window.CadSeasonUtils = {
+    nearbyShows,
     stitchSeasonHistory: stitchSeasonHistory,
     scorePred: scorePred,
     daysSinceLastScore: daysSinceLastScore,

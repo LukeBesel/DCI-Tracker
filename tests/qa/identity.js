@@ -53,7 +53,14 @@ const assert=require("node:assert/strict");
   await p.selectOption("#kind","post");await p.click("#tagMore");
   assert.equal(await p.innerText(".authorRow strong"),"Alex Rivera");
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/NewPost.png"});
+  const localTime=await p.evaluate(()=>new Date(2026,6,11,23,55).getTime());
+  await p.clock.setFixedTime(localTime);
   await p.click("#tagShow");
+  await p.waitForSelector(".showChooser .nearDay:text('Tomorrow')");
+  const days=await p.locator(".showChooser .nearDay").allTextContents();
+  assert.deepEqual([...new Set(days)],["Today","Yesterday","Tomorrow"]);
+  assert.equal(await p.locator(".showChooser section button").first().locator(".nearDay").innerText(),"Today");
+  if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Nearby.png"});
   for(const circuit of ["DCI","WGI"]){
    await p.fill(".showChooser input",circuit);
    await p.waitForSelector(".showChooser section button small:text('"+circuit+"')");

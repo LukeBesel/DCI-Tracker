@@ -1727,3 +1727,5 @@ body:has(.postShell[open]){overflow:hidden}
  .stream .composeTags button{padding-inline:9px;gap:4px;font-size:13px}
  .composeTags{gap:5px}
 }
+.showChooser .nearDay{float:right;margin:0 0 6px 8px;padding:4px 8px;border-radius:6px;background:var(--surface-2);font-size:12px;font-weight:600}
+.showChooser .nearDay.today{background:#143552;color:white}

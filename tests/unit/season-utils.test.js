@@ -331,3 +331,22 @@ test("bare 'Open Class Finals' is DCI's name only from 2008", () => {
   const rk08 = rankingsFromEvents(evs08, { season: 2008, minCorps: 0, minEvents: 0 });
   assert.equal(rk08.standings["World Class"].rows[0].score, 98.1);
 });
+
+test("nearby shows use local days, prior day wins ties, undated shows come last", () => {
+  const rows = ["2027-01-02",null,"2026-12-30","2027-01-01","2026-12-31","2026-12-29"]
+    .map((date,i)=>({date,name:String(i)}));
+  for (const hour of [0,12,23]) {
+    const ordered = CadSeasonUtils.nearbyShows(rows,new Date(2026,11,31,hour,59));
+    assert.deepEqual(ordered.map(r=>r.offset),[0,-1,1,-2,2,Infinity]);
+    assert.deepEqual(ordered.slice(0,3).map(r=>r.relative),["Today","Yesterday","Tomorrow"]);
+  }
+  assert.equal(CadSeasonUtils.nearbyShows(rows,new Date(2027,0,1))[0].date,"2027-01-01");
+});
+
+test("nearby show dates keep daylight-saving boundaries intact", () => {
+  for(const month of [2,10]){
+    const day=month===2?14:7;
+    const shows=[1,-1,0].map(delta=>({name:"Concert",date:"2027-"+String(month+1).padStart(2,"0")+"-"+String(day+delta).padStart(2,"0")}));
+    assert.deepEqual(CadSeasonUtils.nearbyShows(shows,new Date(2027,month,day,23,55)).map(r=>r.offset),[0,-1,1]);
+  }
+});

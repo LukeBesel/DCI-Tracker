@@ -128,21 +128,31 @@ async function pickShow(form,choose){
  form.append(panel);
  const search=panel.querySelector("input"),list=panel.querySelector("section"),status=panel.querySelector("small");
  panel.querySelector("button").onclick=()=>panel.close();
- panel.onclose=()=>panel.remove();
+ let rollover;
+ panel.onclose=()=>{clearTimeout(rollover);panel.remove();};
  panel.onkeydown=e=>{if(e.key==="Enter"&&e.target===search)e.preventDefault();};
  panel.showModal();search.focus();
  const shows=new Map();
  function draw(){
   const words=search.value.toLowerCase().split(/\s+/);
-  const rows=[...shows.values()].filter(x=>words.every(w=>x.search.includes(w))).sort((a,b)=>a.distance-b.distance);
+  const now=new Date();
+  const rows=CadSeasonUtils.nearbyShows([...shows.values()],now)
+   .filter(x=>words.every(w=>x.search.includes(w)||x.relative.toLowerCase().includes(w)));
+  clearTimeout(rollover);
+  if(panel.open)rollover=setTimeout(draw,new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-now+100);
   list.replaceChildren();
-  for(const row of rows.slice(0,80)){
+  const limit=Math.max(80,rows.filter(x=>x.relative).length);
+  for(const row of rows.slice(0,limit)){
    const b=document.createElement("button");b.type="button";
    const title=document.createElement("strong"),meta=document.createElement("small");
    title.textContent=row.name;meta.textContent=row.info;
+   if(row.relative){
+    const badge=document.createElement("span");badge.textContent=row.relative;
+    badge.className=row.offset===0?"nearDay today":"nearDay";b.append(badge);
+   }
    b.append(title,meta);b.onclick=()=>{choose(row);panel.close();};list.append(b);
   }
-  status.textContent=rows.length>80?"Showing the nearest 80. Search to narrow results.":rows.length?"":shows.size?"No matching shows.":"Loading shows…";
+  status.textContent=rows.length>limit?"Search to see more shows.":rows.length?"":shows.size?"No matching shows.":"Loading shows…";
  }
  search.oninput=draw;
  function add(events,circuit){
@@ -154,15 +164,21 @@ async function pickShow(form,choose){
    const date=Number.isFinite(time)?new Date(time).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):e.display;
    const info=[division?type:circuit,date,e.location].filter(Boolean).join(" · ");
    const label=(e.name+" · "+info).slice(0,220);
-   shows.set(label,{label,name:e.name,info,type,search:[label,e.date,e.site,e.venue].join(" ").toLowerCase(),distance:Number.isFinite(time)?Math.abs(Date.now()-time):Infinity});
+   shows.set(label,{label,name:e.name,info,type,search:[label,e.date,e.site,e.venue].join(" ").toLowerCase(),date:e.date});
   }
   draw();
  }
  const read=path=>CadPublic(path,()=>fetch(path).then(r=>r.json()));
  async function season(prefix,circuit){
   const meta=await read(prefix+"meta.json");
-  const year=Math.max(...meta.seasons.filter(x=>x.events).map(x=>Number(x.year)));
-  add(await read(prefix+"seasons/"+year+".json"),circuit);
+  const years=meta.seasons.filter(x=>x.events).map(x=>Number(x.year));
+  const now=new Date();
+  const wanted=new Set([Math.max(...years)]);
+  for(const delta of [-1,0,1]){
+   const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()+delta).getFullYear();
+   if(years.includes(y))wanted.add(y);
+  }
+  await Promise.all([...wanted].map(async year=>add(await read(prefix+"seasons/"+year+".json"),circuit)));
  }
  const loads=await Promise.allSettled([
   season("data/","DCI"),season("data/wgi/","WGI"),
