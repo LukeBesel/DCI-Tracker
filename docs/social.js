@@ -35,9 +35,7 @@ window.boaView=async(app,view,requested,stale)=>{
   if(bands){
    for(const name of names.filter(n=>match(n)&&(!followingOnly||board.follows(n,"BOA")))){
     const entries=all.filter(r=>r.corps===name).sort((a,b)=>b.event.date.localeCompare(a.event.date));
-    const guardSchool=["Avon H.S., IN","Center Grove H.S., IN","Tarpon Springs H.S., FL","Wylie H.S., TX"].includes(name)?name.split(" H.S.")[0]:"";
-    const archive=guardSchool?'<p><a href="#/uniforms?type=Guard&q='+encodeURIComponent(guardSchool+" HS")+'">Winter guard uniforms →</a></p>':'';
-    cards.push('<details class="card"><summary><span class="teamLine">'+board.icon(name,"BOA")+escape(name)+' · '+entries.length+(entries.length===1?' final':' finals')+'</span></summary>'+board.star(name,'BOA')+archive+'<p>Best finals score · '+Math.max(...entries.map(r=>r.score)).toFixed(3)+'</p>'+entries.map(r=>score(r.event.date+' · #'+r.place+' · '+r.event.name,r.score)).join("")+'</details>');
+    cards.push('<details class="card"><summary><span class="teamLine">'+board.icon(name,"BOA")+escape(name)+' · '+entries.length+(entries.length===1?' final':' finals')+'</span></summary>'+board.star(name,'BOA')+'<p>Best finals score · '+Math.max(...entries.map(r=>r.score)).toFixed(3)+'</p>'+entries.map(r=>score(r.event.date+' · #'+r.place+' · '+r.event.name,r.score)).join("")+'</details>');
    }
   }else for(const e of shows?schedule:results){
    const list=shows?[]:ranked(e),info=[e.name,e.site,e.location,...(e.lineup||[])].join(" ");
@@ -193,12 +191,16 @@ async function pickShow(form,choose){
 }
  // A visitor can try the feed without creating a member or writing to storage.
  function guestFeed(host){
-  host.innerHTML='<div class="guestHeading"><h2>Community</h2><strong>Test mode</strong></div>'+
-   '<p>Try a post or like. Only you see it until you leave.</p>'+
-   '<form class="guestComposer"><input required maxlength="500" aria-label="Try a post" placeholder="What’s on your mind?"><button>Post</button></form>'+
-   '<div class="guestPosts" aria-live="polite"></div>';
-  const feed=host.querySelector(".guestPosts");
-  function add(author,text){
+  host.innerHTML=`<div class="guestHeading"><h2>Community</h2><strong>Test mode</strong></div>
+   <p>Only you see your test posts. Leaving clears them.</p>
+   <form class="guestComposer"><input maxlength="500" aria-label="Try a post" placeholder="What’s on your mind?">
+    <label title="Add photo"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 18l6-5 3 3 5-6 5 6"/></svg>
+    <input type="file" aria-label="Add photo" accept="image/jpeg,image/png,image/webp"></label>
+    <button type="submit">Post</button></form><div class="guestPhoto" role="status"></div>
+   <div class="guestPosts" aria-live="polite"></div>`;
+  const feed=host.querySelector(".guestPosts"),form=host.querySelector("form");
+  const [input,file]=form.querySelectorAll("input"),submit=form.querySelector("button"),preview=host.querySelector(".guestPhoto");
+  function add(author,text,img,credit){
    const card=document.createElement("article");card.className="card";
    const by=document.createElement("strong"),body=document.createElement("p"),like=document.createElement("button");
    by.textContent=author;body.textContent=text;
@@ -207,15 +209,48 @@ async function pickShow(form,choose){
     const on=like.getAttribute("aria-pressed")!=="true";
     like.setAttribute("aria-pressed",String(on));like.textContent=on?"♥ Liked":"♡ Like";
    };
-   card.append(by,body,like);feed.prepend(card);
+   card.append(by);if(text)card.append(body);
+   if(img)card.append(img);
+   const foot=document.createElement("footer");foot.append(like);
+   if(credit)foot.append(credit);card.append(foot);feed.prepend(card);
   }
-  add("WGI After Hours","Which indoor show would you love to see from the front row?");
-  add("BOA Band Room","What’s one tradition your band keeps on finals night?");
-  add("DCI Tour Talk","What was your first live show? Tell us the moment that got you hooked.");
-  host.querySelector("form").onsubmit=e=>{
-   e.preventDefault();const input=host.querySelector("input");
-   if(input.value.trim())add("You · Test post",input.value.trim());
-   input.value="";
+  function sample(name,text,slug,source,author,license){
+   const image=new Image();image.alt=name;image.src="feed/"+slug+".jpg";image.loading="lazy";
+   const credit=document.createElement("small");
+   for(const [label,url] of [[author,"https://commons.wikimedia.org/wiki/File:"+source],[license==="by/2.0"?"CC BY 2.0":"CC BY-SA 4.0","https://creativecommons.org/licenses/"+license+"/"]]){
+    const a=document.createElement("a");a.textContent=label;a.href=url;a.rel="noopener noreferrer";a.target="_blank";
+    if(credit.childNodes.length)credit.append(" · ");credit.append(a);
+   }
+   add(name,text,image,credit);
+  }
+  sample("Jersey Surf","Which parade would you march all over again?","surf","Jersey_Surf_Drum_and_Bugle_Corps.jpg","Kenneth C. Zirkel","by-sa/4.0");
+  sample("Crossmen","What drum break do you still tap on the steering wheel?","crossmen","Crossmen_marching_band_drum_line_(3688891856).jpg","Shaun C. Williams","by/2.0");
+  sample("Oregon Crusaders · 2016","What was the first horn line you heard live?","oregon","2016_euphoniums_indy.jpg","PhilSCV","by-sa/4.0");
+  let photo,revision=0;
+  function reset(){
+   revision++;photo=null;file.value="";preview.replaceChildren();submit.disabled=false;
+  }
+  file.onchange=async()=>{
+   const selected=file.files[0],ticket=++revision;
+   photo=null;if(!selected){reset();return;}
+   submit.disabled=true;preview.textContent="Preparing photo…";
+   try{
+    const blob=await CadMedia.photo(selected);
+    if(ticket!==revision||!host.isConnected)return;
+    const img=new Image(),url=URL.createObjectURL(blob);
+    img.alt="Your test photo";img.src=url;
+    try{await img.decode();}finally{URL.revokeObjectURL(url);}
+    if(ticket!==revision||!host.isConnected)return;
+    photo=img;
+    const remove=document.createElement("button");remove.textContent="Remove photo";remove.onclick=reset;
+    preview.replaceChildren(img,remove);
+   }catch(e){if(ticket===revision){reset();preview.textContent=e.message;}}
+   finally{if(ticket===revision)submit.disabled=false;}
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();if(submit.disabled)return;
+   if(!input.value.trim()&&!photo){preview.textContent="Write a post or add a photo.";input.focus();return;}
+   add("You · Test post",input.value.trim(),photo);input.value="";reset();
   };
  }
 window.communityView=async app=>{

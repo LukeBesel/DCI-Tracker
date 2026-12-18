@@ -729,7 +729,7 @@
     // misattribute DCI's own data.
     const credit = document.getElementById("srcCredit");
     if (credit) {
-      const key = currentMode().id === "history" ? "history" : currentMode().id === "boa" ? "boa" : /^#\/wgi\b/.test(location.hash) ? "wgi" : "";
+      const key = currentMode().id === "boa" ? "boa" : /^#\/wgi\b/.test(location.hash) ? "wgi" : "";
       if (credit.dataset.circuit !== key) {
         credit.dataset.circuit = key;
         credit.innerHTML = window.CadConfig?.PREVIEW ? "Interactive preview · All results, routes and performers are fictional." : CREDIT[key];
@@ -1160,83 +1160,13 @@
     const rows=index[date], fact=rows[day%rows.length];
     return {...fact,date:fact.y+"-"+date,label:date===key?"On this day":month.length?"This month in history":"From the archives"};
   }
-  async function historyTeaser(host){
+  async function dailyFact(host){
     if(!host||window.CadConfig?.PREVIEW)return;
     const fact=await dailyHistory().catch(()=>null);
-    if(!host.isConnected)return;
-    host.innerHTML=`<a href="#/history" class="historyLink">
-      ${fact&&corpsHasLogo(fact.c)?corpsLogo(fact.c,32):""}
-      <span><small>${fact?fact.label+" · "+fmtDateY(fact.date):"Drum corps history"}</small>
-      ${fact?esc(fact.c)+" scored "+Number(fact.s).toFixed(3)+" at "+esc(fact.e):"Explore the seasons"}</span>
-      <b aria-hidden="true">→</b></a>`;
-  }
-  async function viewArchive(stale){
-    setNav("history");
-    app.innerHTML='<p class="loading">Opening the archive…</p>';
-    const [meta,fact]=await Promise.all([data("meta.json"),dailyHistory().catch(()=>null)]);
-    if(stale())return;
-    const years=meta.seasons.filter(s=>s.events&&Number.isInteger(s.year)).map(s=>s.year).sort((a,b)=>a-b);
-    const limits=[
-      ["Before 2018",150,"The previous ceiling", "2018-dci-rules-proposal-voting-results"],
-      ["2018",154,"Passed 21–1. A separate proposal for 160 fell short.", "2018-dci-rules-proposal-voting-results"],
-      ["2022",165,"World and Open Class adopted the same limit for DCI’s 50th anniversary.", "directors-meet-in-indy-expand-ensemble-size-limit"]
-    ];
-    app.innerHTML=`<div class="archive">
-      <h1 class="page">History &amp; Archives</h1>
-      ${CadHeritage.nav("history")}
-      <div class="archiveCredit">Early results from <a href="https://www.mpamuseum.org/" target="_blank" rel="noopener">MPAM + DCX Museum</a></div>
-      ${fact?`<section class="card historyFeature"><small>${fact.label} · ${fmtDateY(fact.date)}</small>
-        <h2>${esc(fact.c)} · ${Number(fact.s).toFixed(3)}</h2>
-        <p>${esc(fact.e)}${fact.loc?" · "+esc(fact.loc):""}</p>
-        <a href="#/events?y=${fact.y}">See the ${fact.y} season →</a></section>`:""}
-      <section class="card"><div class="guestHeading"><h2>Season explorer</h2><select aria-label="History season">${years.map(y=>`<option>${y}</option>`).join("")}</select></div>
-        <div class="eraNav"><button type="button" aria-label="Previous season">‹</button>
-        <input type="range" min="0" max="${years.length-1}" aria-label="Browse seasons">
-        <button type="button" aria-label="Next season">›</button></div>
-        <div class="eraDetail" aria-live="polite"></div></section>
-      ${CadArchive.milestones()}
-      ${CadHeritage.timeline()}
-      <section class="card"><h2>How big could a corps be?</h2>
-        <p>Maximum members allowed under DCI rules.</p>
-        ${limits.map(([year,n,detail,slug])=>`<a class="memberEra" href="https://www.dci.org/news/${slug}/" target="_blank" rel="noopener">
-          <span>${year}</span><i style="width:${100*n/165}%"></i><b>${n}</b>
-          <small>${detail} · DCI</small></a>`).join("")}
-      </section>
-      </div>`;
-    const panel=app.querySelector(".archive"),select=panel.querySelector("select"),slider=panel.querySelector("input");
-    const [prev,next]=panel.querySelectorAll("button"), detail=panel.querySelector(".eraDetail");
-    let revision=0;
-    async function pick(i){
-      const rev=++revision,year=years[i];
-      if(rev>1)history.replaceState(history.state,"","#/history?y="+year);
-      select.value=year;slider.value=i;slider.setAttribute("aria-valuetext",year);
-      prev.disabled=i===0;next.disabled=i===years.length-1;
-      detail.textContent="Loading "+year+"…";
-      try{
-        const events=await data("seasons/"+year+".json");
-        if(stale()||rev!==revision)return;
-        const scores=events.flatMap((e,index)=>e.classes.flatMap(c=>c.results
-          .filter(r=>Number.isFinite(r.score)).map(r=>({...r,e,index}))));
-        const best=scores.reduce((top,r)=>!top||r.score>top.score?r:top,null);
-        const shows=events.filter(e=>e.source==="dcx"&&/^https:\/\/www\.dcxmuseum\.org\/index\.cfm\?/.test(e.url));
-        detail.innerHTML=`<p><b>${events.length}</b> shows · <b>${new Set(scores.map(r=>r.corps)).size}</b> scored ensembles in this archive</p>
-          ${best?`<small>Highest recorded score · All classes</small><h2>${esc(best.corps)} · ${best.score.toFixed(3)}</h2>
-          <a href="#/event/${year}/${best.index}">${esc(best.e.name)} →</a>`:""}
-          <p><a href="#/events?y=${year}">All ${year} shows →</a></p>
-          <div class="heritageMore">
-            <a href="#/history/finals?y=${year}">Championships →</a>
-            ${CadUniforms.hasYear(year)?`<a href="#/uniforms?q=${year}">${year} uniforms →</a>`:""}
-            <a href="#/honors">Halls of Fame →</a>
-          </div>
-          ${shows.length?`<details><summary>Original DCX records (${shows.length})</summary><div class="guestList">${shows.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.date_display||e.date)} · ${esc(e.name)}</a>`).join("")}</div></details>`:""}`;
-      }catch{if(rev===revision)detail.textContent="This season is unavailable. Try another year.";}
-    }
-    prev.onclick=()=>pick(+slider.value-1);next.onclick=()=>pick(+slider.value+1);
-    select.onchange=()=>pick(years.indexOf(+select.value));
-    slider.oninput=()=>{select.value=years[+slider.value];slider.setAttribute("aria-valuetext",select.value);};
-    slider.onchange=()=>pick(+slider.value);
-    const remembered=+new URLSearchParams(location.hash.split("?")[1]).get("y");
-    await pick(Math.max(0,years.indexOf(years.includes(remembered)?remembered:fact?.y)));
+    if(!fact||!host.isConnected)return;
+    host.hidden=false;
+    host.innerHTML=`<h2>Daily fun fact</h2><p>On ${fmtDateY(fact.date)}, <b>${esc(fact.c)}</b> scored ${Number(fact.s).toFixed(3)} at ${esc(fact.e)}.</p>
+    <a href="#/events?y=${fact.y}">See ${fact.y} shows →</a>`;
   }
 
   async function renderOffseasonHome(mount, rk) {
@@ -1483,7 +1413,7 @@
           <h2 id="trendTitle">Season Progression <span class="sub" id="trendSub">score by date · top 12</span></h2>
           <div class="filters" style="margin:2px 0 8px"><div id="trendCorpsSel"></div><button class="tab" id="trendReset" hidden>Top 12</button><button class="tab" id="trendShare" title="Share this progression as an image">${SHARE_SVG} Share</button></div>
           <div class="chartwrap" id="trendChart"></div>
-          <div id="dailyFact"></div>
+
         </div>
         ${isCurrent ? '<div id="followMount"></div>' : ""}
         <div class="card rk-stand">
@@ -1492,11 +1422,12 @@
         </div>
         <div class="card rk-move" id="moveCard"></div>
         <div class="card rk-battle" id="battleCard"></div>
+        <aside id="dailyFact" class="card" hidden></aside>
       </div>
       ${isCurrent ? '<div id="offSznMount"></div>' : ""}`;
 
     pickYear();
-    historyTeaser(document.getElementById("dailyFact"));
+    dailyFact(document.getElementById("dailyFact"));
     if (isCurrent) {
       renderFollowStrip(document.getElementById("followMount"), rk); // async, never blocks the board
       renderOffseasonHome(document.getElementById("offSznMount"), rk);
@@ -1669,15 +1600,11 @@
       { id: "boa", label: "BOA", desc: "Finals, bands and 2027 schedule",
         hash: "#/boa", mark: "BOA", suffix: " - BOA" },
     ] },
-    { group: "Explore", items: [
-      { id:"history", label:"History & Archives", desc:"Corps, uniforms and Halls of Fame", hash:"#/history", mark:"H", suffix:" - History" },
-    ] },
   ];
   const ALL_MODES = MODES.flatMap(g => g.items);
 
   // which mode the current URL is in
   function currentMode() {
-    if(/^#\/(history|uniforms|honors)\b/.test(location.hash))return ALL_MODES.find(m=>m.id==="history");
     if(location.hash.startsWith("#/community"))return ALL_MODES.find(m=>m.id===sessionStorage.getItem("cad-last-circuit"))||ALL_MODES[0];
     if (/^#\/boa\b/.test(location.hash)) return ALL_MODES.find(m => m.id === "boa");
     if (!/^#\/wgi\b/.test(location.hash)) return ALL_MODES[0];
@@ -1688,7 +1615,7 @@
   function paintBrandMode() {
     const m = currentMode();
     const el = document.getElementById("brandMode");
-    if(m.id!=="history"&&!location.hash.startsWith("#/community"))sessionStorage.setItem("cad-last-circuit",m.id);
+    if(!location.hash.startsWith("#/community"))sessionStorage.setItem("cad-last-circuit",m.id);
     const suffix = location.hash.startsWith("#/community") ? " - Community" : m.suffix;
     if (el) el.textContent = suffix;
     document.title = "Cadence" + suffix;
@@ -1742,7 +1669,6 @@
   // The footer credits whoever's scores are actually on screen — crediting
   // DCI.org under a page of WGI results would be plainly wrong.
   const CREDIT = {
-    history: 'Independent archive · <a href="https://mpamdcx.org/">MPAM + DCX Museum</a> · <a href="#/history/media">Sources</a>',
     boa: `Independent coverage · <a href="https://marching.musicforall.org/results/">Bands of America / Music for All</a>`,
     "": `Scores from <a href="https://www.dci.org/scores" rel="noopener">DCI.org</a> · Update times vary by show`,
     wgi: `Scores from <a href="https://www.wgi.org/scores/" rel="noopener">WGI</a> · WGI competes January–May`,
@@ -2014,7 +1940,6 @@
     app.innerHTML = `
       <div class="crumbs"><a href="#/wgi/units${wgiQS(ctx)}">WGI ${esc(division)} Units</a> / ${esc(name)}</div>
       <h1 class="page">${yearPickerHtml(year)} ${esc(name)}</h1>
-      <section class="threadCard card" id="unitLooks"></section>
       <div class="card">
         <div class="evdone">${esc(perfs[perfs.length - 1].cls)} · ${perfs.length} ${perfs.length === 1 ? "show" : "shows"} in ${year}
           · season best <b>${score3(best.score)}</b> at ${esc(best.event)}</div>
@@ -2027,8 +1952,6 @@
           <td class="num">${p.place ?? "—"}</td>
           <td class="num score">${score3(p.score)}</td></tr>`).join("")}</tbody></table></div>
       </div>`;
-    const looks=document.getElementById("unitLooks");
-    if(division==="Color Guard")CadUniforms.profile(looks,name,true);else looks.remove();
     wireYearPicker(years, year, y => { location.hash = `#/wgi/unit/${encodeURIComponent(slug)}?y=${y}&d=${encodeURIComponent(division)}`; });
   }
 
@@ -2681,8 +2604,6 @@
           <button id="corpFav" class="ch-btn${FAVS.has(detail.name) ? " on" : ""}">${favLabel()}</button>
           <button id="corpCard" class="ch-btn" title="Share this corps' season card">${SHARE_SVG} Share</button>
         </div>
-        <div id="archiveProfile"></div>
-        <section class="threadCard card" id="corpsLooks"></section>
       </div>`;
     // profile card: who this corps is, straight from Wikipedia
     const factRow = (label, v) => v ? `<span><b>${label}</b> ${esc(v)}</span>` : "";
@@ -2727,8 +2648,6 @@
       </div>
       ${profHtml ? `<div class="corps-prof" style="margin-top:14px">${profHtml}</div>` : ""}`;
 
-    CadUniforms.profile(document.getElementById("corpsLooks"),detail.name);
-    CadArchive.profile(document.getElementById("archiveProfile"),slug,detail.name);
     // hero action buttons — favorite (in-place rank), share, and season card
     const fb = document.getElementById("corpFav");
     if (fb) fb.onclick = () => {
@@ -5338,10 +5257,7 @@
     [/^#\/corps$/, (m, st) => viewCorpsPage(null, st)],
     [/^#\/corps\/([a-z0-9-]+)$/, (m, st) => viewCorpsPage(m[1], st)],
     [/^#\/events(?:\?(.*))?$/, (m, st) => viewEvents(m[1], st)],
-    [/^#\/uniforms(?:\?(.*))?$/, m=>{setNav("history");CadUniforms.browse(app,m[1]);}],
-    [/^#\/honors(?:\?(.*))?$/, m=>{setNav("history");CadHeritage.honors(app,m[1]);}],
-    [/^#\/history\/(corps|finals|media)(?:\?(.*))?$/, (m,st)=>{setNav("history");return CadArchive.view(app,m[1],m[2],data,st);}],
-    [/^#\/history(?:\?y=\d{4})?$/, (_,st)=>viewArchive(st)],
+    [/^#\/(?:history|uniforms|honors)\b/, ()=>location.replace("#/")],
     [/^#\/news$/, viewNews],
     [/^#\/predictions$/, viewPredictions],
     [/^#\/(?:seasons|champions)$/, viewSeasons],
@@ -5407,40 +5323,49 @@
     if (!host.isConnected) return;
     const years = meta.seasons.filter(s=>s.events && (!division || s.divisions?.includes(division)))
       .map(s=>s.year).filter(y=>Number.isInteger(y) && (wgi || y>=2013)).sort((a,b)=>b-a);
-    host.innerHTML = '<div class="guestHeading"><h2>Show recaps</h2>'+
+    host.classList.add("guestScores");
+    host.innerHTML = '<div class="guestHeading"><h2>Caption Scores</h2>'+
       '<select aria-label="Recap season">'+years.map(y=>'<option>'+y+'</option>').join("")+'</select></div>'+
+      '<div class="card"><h2>Show Recap</h2><div class="recapPick">'+
       '<input type="search" placeholder="Find a show or ensemble" aria-label="Find a show or ensemble">'+
-      '<div class="guestList publicRecaps" aria-live="polite"></div>';
-    const year = host.querySelector("select"), search = host.querySelector("input"), list = host.querySelector(".guestList");
+      '<select aria-label="Show" hidden></select><select aria-label="Class" hidden></select></div>'+
+      '<div class="guestList publicRecaps" aria-live="polite"></div></div>';
+    const [year,show,cls]=host.querySelectorAll("select"), search=host.querySelector("input"),list=host.querySelector(".guestList");
     const requested = +(q.get("y")||q.get("year"));
     if(years.includes(requested))year.value=requested;
-    let shows=[];
+    let shows=[],matches=[];
+    function sheet(){
+      const selected=matches[show.selectedIndex];if(!selected)return;
+      const {event,link,groups}=selected, group=groups[cls.selectedIndex];
+      const rows=(group?.results||[]).filter(r=>Number.isFinite(r.score)).sort((a,b)=>b.score-a.score);
+      const source=link.hostname==="recaps.competitionsuite.com"?"CompetitionSuite":link.hostname.endsWith("wgi.org")?"WGI":"DCI";
+      list.innerHTML=`<h3>${esc(event.name)}</h3><small>${esc([event.date_display||event.date,event.location,group?.class].filter(Boolean).join(" · "))}</small>
+       <a class="recapSource" target="_blank" rel="noopener noreferrer" href="${esc(link.href)}">View caption sheet · ${source} <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+       ${rows.length?`<table class="t"><thead><tr><th>#</th><th>${wgi?"Unit":"Corps"}</th><th class="num">Overall</th><th class="num">Back</th></tr></thead>
+       <tbody>${rows.map(r=>`<tr><td>${esc(String(r.place??"–"))}</td><td>${!wgi&&corpsHasLogo(r.corps)?corpsLogo(r.corps,24):""}${esc(r.corps)}</td>
+       <td class="num score">${score3(r.score)}</td><td class="num">${r.score===rows[0].score?"—":score3(rows[0].score-r.score)}</td></tr>`).join("")}</tbody></table>`:""}`;
+    }
+    function selectShow(){
+      const groups=matches[show.selectedIndex]?.groups||[];
+      cls.replaceChildren(...groups.map(g=>new Option(g.class)));
+      cls.hidden=groups.length<2;
+      const term=search.value.trim().toLowerCase();
+      const idx=groups.findIndex(g=>g.results?.some(r=>r.corps.toLowerCase().includes(term)));
+      if(idx>=0)cls.selectedIndex=idx;
+      sheet();
+    }
+    show.onchange=selectShow;cls.onchange=sheet;
     function draw(){
       const term=search.value.trim().toLowerCase();
-      const rows=shows.filter(s=>s.key.includes(term));
-      list.replaceChildren();
-      if(!rows.length)list.textContent=term?"No matching recaps.":"No published recap links for this season.";
-      for(const {event,link} of rows){
-        const a=document.createElement("a");
-        a.href=link.href;a.target="_blank";a.rel="noopener noreferrer";
-        const label=document.createElement("span"),detail=document.createElement("small");
-        const source=link.hostname==="recaps.competitionsuite.com"?"CompetitionSuite":link.hostname.endsWith("wgi.org")?"WGI":"DCI";
-        const date=document.createElement("time");
-        if(/^\d{4}-\d{2}-\d{2}$/.test(event.date)){
-          date.dateTime=event.date;
-          date.textContent=fmtDate(event.date).replace(" ","\n");
-          date.setAttribute("aria-label",fmtDateY(event.date));
-        }else date.textContent=event.date_display||event.date||year.value;
-        detail.textContent=[event.location,source].filter(Boolean).join(" · ");
-        label.append(event.name,detail);
-        a.append(date,label);
-        a.insertAdjacentHTML("beforeend",'<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
-        list.append(a);
-      }
+      matches=shows.filter(s=>s.key.includes(term));
+      show.replaceChildren(...matches.map(({event})=>new Option((event.date?fmtDate(event.date)+" · ":"")+event.name)));
+      show.hidden=!matches.length;
+      if(!matches.length){cls.hidden=true;list.textContent=term?"No matching recaps.":"No published recap links for this season.";return;}
+      selectShow();
     }
     async function load(){
       const y=year.value;
-      shows=[];list.textContent="Finding recaps…";search.disabled=true;
+      shows=[];matches=[];show.hidden=cls.hidden=true;list.textContent="Finding recaps…";search.disabled=true;
       if(!y){draw();return;}
       try{
         const events=await data(prefix+"seasons/"+y+".json");
@@ -5452,7 +5377,7 @@
           const groups=(event.classes||[]).filter(g=>!division||g.division===division);
           if(division&&!groups.length)continue;
           const names=groups.flatMap(g=>(g.results||[]).map(r=>r.corps));
-          shows.push({event,link,key:[event.name,event.location,...names].join(" ").toLowerCase()});
+          shows.push({event,link,groups,key:[event.name,event.location,...names].join(" ").toLowerCase()});
         }
         search.disabled=false;draw();
       }catch{if(year.value===y)list.textContent="Couldn’t load this season. Try another year or reload.";}

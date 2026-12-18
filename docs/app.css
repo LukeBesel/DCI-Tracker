@@ -207,11 +207,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
   .dsk2 > .setcard { margin-bottom: 0; max-width: none; }
   .rk-grid {
     grid-template-columns: 8fr 4fr;
-    grid-template-areas: "trend move" "trend battle" "trend ." "stand stand";
+    grid-template-areas: "trend move" "trend battle" "trend fact" "stand stand";
     grid-template-rows: auto auto 1fr auto;
   }
   .rk-grid:has(#followMount:not(:empty)){
-    grid-template-areas:"trend move" "trend battle" "trend ." "favorites favorites" "stand stand";
+    grid-template-areas:"trend move" "trend battle" "trend fact" "favorites favorites" "stand stand";
     grid-template-rows:auto auto 1fr auto auto;
   }
   #followMount{grid-area:favorites}
@@ -219,6 +219,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
   .rk-stand { grid-area: stand; }
   .rk-move { grid-area: move; }
   .rk-battle { grid-area: battle; }
+  #dailyFact { grid-area: fact; }
   /* Corps page: identity on the left, the season chart on the right, the log
      and championships side by side under them, tiles + profile full width */
   #corpsDetail {
@@ -1951,11 +1952,31 @@ body:has(.postShell[open]){overflow:hidden}
 .guestPosts article:nth-last-child(2){--guest-accent:#ce4747}
 .guestPosts article:last-child{--guest-accent:#8663d2}
 .guestPreview .publicRecaps{max-height:none;overflow:visible;margin:12px 0}
-.guestPreview .publicRecaps a{display:grid;grid-template-columns:48px 1fr 18px;align-items:center;gap:12px;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;margin:8px 0;padding:12px;line-height:1.28;text-decoration:none}
-.publicRecaps time{background:var(--surface-2);text-align:center;white-space:pre-line;border-radius:9px;font-weight:750;padding:5px 3px;text-transform:uppercase;font-size:13px}
-.publicRecaps svg{color:var(--muted)}
-.publicRecaps a:hover{border-color:currentColor}
 .stream .guestPreview input:not([type=checkbox]){background:var(--surface-1);color:inherit;margin:0}
 .stream .guestPreview input::placeholder{color:var(--muted)}
 .stream .guestAccount[aria-expanded=true] svg{display:none}
 .stream .guestAccount[aria-expanded=true]::after{content:"×";font-size:24px;line-height:1}
+#dailyFact{border-top:3px solid #edb434}
+#dailyFact p{line-height:1.45;margin:8px 0;font-size:15px}
+#dailyFact a{font-size:13px}
+.stream .guestComposer{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:6px;align-items:center}
+.stream .guestComposer label{position:relative;display:grid;place-items:center;margin:0;width:44px;height:44px;overflow:hidden;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:12px}
+.guestComposer label:focus-within{outline:2px solid currentColor}
+.guestComposer input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.stream .guestComposer button{white-space:nowrap;word-break:normal;overflow-wrap:normal;width:auto;min-width:62px;padding:0 12px;height:44px}
+.guestPhoto:not(:empty){display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.guestPhoto img{max-width:45%;max-height:120px;border-radius:10px}
+.guestPosts article>img{display:block;width:100%;max-height:65dvh;object-fit:contain;background:var(--surface-2);border-radius:9px}
+.guestPosts footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.guestPosts footer small{text-align:right;font-size:12px}
+.guestScores .card{padding:clamp(10px,3vw,20px)}
+.guestScores .recapPick{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+.guestScores .recapPick select{width:100%;min-width:0;max-width:100%;font:inherit;font-size:15px;padding:8px;color:inherit;background:var(--surface-1);border:1px solid var(--border);border-radius:9px;height:44px}
+.publicRecaps h3{margin:14px 0 4px;font-size:17px}
+.publicRecaps .recapSource{display:flex;align-items:center;justify-content:center;gap:6px;background:#0c426c;color:#fff;border-radius:10px;margin:12px 0;font-size:14px;text-decoration:none}
+.publicRecaps .t{width:100%;font-variant-numeric:tabular-nums}
+.publicRecaps .t :is(th,td){padding:10px 4px;font-size:14px}
+.publicRecaps .t td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+.publicRecaps tbody tr:first-child{background:rgba(239,175,35,.14);font-weight:bold}
+@media(max-width:390px){.publicRecaps .t :is(th,td){font-size:13px;padding:10px 2px}.publicRecaps .corpslogo{display:none}}
+@media(min-width:980px){.stream:has(.guestScores),.guestPreview.guestScores{max-width:1000px}.guestScores .recapPick{grid-template-columns:1fr 1.6fr auto}.guestScores .recapPick select{max-width:460px}}

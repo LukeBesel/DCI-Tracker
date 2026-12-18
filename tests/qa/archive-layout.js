@@ -21,44 +21,24 @@ const assert=require("node:assert/strict");
     localStorage.setItem("cad-install-snooze",String(Date.now()+864e5));
     sessionStorage.setItem("cad-rc-session","1");
    },width===320||width===768);
-   await page.goto(base+"#/history?y=2008");
    for(const [route,ready] of Object.entries({
-    history:".eraDetail h2","history/corps":".catalogName","history/finals":".finalsYear",
-    uniforms:".threadGrid article",honors:".honorList strong","history/media":".mediaGrid a"})){
-    if(route!=="history"){
-     const tab=page.locator('.heritageLinks a[href="#/'+route+'"]');
-     if(width<800)await tab.tap();else await tab.click();
-    }
+    "":"#dailyFact a",community:".guestPosts img",captions:".publicRecaps tbody",
+    "wgi/captions?d=Percussion":".publicRecaps tbody"})){
+    await page.goto(base+"#/"+route);
     await page.waitForSelector(ready);
-    if(route==="history"){
-     await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+    if(!route){
+     const battle=await page.locator("#battleCard").boundingBox(),fact=await page.locator("#dailyFact").boundingBox();
+     assert.ok(fact.y>=battle.y+battle.height-1 && Math.abs(fact.x-battle.x)<2);
+    }else{
+     assert.equal(await page.locator("#signin:visible").count(),0);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
-    if(route==="history/corps")await page.locator(".moreHistory").click();
-    if(route==="history/finals"){
-     const heights=await page.locator(".historyBars i").evaluateAll(a=>a.map(e=>e.clientHeight));
-     assert.ok(new Set(heights).size>6);
+    if(route==="community"){
+     const post=page.locator(".guestComposer button");
+     assert.ok(await post.evaluate(b=>b.scrollWidth<=b.clientWidth && b.scrollHeight<=b.clientHeight));
     }
-    // Test text bounds instead of decorative pseudo-elements (rotated arrows and field art).
-    const overflow=await page.evaluate(()=>{
-     const walker=document.createTreeWalker(document.querySelector(".archive"),NodeFilter.SHOW_TEXT);
-     const bad=[],range=document.createRange();
-     while(walker.nextNode()){
-      const node=walker.currentNode;
-      if(!node.textContent.trim()||node.parentElement.closest("select,.historyBars"))continue;
-      range.selectNodeContents(node);
-      for(const rect of range.getClientRects()){
-       if(rect.left< -1 || rect.right>innerWidth+1)bad.push(node.textContent.slice(0,55));
-      }
-     }
-     return bad.slice(0,4);
-    });
-    if(process.env.CAD_SHOTS)await page.screenshot({path:process.env.CAD_SHOTS+"/dark-"+width+"-"+route.replace("/","-")+".png"});
-    assert.deepEqual(overflow,[],route+" at "+width+" "+JSON.stringify(overflow));
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    assert.equal(await page.locator('.heritageLinks [aria-current="page"]').count(),1);
-    assert.ok(await page.locator(".archive a[target]").evaluateAll(links=>links.every(a=>a.protocol==="https:"&&a.rel.includes("noopener"))));
    }
-   assert.deepEqual(errors,[]);await page.close();console.log("All archive views passed",width);
+   assert.deepEqual(errors,[]);await page.close();console.log("Guest and scoreboard views passed",width);
   }
  }finally{await browser.close();srv.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
