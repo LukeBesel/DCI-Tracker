@@ -59,6 +59,14 @@ def check_score(s, where: str, allow_none=True):
 
 
 def main() -> int:
+    reports = ROOT / ".cadence-private" / "reports"
+    if not reports.exists():
+        # A public checkout contains no generated member reports.
+        from build_reports import main as build_reports
+        build_reports()
+    for rel in ("captions", "judges", "recaps", "wgi/captions", "wgi/judges", "caption_titles.json"):
+        if (DATA / rel).exists():
+            fail(f"Protected reports in public directory: {rel}")
     meta = load(DATA / "meta.json", 50)
     season_years: set[int] = set()
     newest_year = None
@@ -135,7 +143,7 @@ def main() -> int:
         # caption arithmetic — the same invariant build_data enforces, re-proved
         # on the published artifact (columns: ...ge, vp, va, cg, vis, br, ma, pc,
         # mus, pen, tot — tot = ge + vis + mus - pen)
-        caps = load(DATA / "captions" / f"{newest_year}.json", 2)
+        caps = load(reports / "captions" / f"{newest_year}.json", 2)
         if caps:
             bad = 0
             for row in caps:
@@ -175,7 +183,7 @@ def main() -> int:
     wmeta = load(DATA / "wgi" / "meta.json", 50)
     if isinstance(wmeta, dict) and not isinstance(wmeta.get("seasons"), list):
         fail("wgi/meta.json: no seasons list")
-    jidx = load(DATA / "judges" / "index.json", 20)
+    jidx = load(reports / "judges" / "index.json", 20)
     if isinstance(jidx, dict) and not jidx.get("years"):
         fail("judges/index.json: no years — the judge build did not run")
 

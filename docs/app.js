@@ -1070,8 +1070,8 @@
       let dismissed = true;
       try { dismissed = !!localStorage.getItem("cad-follow-hint") || localStorage.getItem("cad-onboard") !== "1"; } catch (e) {}
       mount.innerHTML = dismissed ? "" : `
-        <div class="folhint">★ Star a corps to pin it here —
-          <button type="button" class="linklike" id="folPick">choose favorites</button>
+        <div class="folhint">★ Pin a corps ·
+          <button type="button" class="linklike" id="folPick">Choose favorites</button>
           <button type="button" class="folhint-x" aria-label="Dismiss">×</button></div>`;
       const pick = mount.querySelector("#folPick");
       if (pick) pick.onclick = () => CadOnboard.open(true);
@@ -1316,7 +1316,11 @@
     const prev=years.find(y=>y<year);
     const opening=count=>CadBoard.opening(year,count,prev,"#/?y="+prev);
     if(!years.includes(year)){
-      app.innerHTML=header+opening(0);pickYear();return;
+      app.innerHTML=header+opening(0);pickYear();
+      const schedule=await data("upcoming.json").catch(()=>[]);
+      if(!stale()&&schedule.some(e=>Number(e.date?.slice(0,4))===year))
+        app.insertAdjacentHTML("beforeend",`<a class="nextSchedule" href="#/events?y=${year}">See the ${year} schedule →</a>`);
+      return;
     }
     let rk;
     try {
@@ -1378,14 +1382,14 @@
       ${isCurrent ? '<div id="followMount"></div>' : ""}
       <div class="filters"><div id="clsSel"></div></div>
       <div class="rk-grid">
+        <div class="card rk-stand">
+          <h2 id="standTitle"></h2>
+          <div id="standings"></div>
+        </div>
         <div class="card rk-trend">
           <h2 id="trendTitle">Season Progression <span class="sub" id="trendSub">score by date · top 12</span></h2>
           <div class="filters" style="margin:2px 0 8px"><div id="trendCorpsSel"></div><button class="tab" id="trendReset" hidden>Top 12</button><button class="tab" id="trendShare" title="Share this progression as an image">${SHARE_SVG} Share</button></div>
           <div class="chartwrap" id="trendChart"></div>
-        </div>
-        <div class="card rk-stand">
-          <h2 id="standTitle"></h2>
-          <div id="standings"></div>
         </div>
         <div class="card rk-move" id="moveCard"></div>
         <div class="card rk-battle" id="battleCard"></div>
@@ -1491,14 +1495,12 @@
       // corps' LAST score — and a handful of archived seasons end with corps at
       // different late-season shows, so the top row isn't always the champion
       document.getElementById("standTitle").innerHTML =
-        `${esc(classLabel)} Standings <span class="sub">${seasonOver
-          ? `each corps' last score of the ${rk.season} season · your favorites are starred`
-          : "each corps' most recent score · your favorites are starred"}</span>`;
+        `${esc(classLabel)} Standings <span class="sub">${seasonOver ? rk.season+" · last score" : "Latest scores"}</span>`;
       document.getElementById("standings").innerHTML = `
         <div class="tscroll"><table class="t standings"><thead><tr><th>#</th><th>Corps · last event</th><th class="num">Score</th><th class="num col-high">3-show avg</th><th class="num col-high">Season high</th><th class="num">vs prev</th><th class="col-trend">Trend</th></tr></thead><tbody>
         ${sorted.map(r => h`<tr${FAVS.has(r.corps) ? ' class="favrow"' : ""}>
-          <td class="rank">${r.rank}</td>
-          <td><span class="corpscell">${corpsLogo(r.corps, 26)}<span class="corpscell-body"><span class="corpscell-name">${corpsLink(r.corps)}${isCurrent && LIVE.corpsLive(r.corps) ? LIVE_BADGE : ""}${showClassTags ? `<span class="classbadge ${r.class === "Open Class" ? "open" : "world"}" title="${esc(r.class)}">${r.class === "Open Class" ? "Open" : "World"}</span>` : ""}</span><div class="lastev">${esc(fmtDateY(r.date))} · ${esc(r.event)}</div></span></span></td>
+          <td class="rank">${CadBoard.badge(r.rank)}</td>
+          <td><span class="corpscell">${corpsLogo(r.corps, 26)}<span class="corpscell-body"><span class="corpscell-name">${corpsLink(r.corps)}${isCurrent && LIVE.corpsLive(r.corps) ? LIVE_BADGE : ""}${showClassTags ? `<span class="classbadge ${r.class === "Open Class" ? "open" : "world"}" title="${esc(r.class)}">${r.class === "Open Class" ? "Open" : "World"}</span>` : ""}</span><div class="lastev"><time>${esc(fmtDateY(r.date))}</time> <span>${esc(r.event)}</span></div></span></span></td>
           <td class="num score">${score3(r.score)}</td>
           <td class="num col-high" data-tip="${r.trend.length === 1 ? "Their only scored show this season"
             : `Average of the last ${Math.min(3, r.trend.length)} shows — smooths out one judging panel`}">${score3(r.trend.slice(-3).reduce((a, t) => a + t[1], 0) / Math.min(3, r.trend.length))}</td>
@@ -2983,8 +2985,8 @@
         </div>`;
     }
     if (ev.future) {
-      const mapLink = (ev.location
-        ? `<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((ev.name || "") + " " + ev.location)}" target="_blank" rel="noopener">Venue map ↗</a></p>`
+      const mapLink = (ev.venue ? `<div class="venueName">${esc(ev.venue)}</div>` : "") + (ev.location
+        ? `<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue || (ev.name || "") + " " + ev.location)}" target="_blank" rel="noopener">Venue map ↗</a></p>`
         : "") + (ev.url
         ? `<p style="font-size:12.5px;color:var(--muted);margin:6px 0 0"><a href="${encodeURI(ev.url)}" target="_blank" rel="noopener">${icoSvg(ICO_TICKET, 13)} Venue info — bag policy, tickets, parking ↗</a></p>`
         : "");
@@ -3027,16 +3029,20 @@
 
   async function viewEvents(qs, stale) {
     setNav("events");
-    const meta = await data("meta.json");
+    const [meta, schedule] = await Promise.all([data("meta.json"), data("upcoming.json").catch(()=>[])]);
     if (stale()) return;
     const params = parseHashQuery(qs);
-    const years = meta.seasons.map(sn => sn.year).sort((a, b) => b - a);
-    let year = +params.y && years.includes(+params.y) ? +params.y : years[0];
+    const scored = meta.seasons.filter(sn=>sn.events).map(sn=>Number(sn.year));
+    const planned = schedule.filter(e=>e.date && !e.kind);
+    const years = [...new Set([...scored,...planned.map(e=>Number(e.date.slice(0,4))).filter(Number.isFinite)])].sort((a,b)=>b-a);
+    const year = years.includes(+params.y) ? +params.y : (scored.length ? Math.max(...scored) : years.at(-1) || new Date().getFullYear());
+    const next = years.filter(y=>y>year).at(-1);
+    const shortcut = next && !scored.includes(next) ? `<a class="nextSchedule" href="#/events?y=${next}">${next} schedule →</a>`
+      : scored.length && !scored.includes(year) ? `<a class="nextSchedule" href="#/events?y=${Math.max(...scored)}">${Math.max(...scored)} results →</a>` : "";
     app.innerHTML = `
-      <h1 class="page">${yearPickerHtml(year)} Shows <span class="kicker" id="evCount"></span></h1>
-      <div class="filters" style="justify-content:flex-end">
-        <button class="tab" id="fToggle" aria-expanded="false">Filters ▾</button>
-      </div>
+      <div class="showHeading"><h1 class="page">${yearPickerHtml(year)} Shows</h1>
+        <button class="tab" id="fToggle" aria-expanded="false">Filters ▾</button></div>
+      <div class="showMeta"><span class="kicker" id="evCount"></span>${shortcut}</div>
       <div id="seasonMount"><div class="loading">Loading…</div></div>`;
     let gen = 0;
     async function load() {
@@ -3044,7 +3050,7 @@
       history.replaceState(null, "", `#/events?y=${year}`);
       const mount = document.getElementById("seasonMount");
       if (mount) mount.innerHTML = "<div class='loading'>Loading…</div>";
-      await renderSeason(year, () => stale() || g !== gen);
+      await renderSeason(year, () => stale() || g !== gen, schedule, scored.includes(year));
     }
     // the year IS the control (same component as the Scoreboard). Picking a
     // season re-routes, so the whole view rebuilds with the new heading —
@@ -3158,10 +3164,10 @@
         <p class="newsnote">Announcements straight from DCI and the corps — dates and details live in each article.</p></div>` : ""}`;
   }
 
-  async function renderSeason(year, stale) {
+  async function renderSeason(year, stale, schedule, hasScores) {
     const mount = () => document.getElementById("seasonMount");
     let events;
-    try { events = await data(`seasons/${year}.json`); }
+    try { events = hasScores ? await data(`seasons/${year}.json`) : []; }
     catch (e) {
       if (!stale() && mount()) mount().innerHTML = "<div class='card'><div class='empty'>No data for this season yet.</div></div>";
       return;
@@ -3174,14 +3180,14 @@
     // "upcoming" — the season page is the one place with the whole summer
     events = events.slice(); // never mutate the array shared by the data() cache
     let news = null;
-    if (+year === new Date().getFullYear()) {
-      const up = await data("upcoming.json").catch(() => []);
+    if (!hasScores || +year >= new Date().getFullYear()) {
+      const up = schedule;
       if (stale()) return;
       const seen = new Set(events.map(e => (e.date || "") + "|" + (e.name || "").toLowerCase()));
       for (const u of up) {
         if (!u.date || !String(u.date).startsWith(String(year))) continue;
         if (seen.has(u.date + "|" + (u.name || "").toLowerCase())) continue;
-        events.push({ name: u.name, date: u.date, location: u.location,
+        events.push({ name: u.name, date: u.date, location: u.location, venue:u.venue,
           lineup: u.lineup || [], schedule: u.schedule, url: u.url, future: true });
       }
       // off-season calendar: camps / auditions / special events with confirmed
@@ -3230,21 +3236,21 @@
       : "";
 
     const cnt = document.getElementById("evCount");
-    if (cnt) cnt.textContent = `· ${events.filter(e => !e.future).length} events${events.some(e => e.future) ? `, ${events.filter(e => e.future).length} upcoming` : ""}`;
+    if (cnt) cnt.textContent = hasScores ? `${events.filter(e => !e.future).length} results` : `${events.length} scheduled`;
     mount().innerHTML = h`
       <div class="filters fpanel" id="fPanel" hidden>
         <div id="fCls"></div>
         <div id="fCorps"></div>
-        <input class="ctrl" id="fQ" placeholder="Search event or city…">
+        <input class="ctrl" id="fQ" aria-label="Find a show" placeholder="Show, city or venue">
         <button class="tab" id="toggleAll">Expand all ▾</button>
       </div>
       <div id="evcount" class="kicker" style="margin:0 0 10px"></div>
       ${recordStrip}
-      <div id="newsMount"></div>
-      <div id="evlist"></div>`;
+      <div id="evlist"></div>
+      <div id="newsMount"></div>`;
 
     const list = document.getElementById("evlist");
-    renderNews(document.getElementById("newsMount"), news);
+    if(hasScores)renderNews(document.getElementById("newsMount"), news);
 
     function toggle(row, force) {
       const body = row.querySelector(".evbody");
@@ -3271,7 +3277,7 @@
       }
       if (cls && ev.future) return false;
       if (q) {
-        const hay = (ev.name + " " + (ev.location || "")).toLowerCase();
+        const hay = [ev.name,ev.location,ev.venue].join(" ").toLowerCase();
         const inCorps = (ev.classes || []).some(c =>
           (c.results || []).some(r => (r.corps || "").toLowerCase().includes(q)))
           || (ev.lineup || []).some(c => c.toLowerCase().includes(q));
@@ -3315,10 +3321,10 @@
 
       const cnt = document.getElementById("evcount");
       let html;
-      if (filtering || !isCurrentYear) {
+      if (filtering || !isCurrentYear || !hasScores) {
         // filtered / past-season browse: a single flat list, newest first
         const sorted = matched.slice().sort(([a], [b]) =>
-          (b.date || "").localeCompare(a.date || "") || a.name.localeCompare(b.name));
+          (hasScores ? -1 : 1) * (a.date || "").localeCompare(b.date || "") || a.name.localeCompare(b.name));
         html = sorted.map(rowHtml).join("");
         cnt.textContent = filtering ? `${matched.length} of ${events.length} events match` : "";
       } else {
@@ -3337,7 +3343,7 @@
         const plur = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
         html =
           (current.length ? current.map(rowHtml).join("")
-            : `<div class="evdone">No upcoming shows — the season's a wrap.</div>`) +
+            : "") +
           (upcoming.length ? sectionBtn("up", `${plur(upcoming.length, "more upcoming event")}`, upOpen)
             + (upOpen ? upcoming.map(rowHtml).join("") : "") : "") +
           (recent.length ? `<div class="evsectlabel">Recent results</div>` + recent.map(rowHtml).join("") : "") +
@@ -3402,6 +3408,7 @@
     };
     // filters collapse behind a toggle — default is just the show list
     const fPanel = document.getElementById("fPanel");
+    document.getElementById("fCls").hidden=!clsList.length;
     const fToggleBtn = document.getElementById("fToggle");
     const anyFilter = () => !!(fClsVal || corpsPick.size || (fQEl.value || "").trim());
     function syncFilterBtn() {
@@ -3666,7 +3673,7 @@
         </tbody></table></div>
         ${capSection(c.class, ci)}</div>`).join("")}
       ${canSeeCaptions && ev.recap_url ? `<p style="font-size:12.5px;color:var(--muted)"><a href="${encodeURI(ev.recap_url)}" target="_blank" rel="noopener">Official recap on DCI.org ↗</a></p>` : ""}
-      ${ev.location ? `<p style="font-size:12.5px;color:var(--muted)"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((ev.name || "") + " " + ev.location)}" target="_blank" rel="noopener">Venue map ↗</a></p>` : ""}`;
+      ${ev.location ? `<p style="font-size:12.5px;color:var(--muted)"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue || (ev.name || "") + " " + ev.location)}" target="_blank" rel="noopener">Venue map ↗</a></p>` : ""}`;
     wireShare("evShare", `${ev.name} · Cadence`);
     document.querySelectorAll(".capcta").forEach(btn => wireCapCta(btn,
       () => ({ year: +year, date: ev.date, event: ev.name, cls: btn.dataset.cls })));

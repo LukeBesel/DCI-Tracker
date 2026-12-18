@@ -1,6 +1,6 @@
 """Assemble a separate commercial host build. Keep GitHub Pages purchase-free."""
 from pathlib import Path
-import json,shutil,sys
+import json,shutil,sys,subprocess
 root=Path(__file__).resolve().parents[1]
 out=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
 if out.exists():raise SystemExit('Use a fresh output folder')
@@ -9,8 +9,10 @@ build(out)
 account=out/'account'
 shutil.copytree(root/'accounts/site/account',account)
 shutil.copyfile(root/'accounts/matchups.js',account/'matchups.js')
+# Publish only performer names needed for the comparison selectors.
+subprocess.run([sys.executable, str(root/'scraper/build_reports.py')], check=True)
 rosters={}
-for f in (root/'docs/data/captions').glob('[0-9]*.json'):
+for f in (root/'.cadence-private/reports/captions').glob('[0-9]*.json'):
  names=sorted(set(r[3] for r in json.loads(f.read_text())))
  if len(names)>1:rosters[f.stem]=names
 (account/'rosters.js').write_text("const rosters="+json.dumps(rosters)+";")
@@ -20,7 +22,7 @@ s=s[:s.index('<header>')]+'''<a class="back" href="../">← Cadence</a>
 <header>
 <div><h1>Cadence <em>Plus</em></h1><strong>$4.99 a year</strong></div>
 <ul><li>Caption scores &amp; judge sheets</li><li>Head-to-head comparisons</li><li>Show plans &amp; reminders</li></ul>
-</header>'''+s[s.index('</header>')+9:]
+</header><p id="salesNotice" role="status" hidden>New subscriptions aren’t open yet. You can still sign in to your account.</p>'''+s[s.index('</header>')+9:]
 s=s.replace('<h2>My season</h2>','<h2>Sign in</h2>').replace('Email me a sign-in link or code','Send email code')
 s=s.replace('<button id="checkout" hidden>Test annual checkout · $4.99</button>',
  '''<button id="checkout" hidden>Subscribe · $4.99 a year</button><small class="renew">Renews yearly in USD. Cancel before renewal in Manage or cancel.</small>''')
@@ -34,6 +36,20 @@ header ul{list-style:none;padding:0;margin:10px 0 0;font-size:15px}
 header li:before{content:"✓";color:#87ebcb;margin-right:9px}
 #checkout[hidden]+.renew{display:none}.renew{display:block;margin-bottom:12px}
 @media(max-width:370px){header{padding:14px}header h1{font-size:21px}header strong{font-size:14px}}
+#salesNotice{max-width:420px;margin:12px auto;padding:12px 15px;border-left:3px solid #e4ad33;background:var(--surface-1,#fff);font-size:14px}
+#salesNotice[hidden]{display:none}
+header,section,article,#login{border-radius:12px}
+header{background:#123453}
+body{background:#f2f4f8}
+body[data-theme=dark]{color-scheme:dark;--surface-1:#1b2430;--border:#364458;--text-secondary:#c9d2de;background:#101721;color:#eef4ff}
+body[data-theme=dark] :is(section,article,input,textarea,select){background:var(--surface-1);color:inherit;border-color:var(--border)}
+body[data-theme=dark] .back{color:#ffce69}
+body[data-theme=dark] #message{color:#493607}
+body[data-theme=dark] .secondary{background:#29394e;color:#f6f8fd}
+@media(min-width:900px){body:has(#login:not([hidden])){display:grid;grid-template-columns:1fr 1fr;align-items:start;max-width:940px;gap:0 24px}
+body:has(#login:not([hidden])) .back{grid-column:1/-1}
+body:has(#login:not([hidden])) #login{grid-column:2;grid-row:2/6;width:100%}
+#salesNotice{margin:0;width:100%;max-width:none;box-sizing:border-box}}
 </style><link rel="stylesheet" href="../lib/auth.css">''')
 s=s.replace('<section id="editor" hidden>', '''<section id="analysis" hidden><h2>Head to head</h2>
 <form id="match"><label>Season<select id="matchYear"></select></label>
@@ -56,10 +72,19 @@ async function checkSales(){
     const f=await request("/functions/v1/cadence-live/status");
     salesOpen=!!(f.sales&&f.key&&f.signing&&f.priceOK&&f.origin);
   }catch{}
-  if(!salesOpen)el("message").textContent="Subscriptions aren’t open yet.";
+  el("salesNotice").hidden=salesOpen;
 }
 if(token){
  el("login")''').replace('run(async()=>{await load();if(!el("portal")','run(async()=>{const profile=document.createElement("section");el("controls").before(profile);if(!await CadProfile(profile))return;profile.remove();await checkSales();await load();if(!el("portal")')
+s=s.replace('if(token){\n el("login")','if(!token)checkSales();\nif(token){\n el("login")')
+s=""""use strict";
+const scheme=matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(){
+ const pref=localStorage.getItem("cad-theme");
+ document.body.dataset.theme=pref==="light"||pref==="dark"?pref:scheme.matches?"dark":"light";
+}
+applyTheme();scheme.addEventListener("change",applyTheme);
+"""+s.removeprefix('"use strict";')
 p.write_text(s+'\nCadAuth.mount(document.getElementById("send"),true);\n')
 p=out/'index.html'
 p.write_text(p.read_text().replace('<a id="statsBtn"','<a class="joinPlus" href="account/">Plus</a><a id="statsBtn"').replace('<footer class="foot">','<footer class="foot"><a href="account/">Cadence Plus · $4.99/year</a>'))

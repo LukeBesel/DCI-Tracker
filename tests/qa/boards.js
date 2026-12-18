@@ -12,6 +12,20 @@ const assert=require("node:assert/strict");
  await p.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
  for(const width of [390,1350,320]){
   await p.setViewportSize({width,height:880});
+  await p.goto(base+"/index.html#/");
+  const topScore=p.locator("#standings tbody tr").first();
+  await topScore.waitFor();
+  assert.ok((await topScore.boundingBox()).y<400,"Standings should be visible on arrival");
+  await p.goto(base+"/index.html#/events");
+  await p.locator(".nextSchedule").click();
+  await p.waitForURL(/events.*y=2027/);
+  await p.locator(".evhead").first().waitFor();
+  await p.click("#fToggle");
+  await p.fill("#fQ","Lucas Oil Stadium");
+  await p.locator(".evhead").first().click();
+  await p.locator(".venueName").first().waitFor();
+  assert.match(await p.locator(".venueName").first().innerText(),/Lucas Oil Stadium/i);
+  await p.fill("#fQ","");
   for(const route of ["wgi?d=Color%20Guard","boa"]){
    await p.goto(base+"/index.html#/"+route);
    const wgi=route.startsWith("wgi");

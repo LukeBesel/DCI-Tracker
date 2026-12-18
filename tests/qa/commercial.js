@@ -10,7 +10,7 @@ const path=require("node:path");
   p.setDefaultTimeout(5500);
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
-  let rows=[],accounts=[],checkout=false;
+  let rows=[],accounts=[],checkout=false,sales=false;
   await p.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**",r=>{
     const req=r.request(),url=new URL(req.url()),json=req.postDataJSON();
     const ok=body=>r.fulfill({json:body,headers:{"Access-Control-Allow-Origin":"*"}});
@@ -18,16 +18,16 @@ const path=require("node:path");
     if(url.pathname.endsWith("/settings"))return ok({external:{email:true}});
     if(url.pathname.endsWith("/otp"))return ok({});
     if(url.pathname.endsWith("/verify"))return ok({access_token:"mock"});
+    if(url.pathname.endsWith("/status"))return ok({key:true,origin:true,sales,priceOK:true,signing:true});
     assert.equal(req.headers().authorization,"Bearer mock");
     if(url.pathname.endsWith("/cadence_members"))return ok(accounts);
     if(url.pathname.endsWith("/cadence_plans")){
       if(json)rows=[{shows:json.shows,revision:"v1"}];
       return ok(rows);
     }
-    if(url.pathname.endsWith("/status"))return ok({key:true,origin:true,sales:true,priceOK:true,signing:true});
     if(json.action==="compare"){
       const {breakdown}=require("../../accounts/compare.mjs");
-      const data=require("../../docs/data/captions/2026.json");
+      const data=require("../../.cadence-private/reports/captions/2026.json");
       return ok({shows:breakdown(data,json.left,json.right)});
     }
     if(json.action==="checkout"){checkout=true;return ok({url:"https://invalid.example/"});}
@@ -35,6 +35,7 @@ const path=require("node:path");
   });
   await p.goto("http://127.0.0.1:"+port+"/account/index.html");
   await p.waitForSelector("#send .apple:disabled");
+  await p.waitForSelector("#salesNotice");assert.equal(await p.isVisible("#checkout"),false);sales=true;
   assert.ok((await p.locator("header").boundingBox()).height<200);
   assert.equal(await p.locator("#send .provider").count(),2);
   await p.fill("#email","test@example.com");await p.click("#send button:not(.provider)");

@@ -20,7 +20,6 @@ import time
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
-import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -35,7 +34,7 @@ RATE_LIMIT_SECONDS = 1.5
 # honest about what it is. So the fetcher IS curl now; requests remains
 # only as a fallback where curl isn't installed.
 _CURL = shutil.which("curl")
-_session = requests.Session()
+_session = None
 _last_fetch = [0.0]
 
 # dci.org sits behind Cloudflare, which sometimes serves a blanket managed
@@ -109,6 +108,10 @@ def _raw_get(url: str, timeout: int = 30, headers: dict | None = None):
             return code, text, resp_headers
         finally:
             body_path.unlink(missing_ok=True)
+    global _session
+    if _session is None:
+        import requests
+        _session = requests.Session()
     r = _session.get(url, timeout=timeout, headers=headers)
     return r.status_code, r.text, {k.lower(): v for k, v in r.headers.items()}
 
@@ -177,6 +180,7 @@ def fetch(url: str, *, force: bool = False, timeout: int = 30, retries: int | No
                 time.sleep(pause)
                 continue
             if status >= 400:
+                import requests
                 raise requests.HTTPError(f"{status} for {url}")
             cp.parent.mkdir(parents=True, exist_ok=True)
             with gzip.open(cp, "wt", encoding="utf-8") as f:
@@ -197,15 +201,23 @@ def fetch(url: str, *, force: bool = False, timeout: int = 30, retries: int | No
     return None
 
 
+REPORTS = ROOT / ".cadence-private" / "reports"
+
+
+def data_file(relpath):
+    private = str(relpath).startswith(("captions/", "judges/", "recaps/", "wgi/captions/", "wgi/judges/"))
+    return (REPORTS if private or relpath == "caption_titles.json" else OUT) / relpath
+
+
 def write_json(relpath: str, obj) -> None:
-    p = OUT / relpath
+    p = data_file(relpath)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"wrote {p} ({p.stat().st_size:,} bytes)")
 
 
 def read_json(relpath: str, default=None):
-    p = OUT / relpath
+    p = data_file(relpath)
     if not p.exists():
         return default
     return json.loads(p.read_text(encoding="utf-8"))

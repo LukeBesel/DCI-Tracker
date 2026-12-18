@@ -41,7 +41,7 @@ import json
 import math
 from collections import defaultdict
 
-from common import ROOT, log, read_json, write_json
+from common import ROOT, REPORTS, log, read_json, write_json
 
 OUT_PREFIX = "judges"
 
@@ -303,7 +303,7 @@ def main() -> int:
     idx = read_json("recaps/index.json") or {}
     years = [s["year"] for s in (idx.get("seasons") or []) if s.get("year")]
     if not years:                       # no index: fall back to what is on disk
-        p = ROOT / "docs" / "data" / "recaps"
+        p = REPORTS / "recaps"
         years = sorted((int(f.stem) for f in p.glob("*.json") if f.stem.isdigit()),
                        reverse=True) if p.exists() else []
     for year in years:

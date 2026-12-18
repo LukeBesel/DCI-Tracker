@@ -191,9 +191,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
 .dsk2 { display: grid; gap: 14px; }
 .dsk2[hidden] { display: none; } /* display:grid would defeat the hidden attribute */
 .dsk2 > *, .rk-grid > * { min-width: 0; } /* wide tables scroll inside, never stretch the track */
-/* Scoreboard shell: single column on phones (chart → standings → move → battle,
+/* Scoreboard shell: single column on phones (standings → chart → move → battle,
    same as always); on wide screens the chart takes the left with the Move and
-   Battle cards beside it, and the standings stretch across beneath */
+   Battle cards beside it, with full-width standings above */
 .rk-grid { display: grid; gap: 14px; align-items: start; }
 /* Wide layouts kick in at 700px so a phone turned sideways (≈670–930px) gets
    the two-column arrangements instead of a stretched single column — the
@@ -205,8 +205,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; min-height: 7
   .dsk2 > .setcard { margin-bottom: 0; max-width: none; }
   .rk-grid {
     grid-template-columns: 8fr 4fr;
-    grid-template-areas: "trend move" "trend battle" "trend ." "stand stand";
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "stand stand" "trend move" "trend battle" "trend .";
+    grid-template-rows: auto auto auto 1fr;
   }
   .rk-trend { grid-area: trend; }
   .rk-stand { grid-area: stand; }
@@ -1377,10 +1377,9 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
 
 /* Competition scoreboards */
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
-.winner{display:block;isolation:isolate;position:relative;overflow:hidden;padding:20px;border-radius:20px;color:#fff;background:linear-gradient(125deg,#172953,#4f4297);font-variant-numeric:tabular-nums}
-.winner:first-child{background:linear-gradient(120deg,#082c50,#096a78)}
-.winner:nth-child(3){background:linear-gradient(130deg,#39254c,#923a5a)}
-.winner:after{content:"";position:absolute;z-index:-1;width:210px;height:310px;right:-146px;top:-95px;border-radius:45%;transform:rotate(32deg);border:18px solid #ffffff10;box-shadow:0 0 0 10px #ffffff06,0 0 0 12px #ffffff18,0 0 0 30px #ffffff0a,0 0 0 46px #ffffff09}
+.winner{display:block;overflow:hidden;padding:16px 18px;border-radius:10px;color:white;background:#193851;border-top:3px solid #b6c8d9;font-variant-numeric:tabular-nums}
+.winner:first-child{background:#103453;border-color:#eeb942}
+.winner:nth-child(3){border-color:#da9867}
 a.winner:hover{color:white;text-decoration:none;box-shadow:inset 0 0 0 3px #f3bc37}
 .resultTag{display:flex;align-items:center;gap:9px;letter-spacing:1.3px;text-transform:uppercase;font-size:11px;font-weight:750;color:#e1ebfa}
 .resultTag b{padding:4px 9px;border-radius:8px;background:#e3e9fa;color:#1f2e51;font-size:13px;letter-spacing:0}
@@ -1729,3 +1728,58 @@ body:has(.postShell[open]){overflow:hidden}
 }
 .showChooser .nearDay{float:right;margin:0 0 6px 8px;padding:4px 8px;border-radius:6px;background:var(--surface-2);font-size:12px;font-weight:600}
 .showChooser .nearDay.today{background:#143552;color:white}
+
+/* Score and schedule first, with context close to the result. */
+.showHeading,.showMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.showHeading .page{margin:0}
+.showHeading #fToggle,.nextSchedule{display:inline-flex;align-items:center;min-height:44px}
+.showMeta{margin-bottom:10px}
+.nextSchedule{font-size:15px;font-weight:650}
+.venueName{margin-top:12px;font-size:14px;line-height:1.5}
+#newsMount:not(:empty){margin-top:18px}
+.rk-stand #standTitle{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.standings .lastev time{font-weight:600;color:var(--text-secondary);white-space:nowrap}
+.standings .lastev span{display:block;margin-top:2px}
+.standings tbody tr:first-child{background:var(--accent-wash)}
+.standings td.score{font-size:17px}
+.social.boa input:not([type=checkbox]),.social.boa select{background:var(--surface-1);color:var(--text-primary);border-color:var(--border)}
+.boa .boardTools #boaStars{background:#153b59;border-color:#476278}
+.boa .boardTools #boaStars[aria-pressed=true]{background:#ffce69;color:#102744}
+.plusGate{max-width:610px;margin:0 auto;line-height:1.5}
+.plusGate h2{margin:6px 0;font-size:clamp(20px,4vw,25px);line-height:1.2}
+.plusGate p,.plusGate small{display:block;margin:8px 0;color:var(--text-secondary)}
+.plusGate small{font-size:13px}
+.plusGate .tab{min-height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.gapExample{background:var(--surface-2);border-radius:9px;margin:16px 0;padding:14px;font-size:14px}
+.gapExample figcaption{font-weight:650;margin-bottom:10px}
+.gapExample div{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) 34% 49px;min-height:32px}
+.gapExample b{text-align:right;font-variant-numeric:tabular-nums}
+.gapExample i{height:8px;background:linear-gradient(to right,transparent 49%,var(--muted) 49% 51%,transparent 51%)}
+.gapExample i:after{content:"";display:block;width:calc(var(--w) / 2);height:100%;margin-left:50%;background:#21857b}
+.gapExample .behind:after{margin-left:calc(50% - var(--w) / 2);background:#ce7146}
+@media(max-width:699px){
+ .rk-stand.card{padding:12px}
+ .standings .corpscell{gap:6px}
+ .standings .corpscell-name{line-height:1.25;overflow-wrap:anywhere}
+ .standings .corpscell-body{flex:1}
+ .standings .lastev,[data-fs] .standings .lastev{max-width:none;white-space:normal;line-height:1.3}
+ .standings .lastev span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .standings td:nth-child(6),.standings th:nth-child(6){display:none}
+ .standings.t td,.standings.t th{padding:9px 3px}
+ .standings.t td.score{font-size:16px}
+ .standings .corpslogo{width:29px;height:29px}
+ .standings .corpscell-name a{font-weight:700}
+ .stream button.fanStar,.boa button.fanStar,.boardRows button.fanStar{min-height:44px}
+ .showHeading .page{font-size:clamp(20px,5.8vw,26px)}
+ .plusGate .gapExample{padding:12px;font-size:13px}
+}
+@media(max-width:375px){
+ h1.page:has(#wgiCount){font-size:clamp(17px,5.35vw,20px)}
+ #wgiCount{white-space:nowrap;font-size:12px}
+}
+@media(max-height:520px){
+ .stream .composeHead{min-height:44px}
+ .stream .composeBody{padding:10px 16px}
+ .stream .composeTags{margin:8px 0}
+ .stream .composeSend{flex-shrink:0}
+}

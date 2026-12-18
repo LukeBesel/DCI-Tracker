@@ -9,6 +9,7 @@
 "use strict";
 const path = require("node:path");
 const { start } = require("./serve");
+require("node:child_process").execFileSync("python3",[path.resolve(__dirname,"../../scraper/build_reports.py")]);
 
 let pw;
 try { pw = require("playwright"); }
@@ -59,7 +60,7 @@ async function ctxPage(browser, base, { viewport = PHONE, seeds = SEEDS, theme, 
       return route.fulfill({status:403,json:{}});
     if (body.path === "access") return route.fulfill({json:{active:true}});
     if (!validReport(body.path)) return route.fulfill({status:400,json:{}});
-    const file = path.join(__dirname, "../../docs/data", body.path);
+    const file = path.join(__dirname, "../../.cadence-private/reports", body.path);
     if (!require("node:fs").existsSync(file)) return route.fulfill({status:404,json:{}});
     return route.fulfill({path:file,contentType:"application/json"});
   });
@@ -833,9 +834,9 @@ section("judges: sampled honestly and explained", async (browser, base) => {
 
   // the floor the build applied, read from the data rather than hard-coded
   const floor = await page.evaluate(async () => {
-    const idx = await fetch("data/judges/index.json").then(r => r.json());
+    const idx = await CadPlus.read("judges/index.json");
     const y = (idx.years || []).find(v => v.judges > 0);
-    const doc = await fetch(`data/judges/${y.year}.json`).then(r => r.json());
+    const doc = await CadPlus.read(`judges/${y.year}.json`);
     return {
       min: doc.floors.agreement_rooms,
       offenders: doc.judges.filter(j => j.agreement != null
@@ -932,17 +933,17 @@ section("wgi captions: every division, reconciled and honest", async (browser, b
   const { ctx, page } = await ctxPage(browser, base, { viewport: PHONE });
   await page.goHash("#/wgi/captions");     // relative data URLs need a real page first
   const facts = await page.evaluate(async () => {
-    const idx = await fetch("data/wgi/captions/index.json").then(r => r.json()).catch(() => null);
+    const idx = await CadPlus.read("wgi/captions/index.json").catch(() => null);
     if (!idx || !idx.seasons || !idx.seasons.length) return null;
     const y = idx.seasons[0].year;
-    const doc = await fetch(`data/wgi/captions/${y}.json`).then(r => r.json());
+    const doc = await CadPlus.read(`wgi/captions/${y}.json`);
     let rows = 0, broken = [];
     for (const sh of doc.sheets) for (const r of sh.rows) {
       rows++;
       const sum = r[1].reduce((n, v) => n + (typeof v === "number" ? v : 0), 0);
       if (Math.abs(sum - (r[3] || 0) - r[2]) > 0.011) broken.push(`${sh.e} / ${r[0]}: ${sum.toFixed(3)} - ${r[3]} != ${r[2]}`);
     }
-    const jd = await fetch(`data/wgi/judges/${y}.json`).then(r => r.json()).catch(() => null);
+    const jd = await CadPlus.read(`wgi/judges/${y}.json`).catch(() => null);
     return { y, rows, broken: broken.slice(0, 3), nBroken: broken.length,
              divisions: idx.seasons[0].divisions, roomsBy: jd && jd.rooms_by, rooms: jd && jd.rooms };
   });

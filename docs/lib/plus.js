@@ -24,7 +24,12 @@
       const account = window.CadConfig?.COMMERCIAL && !window.Capacitor?.isNativePlatform?.();
       return '<section class="card cardgap plusGate"><div class="kicker">CADENCE PLUS</div>'+
         '<h2>Caption scores and judge sheets</h2>'+
-        (account ? '<a class="tab on" href="account/">$4.99 a year</a>' :
+        '<p>See where a show was won. Compare music, visual and general effect scores side by side.</p>'+
+        '<figure class="gapExample"><figcaption>Example · 0.35 point lead</figcaption>'+
+        '<div><span>General effect</span><i style="--w:100%"></i><b>+0.30</b></div>'+
+        '<div><span>Visual</span><i class="behind" style="--w:50%"></i><b>−0.15</b></div>'+
+        '<div><span>Music</span><i style="--w:67%"></i><b>+0.20</b></div></figure>'+
+        (account ? '<a class="tab on" href="account/" aria-label="Cadence Plus, $4.99 a year">$4.99 a year</a><small>Overall scores and the tour map stay free.</small>' :
         '<p>Plus reports are available on the web.</p>')+
         '</section>';
     }

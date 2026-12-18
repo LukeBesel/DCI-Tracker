@@ -275,8 +275,12 @@ window.communityView=async app=>{
   if(!composer.hidden&&!shell.open){
    $("notice").textContent="";
    composer.querySelector(".composeHead").after($("notice"));
+   const mobile=matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+   const target=mobile?$("closePost"):composer.elements.caption;
+   target.autofocus=true;
    shell.showModal();
-   composer.elements.caption.focus({preventScroll:true});
+   target.focus({preventScroll:true});
+   target.autofocus=false;
   }else if(composer.hidden&&shell.open){
    shell.close();flow.prepend($("notice"));
   }
