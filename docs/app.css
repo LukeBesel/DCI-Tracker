@@ -1590,3 +1590,17 @@ button.fanStar[aria-pressed=true],.social button.fanStar[aria-pressed=true]{colo
  .stream .streamSide #filters:not([open]) summary:after{content:" ▾"}
 }
 .stream #activeRoom{font-size:15px;font-weight:750;margin-bottom:10px;overflow-wrap:anywhere}
+.profileForm{max-width:470px;margin:14px auto;padding:18px}
+.profileForm input,.profileForm button{display:block;font:inherit;padding:10px;border:1px solid var(--border);border-radius:10px;margin:8px 0;max-width:100%}
+.profileForm input{width:100%;background:var(--surface-1);color:var(--text-primary)}
+.profileForm [role=status]{font-weight:650}
+.sharedPhoto{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:13px;margin-block:8px}
+.replies .sharedPhoto{max-width:360px;max-height:360px}
+.stream .replies form label{font-size:14px;margin:6px 0}
+
+/* Keep the Band finder disclosure aligned even when a long name wraps. */
+.boa #boaRows>details.card>summary{display:flex;align-items:center;gap:9px;list-style:none;padding:3px 0}
+.boa #boaRows>details.card>summary::-webkit-details-marker{display:none}
+.boa #boaRows>details.card>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;margin:0 3px}
+.boa #boaRows>details.card[open]>summary::before{transform:rotate(45deg)}
+.boa #boaRows>details.card>summary .teamLine{min-width:0;overflow-wrap:anywhere}

@@ -2,6 +2,7 @@ begin;
 insert into auth.users(id) values ('baa10000-0000-4000-8000-000000000001'),('baa10000-0000-4000-8000-000000000002');
 set local role authenticated;
 set local request.jwt.claim.sub='baa10000-0000-4000-8000-000000000001';
+select public.display_profile('FixtureOwner');
 do $$
 declare g uuid;code uuid;v uuid;f uuid;
 begin
@@ -10,6 +11,7 @@ begin
  insert into public.tour_clips(nickname,corps,caption,group_id,kind) values('owner','Example','score',g,'pdf') returning id into f;
  if not cadence_private.music_upload(f::text) then raise exception 'blocked owner';end if;
  perform set_config('request.jwt.claim.sub','baa10000-0000-4000-8000-000000000002',true);
+ perform public.display_profile('FixtureGuest');
  if exists(select from public.tour_inbox()) or exists(select from public.tour_stream(g,'','new',0,'{}','all')) or cadence_private.music_upload(f::text) then raise exception 'outsider';end if;
  perform public.request_tour_group(code,'requester');
  perform set_config('request.jwt.claim.sub','baa10000-0000-4000-8000-000000000001',true);

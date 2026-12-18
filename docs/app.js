@@ -7,10 +7,10 @@
   async function data(path) {
     if (window.CadPlus.protected(path)) return window.CadPlus.read(path);
     if (cache.has(path)) return cache.get(path);
-    const p = fetch("data/" + path).then(r => {
+    const p = CadPublic("data/"+path,()=>fetch("data/" + path).then(r => {
       if (!r.ok) throw new Error(path + " " + r.status);
       return r.json();
-    });
+    }));
     cache.set(path, p);
     try { return await p; } catch (e) { cache.delete(path); throw e; }
   }
@@ -4804,7 +4804,7 @@
 
     app.innerHTML = h`
       <h1 class="page">Settings</h1>
-      ${sessionStorage.getItem("cad-session")?'<div class="card setcard"><h2>Cadence account</h2><button class="tab" id="cadSignOut" type="button">Sign out</button></div>':""}
+      ${sessionStorage.getItem("cad-session")?'<div class="card setcard"><h2>Cadence account</h2><div id="profileSettings"></div><button class="tab" id="cadSignOut" type="button">Sign out</button></div>':""}
 
       ${(window.CadInstall && !window.CadInstall.standalone()) ? `
       <div class="card setcard" id="installCard">
@@ -4955,6 +4955,7 @@
     });
 
     // add to home screen
+    if(document.getElementById("profileSettings"))CadProfile(document.getElementById("profileSettings"),true);
     document.getElementById("cadSignOut")?.addEventListener("click",window.cadSignOut);
     const installOpen = document.getElementById("installOpen");
     if (installOpen) installOpen.addEventListener("click", () => { if (window.CadInstall) window.CadInstall.open(); });
@@ -5413,7 +5414,7 @@
     el.textContent = `Updated ${ago}`;
     el.title = stale
       ? `Data from ${s} — updates seem delayed right now; scores may lag until the pipeline catches up`
-      : `Data from ${s} — refreshes several times an hour — every 3 min on show nights`;
+      : `Data from ${s} — latest published snapshot`;
   }
   setInterval(() => paintUpdated(), 30 * 1000);
 
@@ -5503,9 +5504,7 @@
           if (r.ok) { const m = await r.json(); if (m && m.updated) return { updated: m.updated, raw: true }; }
         } catch (e) { /* raw hiccup — fall through to Pages */ }
       }
-      const r = await fetch("data/meta.json?t=" + Date.now(), { cache: "no-cache" });
-      if (!r.ok) return null;
-      const m = await r.json();
+      const m=await CadPublic("data/meta.json",async()=>{const r=await fetch("data/meta.json?t="+Date.now(),{cache:"no-cache"});return r.ok?r.json():null;});
       return m && m.updated ? { updated: m.updated, raw: false } : null;
     }
     async function check(auto) {
@@ -5514,14 +5513,14 @@
         const m = await freshMeta();
         if (!m) return;
         if (!stamp) { stamp = m.updated; return; }   // first sight: just baseline
-        if (m.updated === stamp) return;              // nothing rebuilt since last look
+        if (m.updated <= stamp) return;              // nothing rebuilt since last look
 
         // the build stamp moved — pull the fresh scores (raw on show days so the
         // board can lead the Pages deploy) and check whether the SCORES actually
         // changed. A rebuild on its own (re-scrape, unrelated commit) isn't news.
         let seed = null;
         if (m.raw) { try { seed = await (await fetch(RAW + "rankings.json?t=" + Date.now(), { cache: "no-store" })).json(); } catch (e) {} }
-        if (!seed) { try { seed = await (await fetch("data/rankings.json?t=" + Date.now(), { cache: "no-cache" })).json(); } catch (e) {} }
+        if (!seed) { try { seed = await CadPublic("data/rankings.json",async()=> (await fetch("data/rankings.json?t="+Date.now(),{cache:"no-cache"})).json()); } catch (e) {} }
         const newSig = signatureOf(seed);
         const changed = !!newSig && scoresSig != null && newSig !== scoresSig;
         if (newSig) scoresSig = newSig;

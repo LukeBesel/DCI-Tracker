@@ -26,7 +26,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}details{border-top:1px sol
 .split i{position:absolute;bottom:5px;height:6px;border-radius:5px}
 .split:after{content:"";position:absolute;bottom:3px;height:10px;background:#123;width:1px;left:50%}
 </style>''').replace('</html>','<script src="rosters.js"></script><script src="matchups.js"></script></html>')
-s=s.replace('<script src="account.js">','<script src="../lib/auth.js"></script><script src="account.js">')
+s=s.replace('<script src="account.js">','<script src="../lib/profile.js"></script><script src="../lib/auth.js"></script><script src="account.js">')
 p.write_text(s)
 p=account/'account.js'
 s=p.read_text().replace('cadence-billing-test','cadence-live').replace('plus_accounts','cadence_members').replace('season_plans','cadence_plans').replace('el("editor").hidden=!active;', 'el("analysis").hidden=el("editor").hidden=!active;').replace('Upgrade to save show nights.','Upgrade for score comparisons and synced show nights.')
@@ -40,7 +40,7 @@ async function checkSales(){
   if(!salesOpen)el("message").textContent="New subscriptions are not open yet. No charge has been made.";
 }
 if(token){
- el("login")''').replace('run(async()=>{await load();if(!el("portal")','run(async()=>{await checkSales();await load();if(!el("portal")')
+ el("login")''').replace('run(async()=>{await load();if(!el("portal")','run(async()=>{const profile=document.createElement("section");el("controls").before(profile);if(!await CadProfile(profile))return;profile.remove();await checkSales();await load();if(!el("portal")')
 p.write_text(s+'\nCadAuth.mount(document.getElementById("send"),true);\n')
 p=out/'index.html'
 p.write_text(p.read_text().replace('<a id="statsBtn"','<a class="joinPlus" href="account/">Plus</a><a id="statsBtn"').replace('<footer class="foot">','<footer class="foot"><a href="account/">Cadence Plus · $4.99/year</a>'))

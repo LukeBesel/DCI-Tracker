@@ -2,7 +2,7 @@
 "use strict";
 const escape=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const $=id=>document.getElementById(id);
-const boa=()=>fetch("boa.json").then(r=>r.json());
+const boa=()=>CadPublic("boa.json",()=>fetch("boa.json").then(r=>r.json()));
 window.boaView=async(app,view,requested,stale)=>{
  const {results:archive,schedule}=await boa();
  if(stale())return;
@@ -128,6 +128,7 @@ window.communityView=async app=>{
   try{
    const user=await api("/auth/v1/user");
    if(!user?.id)throw Error("Sign in again.");
+   if(!await CadProfile(page))return;
   }catch{
    if(page.isConnected){
     page.textContent="Unable to confirm your sign-in. ";
@@ -145,20 +146,21 @@ window.communityView=async app=>{
  <div id="starterList"></div><h3>Private groups</h3><div id="myGroups"></div>
  <details><summary>＋ Create a private group</summary><p>Share the invite code privately. You approve each request.</p>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form></details><details><summary>Join with an invite code</summary>
- <form id="join"><label>Invite code<input required name="code"></label><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><button>Request access</button></form></details></section>
- <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><label>Ensemble type<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label><label>Corps or band<input name="corps" list="names" maxlength="110" required></label>
- <label>Post type<select name="kind" id="kind"><option value="video">Video</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
+ <form id="join"><label>Invite code<input required name="code"></label><button>Request access</button></form></details></section>
+ <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Ensemble type<select id="postType" name="ensemble" required><option value="">Choose type</option>${typeOptions}</select></label><label>Corps or band<input name="corps" list="names" maxlength="110" required></label>
+ <label>Post type<select name="kind" id="kind"><option value="photo">Photo</option><option value="video">Video</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
  <label>Caption or update<textarea name="caption" maxlength="240" required placeholder="What’s happening?" rows="3"></textarea></label>
  <div id="musicField" hidden><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
+ <label id="photoField" hidden>Photo · JPEG, PNG or WebP<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
  <div id="videoField">
- <label>Upload a clip · MP4 or WebM, up to 20 MB<input name="video" type="file" accept="video/mp4,video/webm"></label>
+ <label>Upload a clip · MP4 or WebM · 10 minutes, 50 MB max<input name="video" type="file" accept="video/mp4,video/webm"></label>
  <label>Or share a YouTube link<input name="link" type="url" placeholder="https://youtu.be/…"></label>
  <p>Four uploads per account while storage is available. YouTube videos keep their original visibility. Use a direct upload for private clips.</p></div>
  <label><input type="checkbox" required> I have permission to share this post and any recording or music it contains.</label>
  <button>Publish post</button></form>
  <div class="feedbar sortBar"><select id="room" aria-label="Feed"><option value="">Everyone</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
  <details id="filters"><summary id="filterSummary">Filters</summary><form id="filterVideos"><select id="ensemble" aria-label="Corps or band type"><option value="">All circuits</option><option value="DCI">All DCI</option><option value="WGI">All WGI</option>${typeOptions}</select><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Apply</button><button type="button" id="clearFilters">Reset</button></form>
- <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
+ <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="photo">Photos</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
  </details><div id="activeRoom" hidden></div><section id="feed"></section><button hidden id="more">More posts</button>`;
  let offset=0,version=0,groups=[],audience="",category="all",userId="";
  const msg=text=>{if(page.isConnected){$("notice").textContent=text;if(text)$("notice").scrollIntoView({block:"nearest"});}};
@@ -247,7 +249,7 @@ window.communityView=async app=>{
  }
  $("groupsBtn").onclick=safe(async()=>{if(signed()){directory($("clubs").hidden);if(!$("clubs").hidden)await roster();}});
  $("create").onsubmit=safe(async e=>{await db("tour_groups","POST",{title:e.target.elements.namedItem("title").value.trim()});e.target.reset();await roster();});
- $("join").onsubmit=safe(async e=>{const a=e.target.elements;await db("rpc/request_tour_group","POST",{code:a.code.value.trim(),alias_name:a.nickname.value.trim()});e.target.reset();msg("Request sent. Refresh Groups after approval.");});
+ $("join").onsubmit=safe(async e=>{const a=e.target.elements;await db("rpc/request_tour_group","POST",{code:a.code.value.trim(),alias_name:"Member"});e.target.reset();msg("Request sent. Refresh Groups after approval.");});
 
  const rosterTypes=new Map();
  function options(type){
@@ -262,6 +264,7 @@ window.communityView=async app=>{
  };
  function types(){
   const kind=$("kind").value;
+  $("photoField").hidden=kind!=="photo";
   $("videoField").hidden=kind!=="video";
   $("musicField").hidden=!["pdf","audio"].includes(kind);
   $("postVideo").elements.music.accept=kind==="pdf"?"application/pdf":"audio/mpeg,audio/mp4";
@@ -301,7 +304,7 @@ window.communityView=async app=>{
   alertLabel();
  });
  $("postVideo").onsubmit=safe(async e=>{
-  const {video,music,kind,link,nickname,corps,caption,ensemble}=Object.fromEntries(new FormData(e.target));
+  const {video,music,kind,link,photo,corps,caption,ensemble}=Object.fromEntries(new FormData(e.target));
   if(audience!==$("room").value)throw Error("Reopen the composer to confirm the audience.");
   if(kind==="video"&&!!video.size===!!link)throw Error("Choose one file or one YouTube link.");
   const file=["pdf","audio"].includes(kind);
@@ -312,11 +315,20 @@ window.communityView=async app=>{
    if(u.protocol==="https:"&&["www.youtube.com","youtube.com","m.youtube.com","youtu.be"].includes(u.hostname))
     youtube=u.hostname==="youtu.be"?u.pathname.slice(1):u.pathname.startsWith("/shorts/")?u.pathname.split("/")[2]:u.searchParams.get("v");
    if(!/^[\w-]{11}$/.test(youtube||""))throw Error("Use a YouTube watch, Shorts or youtu.be link.");
-  }else if(kind==="video"&&(video.size>20971520||!["video/mp4","video/webm"].includes(video.type)))throw Error("Choose an MP4 or WebM up to 20 MB.");
-  const [clip]=await db("tour_clips","POST",{nickname:nickname.trim(),corps:corps.trim(),caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
-  if(file||kind==="video"&&!youtube)try{await api("/storage/v1/object/"+(file?"cadence-scores/":"cadence-clips/")+clip.id,"POST",file?music:video);}catch(error){await db("tour_clips?id=eq."+clip.id,"DELETE");throw error;}
+  }else if(kind==="video")await CadMedia.video(video);
+  const picture=kind==="photo"?await CadMedia.photo(photo):null;
+  const [clip]=await db("tour_clips","POST",{corps:corps.trim(),caption:caption.trim(),group_id:audience||null,youtube,kind,ensemble},true);
+  if(picture||file||kind==="video"&&!youtube)try{await api("/storage/v1/object/"+(picture?"cadence-photos/":file?"cadence-scores/":"cadence-clips/")+clip.id,"POST",picture||(file?music:video));}catch(error){await db("tour_clips?id=eq."+clip.id,"DELETE");throw error;}
   e.target.reset();e.target.hidden=true;category="all";$("ensemble").value="";$("team").value="";$("sort").value="new";await feed();
  });
+ async function showPhoto(host,id,alt){
+  const img=document.createElement("img");img.alt=alt;img.className="sharedPhoto";host.append(img);
+  try{
+   const {signedURL}=await api("/storage/v1/object/sign/cadence-photos/"+id,"POST",{expiresIn:120});
+   img.src=base+"/storage/v1"+signedURL;
+  }catch{img.replaceWith("Photo unavailable");}
+ }
+ const deletePhotos=prefixes=>api("/storage/v1/object/cadence-photos","DELETE",{prefixes});
  async function feed(more=false){
   const stamp=++version;
   if(!more){offset=0;$("feed").replaceChildren();$("more").hidden=true;$("postVideo").hidden=true;}
@@ -358,6 +370,7 @@ window.communityView=async app=>{
    }
    if(c.kind==="announcement"){article.classList.add("announcement");viewer.textContent="GROUP OWNER · ANNOUNCEMENT";}
    if(c.kind==="post")viewer.remove();
+   if(c.kind==="photo"){viewer.className="picture";showPhoto(viewer,c.id,c.caption);}
    if(file){
     viewer.className="music";
     button(viewer,c.kind==="pdf"?"Download sheet music":"Play practice audio",async()=>{
@@ -372,7 +385,7 @@ window.communityView=async app=>{
     if(c.youtube){
      const frame=document.createElement("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+c.youtube+"?autoplay=1";frame.title=c.caption;frame.allowFullscreen=true;frame.allow="autoplay; fullscreen";viewer.replaceChildren(frame);
     }else{
-     const signed=await api("/storage/v1/object/sign/cadence-clips/"+c.id,"POST",{expiresIn:120});
+     const signed=await api("/storage/v1/object/sign/cadence-clips/"+c.id,"POST",{expiresIn:900});
      const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=base+"/storage/v1"+signed.signedURL;viewer.replaceChildren(video);await video.play();
     }
    });
@@ -389,16 +402,29 @@ window.communityView=async app=>{
      area.replaceChildren();
      for(const r of rows.reverse()){
       const reply=document.createElement("p");reply.innerHTML="<strong>"+escape(r.nickname)+"</strong> "+escape(r.body);area.append(reply);
-      if(c.can_delete||userId===r.author)button(reply,"Remove",async()=>{await db("tour_comments?id=eq."+r.id,"DELETE");await replies();});
+      if(r.photo)showPhoto(reply,r.id,"Photo from "+r.nickname);
+      if(c.can_delete||userId===r.author)button(reply,"Remove",async()=>{if(r.photo)await deletePhotos([r.id]);await db("tour_comments?id=eq."+r.id,"DELETE");await replies();});
      }
-     const form=document.createElement("form");form.innerHTML='<input aria-label="Display name" required name="name" minlength="2" maxlength="32" placeholder="Display name"><input name="body" aria-label="Reply" required maxlength="240" placeholder="Reply to everyone in this feed"><button>Reply</button>';
-     form.onsubmit=safe(async()=>{const v=new FormData(form);await db("tour_comments","POST",{clip_id:c.id,nickname:v.get("name"),body:v.get("body")});await replies();});
+     const form=document.createElement("form");
+     form.innerHTML='<input name="body" aria-label="Reply" maxlength="240" placeholder="Write a reply…"><label>Attach a photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><button>Reply</button>';
+     form.onsubmit=safe(async()=>{
+      const body=form.elements.body.value.trim(),file=form.elements.photo.files[0];
+      if(!body&&!file)throw Error("Write a reply or choose a photo.");
+      const photo=file?await CadMedia.photo(file):null;
+      const [row]=await db("tour_comments","POST",{clip_id:c.id,body,photo:!!photo},true);
+      if(photo)try{await api("/storage/v1/object/cadence-photos/"+row.id,"POST",photo);}
+      catch(err){await db("tour_comments?id=eq."+row.id,"DELETE");throw err;}
+      await replies();
+     });
      area.append(form);
     }
     await replies();
    });
    button(actions,"Report",async()=>{if(signed()&&confirm("Flag this post for review and hide it?")){await db("tour_reports","POST",{clip_id:c.id});article.remove();}});
    if(c.can_delete)button(actions,"Delete",async()=>{if(!confirm("Delete this post?"))return;
+    const photos=(await db("tour_comments?clip_id=eq."+c.id+"&photo=eq.true&select=id")).map(r=>r.id);
+    if(c.kind==="photo")photos.push(c.id);
+    if(photos.length)await deletePhotos(photos);
     if(file||c.kind==="video"&&!c.youtube)await api("/storage/v1/object/"+(file?"cadence-scores":"cadence-clips"),"DELETE",{prefixes:[c.id]});
     await db("tour_clips?id=eq."+c.id,"DELETE");article.remove();
    });
@@ -418,8 +444,8 @@ window.communityView=async app=>{
  if(token)await safe(roster)();
  const [bands,dc,wgi]=await Promise.all([
   boa().catch(()=>({results:[]})),
-  fetch("data/rankings.json").then(r=>r.json()).catch(()=>({standings:{}})),
-  fetch("data/wgi/rankings.json").then(r=>r.json()).catch(()=>({standings:{}}))
+  CadPublic("data/rankings.json",()=>fetch("data/rankings.json").then(r=>r.json())).catch(()=>({standings:{}})),
+  CadPublic("data/wgi/rankings.json",()=>fetch("data/wgi/rankings.json").then(r=>r.json())).catch(()=>({standings:{}}))
  ]);
  if(!page.isConnected)return;
  function add(name,type){

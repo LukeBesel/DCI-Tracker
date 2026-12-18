@@ -36,6 +36,7 @@ const {createHash}=require("node:crypto");
       }
       handled=true;return ok({access_token:"mock",user:{id:"member"}});
     }
+    if(path.endsWith("/display_profile"))return ok({name:"Tester"});
     if(path.endsWith("/user"))return ok({id:"member"});
     if(path.endsWith("/member_stream")){
       assert.equal(req.postDataJSON().ensemble_type,"");
@@ -74,7 +75,7 @@ const {createHash}=require("node:crypto");
       if(!url.hostname.endsWith(".supabase.co"))return r.abort();
       if(req.method()==="OPTIONS")return r.fulfill({status:204});
       if(req.headers().authorization!=="Bearer mock")return r.fulfill({status:401,json:{}});
-      return r.fulfill({json:url.pathname.endsWith("/user")?
+      return r.fulfill({json:url.pathname.endsWith("/display_profile")?{name:"Tester"}:url.pathname.endsWith("/user")?
         {id:"member",email:"member@example.invalid",email_confirmed_at:"2026-12-01"}:[]});
     });
     await p.goto(origin+path+fragment);

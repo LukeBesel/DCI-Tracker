@@ -19,7 +19,8 @@ let cities,names,data=[],current=[],start=0,timer,version=0,demo,speed=2;
 let chosen=new Set(),draft=new Set(),performers=[],sample=false;
 const included=row=>!chosen.size||chosen.has(row.name);
 const palette=name=>[...name].reduce((v,c)=>(v*31+c.codePointAt(0))%360,7);
-const read=async url=>{
+const read=async url=>window.CadPublic?CadPublic(url.replace(/^\.\.\//,""),()=>readLocal(url)):readLocal(url);
+const readLocal=async url=>{
   const r=await fetch(url);
   if(!r.ok) throw Error("Unavailable");
   return r.json();

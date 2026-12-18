@@ -1,0 +1,22 @@
+dialog.cadPicker{--paper:var(--surface-1,#fff);--ink:var(--text-primary,#162943);--line:var(--border,#e2e8ef);--sub:var(--text-secondary,#53657a);background:var(--paper);color:var(--ink);font:16px/1.3 system-ui,sans-serif;position:fixed;inset:0;margin:auto;padding:0;width:min(435px,94vw);border:none;border-radius:22px;box-shadow:0 24px 80px #07182d55;overflow:hidden;max-height:88dvh}
+.cadPicker[open]{display:flex;flex-direction:column}
+.cadPicker::backdrop{background:#07183285;backdrop-filter:blur(4px)}
+.cadPicker header{position:static;display:flex;align-items:center;justify-content:space-between;width:auto;transform:none;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--paper);color:inherit}
+.cadPicker header strong{display:block;font-size:20px;letter-spacing:-.6px}
+.cadPicker header small,.cadPicker h3{font:750 11px/1.4 system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--sub)}
+.cadPicker header small{border-left:4px solid #f3b62a;padding-left:7px}
+.cadPicker button{border:0;background:none;color:inherit;cursor:pointer;font:600 15px/1.25 system-ui;text-align:left;box-shadow:none}
+.cadPicker header button{font-size:23px;border-radius:50%;width:38px;height:38px;background:var(--surface-2,#edf2f8);text-align:center;padding:0}
+.cadPicker input{margin:10px 14px 0;border:1px solid var(--line);padding:10px;border-radius:11px;background:inherit;color:inherit;font:inherit}
+.cadPicker .choices{overflow:auto;overscroll-behavior:contain;padding:8px 10px 14px}
+.cadPicker h3{margin:10px 10px 4px}
+.cadPicker .choices button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;min-height:44px;border-radius:12px;white-space:normal;overflow-wrap:anywhere}
+.cadPicker .choices button[aria-pressed=true]{background:#133c5d;color:white}
+.cadPicker .choices button[aria-pressed=true]:after{content:"✓";background:#ffcd58;color:#152c41;border-radius:50%;font-size:14px;text-align:center;line-height:22px;width:22px;flex:none}
+.cadPicker button:disabled{opacity:.45}
+.cadPicker button:focus-visible,.cadPicker button:enabled:hover{outline:2px solid #dda310;outline-offset:-2px}
+@media(max-width:580px){
+ dialog.cadPicker{width:100%;max-width:100%;margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .cadPicker[open]:before{content:"";width:36px;height:4px;flex:none;border-radius:8px;margin:8px auto 0;background:var(--line)}
+ .cadPicker header{padding-top:7px}
+}

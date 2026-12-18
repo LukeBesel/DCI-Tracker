@@ -23,6 +23,7 @@ const assert=require("node:assert/strict");
  await p.route("https://ggnjvgvtzmqqmzljpydp.supabase.co/**",route=>{
    const req=route.request(),path=new URL(req.url()).pathname;
    let json=[];
+   if(path.endsWith("/display_profile"))json={name:"Instructor"};
    if(path.endsWith("/user"))json={id:"owner"};
    if(path.endsWith("/tour_groups"))json=[{id:"group",title:"Brass",owner_id:"owner",invite:"sample"}];
    if(path.endsWith("/join_starter"))joined=req.postDataJSON().room;
@@ -74,7 +75,7 @@ const assert=require("node:assert/strict");
  await p.selectOption("#room","group");await p.waitForSelector("#feed .empty");
  await p.click("#postBtn");await p.selectOption("#kind","pdf");assert.ok(await p.isVisible("#musicField"));
  await p.selectOption("#kind","announcement");await p.selectOption("#postType","DCI World Class");
- for(const [name,v] of Object.entries({nickname:"Instructor",corps:"Brass",caption:"Rehearsal at noon"}))await p.fill("#postVideo [name="+name+"]",v);
+ for(const [name,v] of Object.entries({corps:"Brass",caption:"Rehearsal at noon"}))await p.fill("#postVideo [name="+name+"]",v);
  await p.check("#postVideo [type=checkbox]");await p.click("#postVideo button");
  await p.waitForSelector(".announcement");assert.equal(post.group_id,"group");
  await p.getByText("Replies · 0").click();await p.waitForSelector(".replies form");

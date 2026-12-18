@@ -1,10 +1,11 @@
 // Supabase Edge Function for the separate Cadence Accounts project.
 // Sandbox only. Never send Stripe or service credentials to the browser.
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
-import Stripe from "npm:stripe@18.5.0";
+import Stripe from "npm:stripe@23.4.0";
 
 const env = (name: string) => Deno.env.get(name) ?? "";
 const origin = env("APP_ORIGIN");
+const tester=env("CADENCE_TEST_EMAIL").trim().toLowerCase();
 const key = env("STRIPE_TEST_SECRET");
 const priceId = env("STRIPE_TEST_PRICE");
 const headers = {
@@ -19,7 +20,9 @@ Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null,{status:204,headers});
   if (req.method !== "POST") return reply({error:"POST only"},405);
   if (!key.startsWith("sk_test_") || !priceId.startsWith("price_") ||
-      !origin.startsWith("https://") || !env("STRIPE_TEST_WEBHOOK")) {
+      !tester || !env("STRIPE_TEST_PORTAL").startsWith("bpc_") ||
+      !(origin==="http://127.0.0.1:8787" || /^https:\/\/[a-z0-9.-]+$/.test(origin)) ||
+      origin==="https://cadencescores.com" || !env("STRIPE_TEST_WEBHOOK").startsWith("whsec_")) {
     return reply({error:"Billing is disabled"},503);
   }
   const stripe = new Stripe(key, {httpClient: Stripe.createFetchHttpClient()});
@@ -68,7 +71,16 @@ Deno.serve(async req => {
     if(!token) return reply({error:"Sign in required"},401);
     const {data:{user},error}=await db.auth.getUser(token);
     if(error||!user?.email_confirmed_at) return reply({error:"Verified account required"},401);
+    if(user.email?.toLowerCase()!==tester)return reply({error:"Tester access required"},403);
     const {action}=await req.json();
+    // Only webhook state or an explicit refresh can change this test entitlement.
+    if(action==="sample"){
+      const {data:member,error}=await accounts().select("user_id").eq("user_id",user.id)
+        .eq("status","active").gt("expires_at",new Date().toISOString()).maybeSingle();
+      if(error)throw error;
+      if(!member)return reply({error:"Locked · sandbox Plus required"},403);
+      return reply({synthetic:true,show:"Example Invitational",scores:["Music 27.1","Visual 25.4","Effect 35.0"]});
+    }
     if(!["checkout","portal","refresh"].includes(action))return reply({error:"Unknown action"},400);
     const {data:account,error:lookup}=await accounts().select("customer_id").eq("user_id",user.id).maybeSingle();
     if(lookup)throw lookup;
@@ -84,7 +96,7 @@ Deno.serve(async req => {
       if(error)return reply({error:"Account setup pending. Retry."},409);
     }
     if(action==="portal"){
-      const portal=await stripe.billingPortal.sessions.create({customer,configuration:env("STRIPE_TEST_PORTAL")||undefined,return_url:back});
+      const portal=await stripe.billingPortal.sessions.create({customer,configuration:env("STRIPE_TEST_PORTAL"),return_url:back});
       return reply({url:portal.url});
     }
     const sub=await refresh(customer);

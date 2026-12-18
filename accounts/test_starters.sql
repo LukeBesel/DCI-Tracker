@@ -2,6 +2,7 @@ begin;
 insert into auth.users(id) values('abdc0000-0000-4000-8000-000000000001');
 set local role authenticated;
 set local request.jwt.claim.sub='abdc0000-0000-4000-8000-000000000001';
+select public.display_profile('FixtureOwner');
 do $$
 declare g uuid; room_id uuid:='ca000000-0000-4000-8000-000000000001';
 begin

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 process.env.STRIPE_TEST_SECRET="sk_test_mock";
 process.env.SUPABASE_ACCESS_TOKEN="mock";
-process.env.APP_ORIGIN="https://sandbox.example";
+process.env.APP_ORIGIN="http://127.0.0.1:8787";
+process.env.CADENCE_TEST_EMAIL="test@example.invalid";
 const project="ggnjvgvtzmqqmzljpydp";
 let count=0;
 global.fetch=async (url,options)=>{
@@ -10,7 +11,7 @@ global.fetch=async (url,options)=>{
  if(path.endsWith(project))return Response.json({id:project,name:"Cadence Accounts"});
  if(path.endsWith("/secrets")){
   const secrets=JSON.parse(options.body);
-  assert.equal(secrets.length,5);
+  assert.equal(secrets.length,6);
   assert.ok(secrets.some(s=>s.name==="STRIPE_TEST_WEBHOOK"&&s.value==="whsec_mock"));
   return new Response(null,{status:204});
  }

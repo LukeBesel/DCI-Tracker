@@ -2,12 +2,14 @@ begin;
 insert into auth.users(id) values ('aaa10000-0000-4000-8000-000000000001'),('aaa10000-0000-4000-8000-000000000002');
 set local role authenticated;
 set local request.jwt.claim.sub='aaa10000-0000-4000-8000-000000000001';
+select public.display_profile('FixtureOwner');
 do $$
 declare g uuid;code uuid;v uuid;
 begin
  insert into public.tour_groups(title) values ('QA group') returning id,invite into g,code;
  insert into public.tour_clips(nickname,corps,caption,group_id,youtube) values('tester','Test','private',g,'aaaaaaaaaaa') returning id into v;
  perform set_config('request.jwt.claim.sub','aaa10000-0000-4000-8000-000000000002',true);
+ perform public.display_profile('FixtureGuest');
  perform public.request_tour_group(code,'requester');
  update public.tour_members set approved=true where group_id=g;
  if found or exists(select from public.tour_feed(g)) or exists(select from public.tour_clips where id=v) then raise exception 'pending access';end if;

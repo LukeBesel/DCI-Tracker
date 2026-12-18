@@ -2,10 +2,11 @@
 // No external packages. Keep all credentials out of output and command args.
 import {createHash} from "node:crypto";
 const {STRIPE_TEST_SECRET:key,SUPABASE_ACCESS_TOKEN:token,APP_ORIGIN:origin}=process.env;
+const tester=process.env.CADENCE_TEST_EMAIL?.trim().toLowerCase();
 const project="ggnjvgvtzmqqmzljpydp";
 const url="https://"+project+".supabase.co/functions/v1/cadence-billing-test/webhook";
 const events=["checkout.session.completed","customer.subscription.created","customer.subscription.updated","customer.subscription.deleted","invoice.paid","invoice.payment_failed"];
-if(!key?.startsWith("sk_test_")||!token||!origin?.startsWith("https://")||new URL(origin).origin!==origin||new URL(origin).hostname.endsWith(".github.io")){
+if(!key?.startsWith("sk_test_")||!token||!tester?.includes("@")||origin==="https://cadencescores.com"||!(origin==="http://127.0.0.1:8787"||origin?.startsWith("https://"))||new URL(origin).origin!==origin||new URL(origin).hostname.endsWith(".github.io")){
  throw Error("Supply a sandbox key, Supabase access token and exact HTTPS account origin on a commercial host.");
 }
 const admin="https://api.supabase.com/v1/projects/"+project;
@@ -37,7 +38,7 @@ const portal=configs.data.find(c=>c.active&&c.metadata?.cadence===project)||awai
 if(portal.livemode!==false||!portal.features.subscription_cancel.enabled||portal.features.subscription_cancel.mode!=="at_period_end")throw Error("Verify test portal cancellation settings");
 const hooks=await stripe("webhook_endpoints?limit=100");
 const existing=hooks.data.find(h=>h.url===url);
-const secrets={STRIPE_TEST_SECRET:key,STRIPE_TEST_PRICE:price.id,APP_ORIGIN:origin,STRIPE_TEST_PORTAL:portal.id};
+const secrets={CADENCE_TEST_EMAIL:tester,STRIPE_TEST_SECRET:key,STRIPE_TEST_PRICE:price.id,APP_ORIGIN:origin,STRIPE_TEST_PORTAL:portal.id};
 if(existing){
  if(existing.status!=="enabled"||!events.every(e=>existing.enabled_events.includes(e)))throw Error("Check the existing Stripe test destination");
  const names=await call(admin+"/secrets",{headers:{authorization}});
