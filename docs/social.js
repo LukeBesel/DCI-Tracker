@@ -154,9 +154,11 @@ window.communityView=async app=>{
  $("groupsBtn").onclick=safe(async()=>{if(signed()){$("clubs").hidden=!$("clubs").hidden;$("postVideo").hidden=true;if(!$("clubs").hidden)await roster();}});
  $("create").onsubmit=safe(async e=>{await db("tour_groups","POST",{title:e.target.elements.namedItem("title").value.trim()});e.target.reset();await roster();});
  $("join").onsubmit=safe(async e=>{const a=e.target.elements;await db("rpc/request_tour_group","POST",{code:a.code.value.trim(),alias_name:a.nickname.value.trim()});e.target.reset();msg("Request sent. Refresh Groups after approval.");});
+ const mode=new URLSearchParams(location.hash.split("?")[1]).get("mode")||"dci";
+ let featured=mode==="boa"||mode.startsWith("wgi")?[]:["Bluecoats","Boston Crusaders","Blue Devils","Carolina Crown","Phantom Regiment","Santa Clara Vanguard","Blue Stars","The Cavaliers","Mandarins","Troopers","Colts"];
  function circles(){
   $("circles").replaceChildren();
-  for(const n of [...new Set([...following,"Bluecoats","Boston Crusaders","Blue Devils","Carolina Crown","Phantom Regiment","Santa Clara Vanguard","Blue Stars","The Cavaliers","Mandarins","Troopers","Colts"])].slice(0,32)){
+  for(const n of [...new Set([...following,...featured])].slice(0,32)){
    const chip=document.createElement("button");chip.innerHTML=mark(n)+"<span>"+escape(n)+"</span>";chip.title=n;
    chip.classList.toggle("picked",$("team").value===n);
    chip.onclick=safe(async()=>{$("team").value=$("team").value===n?"":n;$("sort").value="new";await feed();});
@@ -292,7 +294,21 @@ window.communityView=async app=>{
  poll();
  await safe(()=>feed())();
  if(token)await safe(roster)();
- const [bands,dc]=await Promise.all([boa(),fetch("data/corps_index.json").then(r=>r.json())]);
- if(page.isConnected)$("names").innerHTML=[...new Set([...dc.filter(r=>r.last>=2025).map(r=>r.name),...bands.results.flatMap(e=>e.classes[0].results.map(r=>r.corps))])].sort().map(n=>'<option value="'+escape(n)+'"></option>').join("");
+ const [bands,dc,wgi]=await Promise.all([
+  boa().catch(()=>({results:[]})),
+  fetch("data/corps_index.json").then(r=>r.json()).catch(()=>[]),
+  fetch("data/wgi/rankings.json").then(r=>r.json()).catch(()=>({standings:{}}))
+ ]);
+ if(!page.isConnected)return;
+ const finalists=bands.results.flatMap(e=>e.classes[0].results.map(r=>r.corps));
+ const winter=Object.entries(wgi.standings).flatMap(([division,classes])=>
+  Object.entries(classes).flatMap(([group,{rows}])=>rows.map(r=>({...r,division,group}))));
+ if(mode==="boa")featured=finalists.slice(0,14);
+ if(mode.startsWith("wgi"))featured=winter.filter(r=>mode==="wgi"||mode==="wgi:"+r.division)
+  .sort((a,b)=>Number(b.group.includes("World"))-Number(a.group.includes("World"))||a.rank-b.rank)
+  .slice(0,18).map(r=>r.corps);
+ circles();
+ const names=new Set([...dc.filter(r=>r.last>=2025).map(r=>r.name),...finalists,...winter.map(r=>r.corps)]);
+ $("names").innerHTML=[...names].sort().map(n=>'<option value="'+escape(n)+'"></option>').join("");
 };
 })();
