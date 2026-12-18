@@ -1316,3 +1316,41 @@ h1.page .corpslogo { vertical-align: -6px; margin-right: 11px; }
 .social .watch video,.social .watch iframe{width:100%;height:100%;max-height:70vh;border:0}
 .social #myGroups button{margin:5px 4px}
 @media(max-width:700px){#nav a{font-size:clamp(8px,2.4vw,11px)}#nav a[data-route=community],#nav a[data-route=rankings]{flex:1.3}}
+/* Community feed */
+#nav a.unread{position:relative}
+#nav a.unread:after{content:"";position:absolute;right:6px;top:2px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#eb573c}
+.stream{max-width:670px}
+.stream .socialHero{background:radial-gradient(ellipse at 94% 0%,#326b96,transparent 55%),linear-gradient(110deg,#0a2743,#134d51);padding:22px 20px 13px}
+.stream .socialHero h1{font-weight:850;margin:7px 0}
+.stream .socialHero p{margin:0 0 16px;color:#d7e5ef}
+.stream .socialHero small{display:none}
+.stream .socialHero .actions button{padding:9px 12px;font-size:14px;border-radius:20px;min-height:38px;border:0}
+.stream #circles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:6px 0 14px;scroll-snap-type:x proximity}
+.stream #circles button{flex:none;background:transparent;border:none;color:inherit;display:grid;justify-items:center;gap:6px;font-size:12px;padding:3px;scroll-snap-align:start}
+.stream #circles button span{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stream .face{display:grid;place-items:center;background:#fff;color:#143553;font-style:normal;font-weight:750;position:relative;width:46px;height:46px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #85b8b2;overflow:hidden;flex-shrink:0}
+.stream #circles .face{width:60px;height:60px;box-shadow:0 0 0 3px #74b1a6}
+.stream #circles .picked .face{box-shadow:0 0 0 3px #f49a20}
+.stream .face img{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;padding:3px;background:white}
+.stream .postHead{display:flex;gap:12px;align-items:center;margin:0 0 15px}
+.stream .postHead small{display:block;font-size:13px;font-weight:500;opacity:.8}
+.stream .postHead button{margin-left:auto;flex-shrink:0}
+.stream .clip{border-radius:19px;overflow:hidden;padding:18px 14px 8px}
+.stream .clip>p{white-space:pre-wrap;font-size:17px;line-height:1.5}
+.stream .clip .watch{margin:0 -14px;border-radius:0}
+.stream .clip .actions button,.stream .postHead button,.stream .replies p button{color:inherit;border:0;background:#749bac1a;min-height:34px;padding:7px 12px;font-size:14px}
+.stream .replies p button{font-size:12px;margin-left:10px}
+.stream .clip .actions button:first-child{font-size:18px;color:#bf4255}
+.stream .clip .actions button:last-child{margin-left:auto}
+.stream .announcement .watch{margin:0;background:#e2f5ed;color:#0b674e;font-size:12px;font-weight:800;letter-spacing:.08em;padding:12px;aspect-ratio:auto}
+.stream .announcement{border-top:4px solid #09866c}
+.stream .music{border-radius:15px;padding:24px;background:#173954;display:grid;place-items:center}
+.stream audio{max-width:100%;width:100%}
+.stream #categories{overflow:auto;scrollbar-width:none}
+.stream #categories button{background:#749bac1a;color:inherit;border:0;flex:none;border-radius:20px;min-height:36px;font-size:14px}
+.stream #categories .selected{background:#0c675d;color:white}
+.stream textarea{display:block;box-sizing:border-box;background:transparent;width:100%;color:inherit;font:inherit;border-radius:12px;padding:12px;border:1px solid #8499a780}
+.stream .empty{background:linear-gradient(125deg,#c0e0de33,#bccde944);text-align:center;padding:25px 18px}
+.stream .empty h2{margin:0 0 10px}
+.stream #updates button{margin:5px}
+@media(max-width:480px){.stream .socialHero .actions{gap:5px}.stream .socialHero .actions button{font-size:13px;padding:8px 10px}.stream .clip .actions button{padding:6px 9px}}

@@ -48,33 +48,68 @@ async function api(path,method="GET",body,representation){
   if(r.status===401&&token){sessionStorage.removeItem("cad-session");throw Error("Session expired. Reload to sign in.");}
   if(r.status===429)throw Error("Email limit reached. Please wait before requesting another code.");
   if(path.includes("/auth/"))throw Error("Sign-in unavailable. Check your code or request a new one.");
-  if(path.includes("/storage/"))throw Error("Video unavailable or upload limit reached. Try a smaller file or a YouTube link.");
+  if(path.includes("/storage/"))throw Error("File unavailable or upload limit reached. Check file size and group access.");
   throw Error("Could not complete this action. Check your access or try again.");
  }
  const text=await r.text();return text?JSON.parse(text):null;
 }
 const db=(path,...args)=>api("/rest/v1/"+path,...args);
+const following=new Set(JSON.parse(localStorage.getItem("cad-community-follow")||"[]"));
+const mark=n=>{
+ const url=window.CadMarks.url(n,"DCI");
+ return '<i class="face">'+escape(window.CadMarks.code(n,"DCI"))+(url?'<img src="'+escape(url)+'" alt="" onerror="this.remove()">':'')+'</i>';
+};
+let inbox=[],seenAlerts=new Set();
+async function checkInbox(){
+ const token=sessionStorage.getItem("cad-session");
+ if(!token)return;
+ const updates=await db("rpc/tour_inbox","POST",{});
+ if(token!==sessionStorage.getItem("cad-session"))return;
+ inbox=updates.filter(r=>r.posted!==(sessionStorage.getItem("seen-"+r.group_id)||""));
+ const tab=document.querySelector('#nav [data-route="community"]');
+ if(tab)tab.classList.toggle("unread",!!inbox.length);
+ if($("inboxCount"))$("inboxCount").textContent=inbox.length?"Alerts · "+inbox.length:"Alerts";
+ for(const r of inbox){
+  const key=r.group_id+r.posted;
+  if(seenAlerts.has(key))continue;
+  seenAlerts.add(key);
+  if(localStorage.getItem("cad-group-alerts")==="yes"&&window.Notification?.permission==="granted"){
+   const opts={body:"A group you belong to posted an announcement.",tag:r.group_id};
+   const registration=await navigator.serviceWorker?.getRegistration();
+   if(registration)await registration.showNotification("Cadence · Group update",opts);
+   else new Notification("Cadence · Group update",opts);
+  }
+ }
+}
+const poll=()=>checkInbox().catch(()=>{});
+poll();setInterval(poll,60000);window.addEventListener("focus",poll);
 window.communityView=async app=>{
  const token=sessionStorage.getItem("cad-session");
- const page=document.createElement("div");page.className="social";app.replaceChildren(page);
- page.innerHTML=`<div class="socialHero"><small>CADENCE / COMMUNITY</small><h1>From the stands</h1>
- <p>Watch the season through fans’ eyes.</p><div class="actions"><button id="postBtn">＋ Post video</button><button id="groupsBtn">Groups</button><button id="authBtn">${token?"Sign out":"Sign in"}</button></div></div>
+ const page=document.createElement("div");page.className="social stream";app.replaceChildren(page);
+ page.innerHTML=`<div class="socialHero"><small>CADENCE / COMMUNITY</small><h1>Community</h1>
+ <p>Clips, show nights and updates from your groups.</p><div class="actions"><button id="postBtn">＋ Post</button><button id="groupsBtn">Groups</button><button id="inboxCount">Alerts</button><button id="authBtn">${token?"Sign out":"Sign in"}</button></div></div>
+ <div id="circles" aria-label="Quick performer filters"></div>
  <div role="status" id="notice"></div>
+ <section class="card" id="inbox" hidden><h2>Group alerts</h2><p>New announcements appear here while Cadence is open.</p><div id="updates"></div><button id="notify">Enable device alerts</button></section>
  <form id="signin" class="card" hidden><h2>Sign in to participate</h2><label>Email<input id="mail" type="email" autocomplete="email" required></label><label id="verify" hidden>Email code<input id="otp" autocomplete="one-time-code" inputmode="numeric"></label><button>Send email code</button></form>
  <section class="card" id="clubs" hidden><h2>Private groups</h2><p>Share the code privately. Owners approve each request. Only approved members can see group posts.</p><div id="myGroups"></div>
  <form id="create"><label>New group<input required maxlength="60" minlength="2" name="title" placeholder="Group name"></label><button>Create group</button></form>
  <form id="join"><label>Invite code<input required name="code"></label><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><button>Request access</button></form></section>
  <form class="card" id="postVideo" hidden><h2 id="audience"></h2><label>Display name<input name="nickname" required minlength="2" maxlength="32"></label><label>Corps or band<input name="corps" list="names" maxlength="110" required></label>
- <label>Caption<input name="caption" maxlength="240" required placeholder="What made this moment special?"></label>
+ <label>Post type<select name="kind" id="kind"><option value="video">Video</option><option value="post">Text update</option><option value="announcement">Owner announcement</option><option value="pdf">Sheet music · PDF</option><option value="audio">Practice audio · MP3 / M4A</option></select></label>
+ <label>Caption or update<textarea name="caption" maxlength="240" required placeholder="What’s happening?" rows="3"></textarea></label>
+ <div id="musicField" hidden><label>Group file · up to 10 MB<input type="file" name="music"></label><p>Six files per account while space is available. Members can download copies. Share only music you have permission to distribute.</p></div>
+ <div id="videoField">
  <label>Upload a clip · MP4 or WebM, up to 20 MB<input name="video" type="file" accept="video/mp4,video/webm"></label>
  <label>Or share a YouTube link<input name="link" type="url" placeholder="https://youtu.be/…"></label>
- <p>Four uploads per account while storage is available. YouTube videos keep their original visibility. Use a direct upload for private clips.</p>
- <label><input type="checkbox" required> I have permission to share this recording, including the music and people shown.</label>
- <button>Publish video</button></form>
- <div class="feedbar"><select id="room" aria-label="Feed"><option value="">Public feed</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option></select></div>
+ <p>Four uploads per account while storage is available. YouTube videos keep their original visibility. Use a direct upload for private clips.</p></div>
+ <label><input type="checkbox" required> I have permission to share this post and any recording or music it contains.</label>
+ <button>Publish post</button></form>
+ <div class="feedbar"><select id="room" aria-label="Feed"><option value="">Public feed</option></select><select id="sort" aria-label="Sort"><option value="new">Recent</option><option value="hot">Popular · 30 days</option><option value="following">Following</option></select></div>
  <form class="feedbar" id="filterVideos"><input id="team" type="search" list="names" placeholder="All corps and bands" aria-label="Filter by corps or band"><datalist id="names"></datalist><button>Filter</button></form>
- <section id="feed"></section><button hidden id="more">More videos</button>`;
- let offset=0,version=0,groups=[],audience="";
+ <div class="feedbar" id="categories"><button data-kind="all" class="selected">All</button><button data-kind="video">Videos</button><button data-kind="post">Updates</button><button data-kind="announcement" hidden>Notices</button><button data-kind="music" hidden>Music</button></div>
+ <section id="feed"></section><button hidden id="more">More posts</button>`;
+ let offset=0,version=0,groups=[],audience="",category="all",userId="";
  const msg=text=>{if(page.isConnected){$("notice").textContent=text;if(text)$("notice").scrollIntoView({block:"nearest"});}};
  const safe=fn=>async e=>{e?.preventDefault();const target=e?.currentTarget;if(target?.dataset.busy)return;
   if(target)target.dataset.busy="1";
@@ -97,13 +132,13 @@ window.communityView=async app=>{
   const user=await api("/auth/v1/user");
   const requests=await db("tour_members?select=group_id,user_id,nickname,approved");
   if(!page.isConnected)return;
-  groups=gs;const prev=$("room").value;
+  userId=user.id;groups=gs;const prev=$("room").value;
   $("room").replaceChildren(new Option("Public feed",""));$("myGroups").replaceChildren();
   for(const g of groups){
    $("room").add(new Option(g.title,g.id));
    const area=document.createElement("article");$("myGroups").append(area);
    area.innerHTML="<h3>"+escape(g.title)+"</h3>";
-   button(area,"View group",async()=>{$("room").value=g.id;$("clubs").hidden=true;await feed();});
+   button(area,"View group",async()=>{$("room").value=g.id;$("clubs").hidden=true;category="all";$("team").value="";await feed();});
    if(g.owner_id===user.id){
     const code=document.createElement("p");code.textContent="Invite · "+g.invite;area.append(code);
     for(const m of requests.filter(m=>m.group_id===g.id)){
@@ -119,35 +154,99 @@ window.communityView=async app=>{
  $("groupsBtn").onclick=safe(async()=>{if(signed()){$("clubs").hidden=!$("clubs").hidden;$("postVideo").hidden=true;if(!$("clubs").hidden)await roster();}});
  $("create").onsubmit=safe(async e=>{await db("tour_groups","POST",{title:e.target.elements.namedItem("title").value.trim()});e.target.reset();await roster();});
  $("join").onsubmit=safe(async e=>{const a=e.target.elements;await db("rpc/request_tour_group","POST",{code:a.code.value.trim(),alias_name:a.nickname.value.trim()});e.target.reset();msg("Request sent. Refresh Groups after approval.");});
- $("postBtn").onclick=()=>{if(!signed())return;$("clubs").hidden=true;audience=$("room").value;$("audience").textContent="Post to "+$("room").selectedOptions[0].textContent;$("postVideo").hidden=!$("postVideo").hidden;};
+ function circles(){
+  $("circles").replaceChildren();
+  for(const n of [...new Set([...following,"Bluecoats","Boston Crusaders","Blue Devils","Carolina Crown","Phantom Regiment","Santa Clara Vanguard","Blue Stars","The Cavaliers","Mandarins","Troopers","Colts"])].slice(0,32)){
+   const chip=document.createElement("button");chip.innerHTML=mark(n)+"<span>"+escape(n)+"</span>";chip.title=n;
+   chip.classList.toggle("picked",$("team").value===n);
+   chip.onclick=safe(async()=>{$("team").value=$("team").value===n?"":n;$("sort").value="new";await feed();});
+   $("circles").append(chip);
+  }
+ }
+ function types(){
+  const kind=$("kind").value;
+  $("videoField").hidden=kind!=="video";
+  $("musicField").hidden=!["pdf","audio"].includes(kind);
+  $("postVideo").elements.music.accept=kind==="pdf"?"application/pdf":"audio/mpeg,audio/mp4";
+ }
+ $("kind").onchange=types;
+ $("postBtn").onclick=()=>{
+  if(!signed())return;
+  $("clubs").hidden=$("inbox").hidden=true;audience=$("room").value;
+  $("audience").textContent="Post to "+$("room").selectedOptions[0].textContent;
+  for(const o of $("kind").options)o.disabled=(["pdf","audio","announcement"].includes(o.value)&&!audience)||(o.value==="announcement"&&!groups.some(g=>g.id===audience&&g.owner_id===userId));
+  $("kind").value="video";types();$("postVideo").hidden=!$("postVideo").hidden;
+ };
+ $("inboxCount").onclick=safe(async()=>{
+  if(!signed())return;
+  $("inbox").hidden=!$("inbox").hidden;
+  if($("inbox").hidden)return;
+  await checkInbox();await roster();
+  $("updates").textContent=inbox.length?"":"You’re caught up.";
+  for(const r of inbox)button($("updates"),r.title+" · "+new Date(r.posted).toLocaleDateString(),async()=>{
+   $("room").value=r.group_id;$("team").value="";category="announcement";$("sort").value="new";
+   $("inbox").hidden=true;
+   await feed();sessionStorage.setItem("seen-"+r.group_id,r.posted);await checkInbox();
+  });
+ });
+ const alertLabel=()=>{$("notify").textContent=localStorage.getItem("cad-group-alerts")==="yes"?"Turn off device alerts":"Enable device alerts";};
+ alertLabel();
+ $("notify").onclick=safe(async()=>{
+  if(localStorage.getItem("cad-group-alerts")==="yes")localStorage.removeItem("cad-group-alerts");
+  else if(window.Notification&&await Notification.requestPermission()==="granted")localStorage.setItem("cad-group-alerts","yes");
+  else msg("Device alerts are unavailable. Your in-app inbox still works.");
+  alertLabel();
+ });
  $("postVideo").onsubmit=safe(async e=>{
-  const {video,link,nickname,corps,caption}=Object.fromEntries(new FormData(e.target));
+  const {video,music,kind,link,nickname,corps,caption}=Object.fromEntries(new FormData(e.target));
   if(audience!==$("room").value)throw Error("Reopen the composer to confirm the audience.");
-  if(!!video.size===!!link)throw Error("Choose one file or one YouTube link.");
+  if(kind==="video"&&!!video.size===!!link)throw Error("Choose one file or one YouTube link.");
+  const file=["pdf","audio"].includes(kind);
+  if(file&&(!audience||!music.size||music.size>10485760||!(kind==="pdf"?["application/pdf"]:["audio/mpeg","audio/mp4"]).includes(music.type)))throw Error("Use a matching PDF or audio file up to 10 MB in a private group.");
   let youtube=null;
-  if(link){
+  if(kind==="video"&&link){
    const u=new URL(link);
    if(u.protocol==="https:"&&["www.youtube.com","youtube.com","m.youtube.com","youtu.be"].includes(u.hostname))
     youtube=u.hostname==="youtu.be"?u.pathname.slice(1):u.pathname.startsWith("/shorts/")?u.pathname.split("/")[2]:u.searchParams.get("v");
    if(!/^[\w-]{11}$/.test(youtube||""))throw Error("Use a YouTube watch, Shorts or youtu.be link.");
-  }else if(video.size>20971520||!["video/mp4","video/webm"].includes(video.type))throw Error("Choose an MP4 or WebM up to 20 MB.");
-  const [clip]=await db("tour_clips","POST",{nickname:nickname.trim(),corps:corps.trim(),caption:caption.trim(),group_id:audience||null,youtube},true);
-  if(!youtube)try{await api("/storage/v1/object/cadence-clips/"+clip.id,"POST",video);}catch(error){await db("tour_clips?id=eq."+clip.id,"DELETE");throw error;}
-  e.target.reset();e.target.hidden=true;$("team").value="";$("sort").value="new";await feed();
+  }else if(kind==="video"&&(video.size>20971520||!["video/mp4","video/webm"].includes(video.type)))throw Error("Choose an MP4 or WebM up to 20 MB.");
+  const [clip]=await db("tour_clips","POST",{nickname:nickname.trim(),corps:corps.trim(),caption:caption.trim(),group_id:audience||null,youtube,kind},true);
+  if(file||kind==="video"&&!youtube)try{await api("/storage/v1/object/"+(file?"cadence-scores/":"cadence-clips/")+clip.id,"POST",file?music:video);}catch(error){await db("tour_clips?id=eq."+clip.id,"DELETE");throw error;}
+  e.target.reset();e.target.hidden=true;category="all";$("team").value="";$("sort").value="new";await feed();
  });
  async function feed(more=false){
   const stamp=++version;
   if(!more){offset=0;$("feed").replaceChildren();$("more").hidden=true;$("postVideo").hidden=true;}
-  const clips=await db("rpc/tour_feed","POST",{room:$("room").value||null,team:$("team").value.trim(),popular:$("sort").value==="hot",skip_rows:offset});
+  const room=$("room").value||null;
+  if(!room&&["announcement","music"].includes(category))category="all";
+  for(const chip of $("categories").children){chip.hidden=!room&&["music","announcement"].includes(chip.dataset.kind);chip.classList.toggle("selected",chip.dataset.kind===category);}
+  circles();$("team").oninput();
+  const clips=await db("rpc/tour_stream","POST",{room,team:$("team").value.trim(),ordering:$("sort").value,skip_rows:offset,follows:[...following],category});
   if(!page.isConnected||stamp!==version)return;
-  if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No videos here yet</h2><p>Share a performance you recorded, or try another filter.</p></div>';
+  if(!offset&&!clips.length)$("feed").innerHTML='<div class="card empty"><h2>No posts here yet</h2><p>Start a conversation or post a clip you recorded. Follow your favorite performers to build your feed.</p></div>';
   offset+=clips.length;$("more").hidden=clips.length<12;
   for(const c of clips){
    const article=document.createElement("article");article.className="card clip";
-   article.innerHTML='<small>'+escape(c.nickname)+' · '+new Date(c.posted).toLocaleDateString()+'</small><h2>'+escape(c.corps)+'</h2><div class="watch"></div><p>'+escape(c.caption)+'</p><div class="actions"></div>';
-   const viewer=article.querySelector(".watch"),actions=article.querySelector(".actions");
+   const file=["pdf","audio"].includes(c.kind);
+   article.innerHTML='<div class="postHead">'+mark(c.corps)+'<div><strong>'+escape(c.corps)+'</strong><small>'+escape(c.nickname)+' · '+new Date(c.posted).toLocaleDateString()+'</small></div></div><div class="watch"></div><p>'+escape(c.caption)+'</p><div class="actions"></div><div class="replies" hidden></div>';
+   const head=article.querySelector(".postHead"),viewer=article.querySelector(".watch"),actions=article.querySelector(".actions");
+   button(head,following.has(c.corps)?"Following":"+ Follow",async e=>{
+    if(following.has(c.corps))following.delete(c.corps);else following.add(c.corps);
+    localStorage.setItem("cad-community-follow",JSON.stringify([...following]));await feed();
+   });
+   if(c.kind==="announcement"){article.classList.add("announcement");viewer.textContent="GROUP OWNER · ANNOUNCEMENT";}
+   if(c.kind==="post")viewer.remove();
+   if(file){
+    viewer.className="music";
+    button(viewer,c.kind==="pdf"?"Download sheet music":"Play practice audio",async()=>{
+     const result=await api("/storage/v1/object/sign/cadence-scores/"+c.id,"POST",{expiresIn:120});
+     const url=base+"/storage/v1"+result.signedURL;
+     if(c.kind==="pdf"){const a=document.createElement("a");a.target="_blank";a.rel="noopener";a.href=url+"&download=score.pdf";a.click();}
+     else{const player=document.createElement("audio");player.controls=true;player.src=url;viewer.replaceChildren(player);await player.play();}
+    });
+   }
    if(c.youtube)viewer.style.backgroundImage='linear-gradient(#0002,#0006),url(https://i.ytimg.com/vi/'+c.youtube+'/hqdefault.jpg)';
-   button(viewer,"▶ Play video",async()=>{
+   if(c.kind==="video")button(viewer,"▶ Play video",async()=>{
     if(c.youtube){
      const frame=document.createElement("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+c.youtube+"?autoplay=1";frame.title=c.caption;frame.allowFullscreen=true;frame.allow="autoplay; fullscreen";viewer.replaceChildren(frame);
     }else{
@@ -160,17 +259,37 @@ window.communityView=async app=>{
     if(c.liked)await db("tour_likes?clip_id=eq."+c.id,"DELETE");else await db("tour_likes","POST",{clip_id:c.id});
     c.likes+=c.liked?-1:1;c.liked=!c.liked;b.textContent=(c.liked?"♥ ":"♡ ")+c.likes;
    });
-   button(actions,"Filter performer",async()=>{$("team").value=c.corps;await feed();});
-   button(actions,"Report",async()=>{if(signed()&&confirm("Flag this video for review and hide it?")){await db("tour_reports","POST",{clip_id:c.id});article.remove();}});
+   button(actions,"Replies · "+c.comments,async()=>{
+    if(!signed())return;
+    const area=article.querySelector(".replies");area.hidden=!area.hidden;if(area.hidden)return;
+    async function replies(){
+     const rows=await db("tour_comments?clip_id=eq."+c.id+"&order=created_at.desc&limit=40");
+     area.replaceChildren();
+     for(const r of rows.reverse()){
+      const reply=document.createElement("p");reply.innerHTML="<strong>"+escape(r.nickname)+"</strong> "+escape(r.body);area.append(reply);
+      if(c.can_delete||userId===r.author)button(reply,"Remove",async()=>{await db("tour_comments?id=eq."+r.id,"DELETE");await replies();});
+     }
+     const form=document.createElement("form");form.innerHTML='<input aria-label="Display name" required name="name" minlength="2" maxlength="32" placeholder="Display name"><input name="body" aria-label="Reply" required maxlength="240" placeholder="Reply to everyone in this feed"><button>Reply</button>';
+     form.onsubmit=safe(async()=>{const v=new FormData(form);await db("tour_comments","POST",{clip_id:c.id,nickname:v.get("name"),body:v.get("body")});await replies();});
+     area.append(form);
+    }
+    await replies();
+   });
+   button(actions,"Report",async()=>{if(signed()&&confirm("Flag this post for review and hide it?")){await db("tour_reports","POST",{clip_id:c.id});article.remove();}});
    if(c.can_delete)button(actions,"Delete",async()=>{if(!confirm("Delete this post?"))return;
-    if(!c.youtube)await api("/storage/v1/object/cadence-clips","DELETE",{prefixes:[c.id]});
+    if(file||c.kind==="video"&&!c.youtube)await api("/storage/v1/object/"+(file?"cadence-scores":"cadence-clips"),"DELETE",{prefixes:[c.id]});
     await db("tour_clips?id=eq."+c.id,"DELETE");article.remove();
    });
    $("feed").append(article);
   }
  }
+ for(const chip of $("categories").children)chip.onclick=safe(async()=>{category=chip.dataset.kind;await feed();});
  $("filterVideos").onsubmit=safe(()=>feed());$("room").onchange=$("sort").onchange=safe(()=>feed());$("more").onclick=safe(()=>feed(true));
  $("team").onsearch=safe(()=>feed());
+ $("filterVideos").insertAdjacentHTML("afterend",'<button id="followTeam" hidden></button>');
+ $("followTeam").onclick=safe(async()=>{const name=$("team").value.trim();if(!name)return;if(following.has(name))following.delete(name);else following.add(name);localStorage.setItem("cad-community-follow",JSON.stringify([...following]));await feed();});
+ $("team").oninput=()=>{$("followTeam").hidden=!$("team").value.trim();$("followTeam").textContent=following.has($("team").value.trim())?"Unfollow":"+ Follow performer";};
+ poll();
  await safe(()=>feed())();
  if(token)await safe(roster)();
  const [bands,dc]=await Promise.all([boa(),fetch("data/corps_index.json").then(r=>r.json())]);
