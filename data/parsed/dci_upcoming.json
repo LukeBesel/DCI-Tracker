@@ -6835,6 +6835,11 @@
   "url": "https://www.dci.org/events/2027-drums-across-the-smokies/",
   "name": "Drums Across the Smokies",
   "location": "Sevierville, TN",
+  "venue": "Lon C Burchfield Stadium at Sevier County HS 1200 E. Dolly Parton Pkwy. Sevierville, TN 37862",
+  "coordinates": [
+   35.867398,
+   -83.527957
+  ],
   "date_display": "July 9, 2027",
   "date": "2027-07-09",
   "lineup": [
@@ -6845,12 +6850,7 @@
    "Spartans",
    "Spirit of Atlanta"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Lon C Burchfield Stadium at Sevier County HS 1200 E. Dolly Parton Pkwy. Sevierville, TN 37862",
-  "coordinates": [
-   35.867398,
-   -83.527957
-  ]
+  "_seen": "2026-12-19"
  },
  {
   "url": "https://www.dci.org/events/2027-northwest-youth-music-games-portland/",
