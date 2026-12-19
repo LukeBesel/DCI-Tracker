@@ -6894,6 +6894,11 @@
   "url": "https://www.dci.org/events/2027-drum-corps-grand-prix/",
   "name": "Drum Corps Grand Prix",
   "location": "Clifton, NJ",
+  "venue": "Clifton School Stadium 350 Piaget Ave Clifton, NJ 07001",
+  "coordinates": [
+   40.8820359804,
+   -74.1512604514
+  ],
   "date_display": "July 10, 2027",
   "date": "2027-07-10",
   "lineup": [
@@ -6905,12 +6910,7 @@
    "Reading Buccaneers",
    "Sunrisers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Clifton School Stadium 350 Piaget Ave Clifton, NJ 07001",
-  "coordinates": [
-   40.8820359804,
-   -74.1512604514
-  ]
+  "_seen": "2026-12-19"
  },
  {
   "url": "https://www.dci.org/events/2027-drum-corps-at-the-rose-bowl/",
