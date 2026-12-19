@@ -7081,6 +7081,53 @@
   "_seen": "2026-12-19"
  },
  {
+  "url": "https://www.dci.org/events/2027-dci-broken-arrow/",
+  "name": "DCI Broken Arrow",
+  "location": "Broken Arrow, OK",
+  "venue": "Broken Arrow Memorial Stadium 1901 E. Albany Broken Arrow, OK 74012",
+  "coordinates": [
+   36.074376,
+   -95.762703
+  ],
+  "date_display": "July 20, 2027",
+  "date": "2027-07-20",
+  "lineup": [
+   "Blue Devils",
+   "Blue Stars",
+   "Bluecoats",
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "The Cavaliers",
+   "Troopers",
+   "Zephyrus"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-hutchinson/",
+  "name": "DCI Hutchinson",
+  "location": "Hutchinson, KS",
+  "venue": "Gowans Stadium 1300 N Plum St Hutchinson, KS 67501",
+  "coordinates": [
+   38.0655477,
+   -97.9198031
+  ],
+  "date_display": "July 20, 2027",
+  "date": "2027-07-20",
+  "lineup": [
+   "Crossmen",
+   "Les Stentors",
+   "Madison Scouts",
+   "Music City",
+   "Sky Ryders",
+   "Spartans",
+   "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
   "url": "https://www.dci.org/events/2027-dci-austin/",
   "name": "DCI Austin",
   "location": "Austin, TX",
@@ -7102,6 +7149,50 @@
    "Sky Ryders",
    "Spartans",
    "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-denton/",
+  "name": "DCI Denton",
+  "location": "Denton, TX",
+  "venue": "DATCU Stadium 1251 S Bonnie Brae St Denton, TX 76207",
+  "coordinates": [
+   33.203899,
+   -97.159245
+  ],
+  "date_display": "July 22, 2027",
+  "date": "2027-07-22",
+  "lineup": [
+   "Bluecoats",
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Crossmen",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "Troopers",
+   "Zephyrus"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-houston/",
+  "name": "DCI Houston",
+  "location": "Houston, TX",
+  "date_display": "July 23, 2027",
+  "date": "2027-07-23",
+  "lineup": [
+   "Blue Devils",
+   "Blue Knights",
+   "Blue Stars",
+   "Bluecoats",
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Crossmen",
+   "Music City",
+   "The Academy",
+   "The Cavaliers"
   ],
   "_seen": "2026-12-19"
  },
@@ -7167,6 +7258,32 @@
   ]
  },
  {
+  "url": "https://www.dci.org/events/2027-dci-dallas/",
+  "name": "DCI Dallas",
+  "location": "Bedford, TX",
+  "venue": "Pennington Field at HEB ISD 1501 Central Dr Bedford, TX 76022",
+  "coordinates": [
+   32.8326243725,
+   -97.1362662756
+  ],
+  "date_display": "July 25, 2027",
+  "date": "2027-07-25",
+  "lineup": [
+   "Arsenal",
+   "Colts",
+   "Gold",
+   "Guardians",
+   "Madison Scouts",
+   "Mandarins",
+   "Seattle Cascades",
+   "Sky Ryders",
+   "Spartans",
+   "The Academy",
+   "Zephyrus"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
   "url": "https://www.dci.org/events/2027-dci-st-louis/",
   "name": "DCI St. Louis",
   "location": "St. Louis, MO",
@@ -7228,6 +7345,23 @@
    "Memphis Blues",
    "Spartans",
    "Troopers"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-corning/",
+  "name": "DCI Corning",
+  "location": "Corning, NY",
+  "venue": "Corning Memorial Stadium 201 Cantigney St Corning, NY",
+  "coordinates": [
+   42.1467266201,
+   -77.0500989372
+  ],
+  "date_display": "July 30, 2027",
+  "date": "2027-07-30",
+  "lineup": [
+   "Raiders",
+   "White Sabers"
   ],
   "_seen": "2026-12-19"
  },
@@ -7322,6 +7456,53 @@
   "_seen": "2026-12-17"
  },
  {
+  "url": "https://www.dci.org/events/2027-dci-huntington/",
+  "name": "DCI Huntington",
+  "location": "Huntington, WV",
+  "venue": "Joan C. Edwards Stadium 2001 3rd Ave Huntington, WV 25703",
+  "coordinates": [
+   38.4249477368,
+   -82.4209440764
+  ],
+  "date_display": "August 4, 2027",
+  "date": "2027-08-04",
+  "lineup": [
+   "Columbians",
+   "Crossmen",
+   "Les Stentors",
+   "Madison Scouts",
+   "Memphis Blues",
+   "Music City",
+   "Phantom Regiment",
+   "River City Rhythm",
+   "The Battalion",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-east-coast-showcase/",
+  "name": "DCI East Coast Showcase",
+  "location": "Lawrence, MA",
+  "venue": "Veterans Memorial Stadium 240 Osgood St. Lawrence, MA 01843",
+  "coordinates": [
+   42.68953,
+   -71.146518
+  ],
+  "date_display": "August 5, 2027",
+  "date": "2027-08-05",
+  "lineup": [
+   "7th Regiment",
+   "Boston Crusaders",
+   "Mandarins",
+   "Pacific Crest",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "Spartans"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
   "url": "https://www.dci.org/events/2027-the-marion-open/",
   "name": "The Marion Open",
   "location": "Marion, OH",
@@ -7343,6 +7524,63 @@
    40.5795970458,
    -83.1208014115
   ]
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-eastern-classic-2/",
+  "name": "DCI Eastern Classic",
+  "location": "Allentown, PA",
+  "venue": "J. Birney Crum Stadium 2027 Linden St Allentown, PA 18105",
+  "coordinates": [
+   40.596192,
+   -75.50164
+  ],
+  "date_display": "August 6, 2027",
+  "date": "2027-08-06",
+  "lineup": [
+   "Blue Devils",
+   "Blue Knights",
+   "Blue Stars",
+   "Bluecoats",
+   "Bushwackers",
+   "Gold",
+   "Hawthorne Caballeros",
+   "Music City",
+   "Reading Buccaneers",
+   "Spirit of Atlanta",
+   "The Academy",
+   "Troopers"
+  ],
+  "bag_policy": "⛔ Stadium Security and Bag Policy The J. Birney Crum Stadium will enforce security policies including the use of metal detectors and prohibited items. There is no bag policy for this event. All gabs are subject to search by event staff and security. For security and efficiency, all attendees are encouraged to keep bags small and items to a minimum.",
+  "_seen": "2026-12-19"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-dci-eastern-classic/",
+  "name": "DCI Eastern Classic",
+  "location": "Allentown, PA",
+  "venue": "J. Birney Crum Stadium 2027 Linden St Allentown, PA 18105",
+  "coordinates": [
+   40.596192,
+   -75.50164
+  ],
+  "date_display": "August 7, 2027",
+  "date": "2027-08-07",
+  "lineup": [
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Colts",
+   "Crossmen",
+   "Madison Scouts",
+   "Mandarins",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "Seattle Cascades",
+   "Spartans",
+   "The Battalion",
+   "The Cavaliers"
+  ],
+  "bag_policy": "⛔ Stadium Security and Bag Policy The J. Birney Crum Stadium will enforce security policies including the use of metal detectors and prohibited items. There is no bag policy for this event. All gabs are subject to search by event staff and security. For security and efficiency, all attendees are encouraged to keep bags small and items to a minimum.",
+  "_seen": "2026-12-19"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-williamsport/",
