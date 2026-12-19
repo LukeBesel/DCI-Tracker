@@ -7213,6 +7213,11 @@
   "url": "https://www.dci.org/events/2027-dci-birmingham/",
   "name": "DCI Birmingham",
   "location": "Birmingham, AL",
+  "venue": "Jaguar Stadium at Spain Park High School 4700 Jaguar Dr Birmingham, AL 35242",
+  "coordinates": [
+   33.3928489,
+   -86.7314066
+  ],
   "date_display": "July 30, 2027",
   "date": "2027-07-30",
   "lineup": [
@@ -7224,12 +7229,7 @@
    "Spartans",
    "Troopers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Jaguar Stadium at Spain Park High School 4700 Jaguar Dr Birmingham, AL 35242",
-  "coordinates": [
-   33.3928489,
-   -86.7314066
-  ]
+  "_seen": "2026-12-19"
  },
  {
   "url": "https://www.dci.org/events/2027-drums-on-parade/",
