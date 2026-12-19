@@ -24,11 +24,17 @@ const assert=require("node:assert/strict");
   for(const route of ["wgi/captions","breakdown","judges","wgi/breakdown","wgi/judges","captions"]){
     await p.goto(base+"/index.html#/"+route);
     await p.waitForSelector(".plusGate");
-    await p.waitForSelector(".plusGate .publicRecaps tbody tr");
+    await p.waitForSelector(".plusGate .publicRecaps .recapSource");
+    assert.equal(await p.locator(".subtabs a.on").innerText(),route.endsWith("judges")?"Judges":route.endsWith("breakdown")?"Breakdown":"Sheets");
+    if(route.endsWith("judges")){
+      assert.equal(await p.locator("#app table,#showCmpBody").count(),0);
+      assert.equal(privateFiles,0);
+      continue;
+    }
     assert.equal(await p.locator("#app table").count(),1);
     assert.deepEqual(await p.locator("#app table th").allTextContents(),
-      ["#",route.startsWith("wgi/")?"Unit":"Corps","Overall","Back"]);
-    assert.equal(await p.locator("#app tbody tr:not(:has(td:nth-child(4))),#app tbody td:nth-child(5),#showCmpBody,.subtabs").count(),0);
+      ["#",route.startsWith("wgi/")?"Unit":"Corps","Overall",route.endsWith("breakdown")?"Change":"Back"]);
+    assert.equal(await p.locator("#app tbody tr:not(:has(td:nth-child(4))),#app tbody td:nth-child(5),#showCmpBody").count(),0);
     assert.equal(privateFiles,0);
   }
   assert.equal(denied,6);

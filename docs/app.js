@@ -5318,19 +5318,27 @@
     const wgi = location.hash.startsWith("#/wgi/");
     const prefix = wgi ? "wgi/" : "";
     const q = new URLSearchParams(location.hash.split("?")[1]);
-    const division = wgi ? q.get("d") : null;
+    const division = wgi ? (q.get("d") || "Color Guard") : null;
+    const tab = location.hash.split("?")[0].split("/").pop();
+    const nav = wgi ? wgiCapNav(prefix+tab,division) : dataSubNav(tab);
+    const title = {captions:wgi?"Sheets":"Caption Scores",breakdown:"Breakdown",judges:"Judges"}[tab];
+    const noun = wgi ? "Unit" : "Corps";
     const meta = await data(prefix+"meta.json");
     if (!host.isConnected) return;
     const years = meta.seasons.filter(s=>s.events && (!division || s.divisions?.includes(division)))
       .map(s=>s.year).filter(y=>Number.isInteger(y) && (wgi || y>=2013)).sort((a,b)=>b-a);
     host.classList.add("guestScores");
-    host.innerHTML = '<div class="guestHeading"><h2>Caption Scores</h2>'+
-      '<select aria-label="Recap season">'+years.map(y=>'<option>'+y+'</option>').join("")+'</select></div>'+
-      '<div class="card"><h2>Show Recap</h2><div class="recapPick">'+
-      '<input type="search" placeholder="Find a show or ensemble" aria-label="Find a show or ensemble">'+
-      '<select aria-label="Show" hidden></select><select aria-label="Class" hidden></select></div>'+
-      '<div class="guestList publicRecaps" aria-live="polite"></div></div>';
-    const [year,show,cls]=host.querySelectorAll("select"), search=host.querySelector("input"),list=host.querySelector(".guestList");
+    host.innerHTML = nav+`<div class="guestHeading"><h1 class="page">${wgi?"WGI "+esc(division)+" ":""}${title}</h1>
+      <select class="ctrl" aria-label="Recap season">${years.map(y=>'<option>'+y+'</option>').join("")}</select></div>
+      <div class="card"><h2>${tab==="captions"?"Show Recap":tab==="judges"?"Official judge sheets":"Overall score breakdown"}</h2>
+      <div class="recapPick">
+        <select aria-label="Show" hidden></select><select aria-label="Class" hidden></select>
+        <input type="search" placeholder="Search" aria-label="Find a show or ensemble">
+        <select aria-label="${noun}" hidden></select>
+      </div><div class="guestList publicRecaps" aria-live="polite"></div></div>`;
+    const [year,show,cls,performer]=host.querySelectorAll("select"), search=host.querySelector("input"),list=host.querySelector(".guestList");
+    let initialShow=q.get("e"),initialClass=q.get("c"),chosen=q.get("performer")||"";
+    search.value=q.get("find")||"";
     const requested = +(q.get("y")||q.get("year"));
     if(years.includes(requested))year.value=requested;
     let shows=[],matches=[];
@@ -5339,12 +5347,47 @@
       const {event,link,groups}=selected, group=groups[cls.selectedIndex];
       const rows=(group?.results||[]).filter(r=>Number.isFinite(r.score)).sort((a,b)=>b.score-a.score);
       const source=link.hostname==="recaps.competitionsuite.com"?"CompetitionSuite":link.hostname.endsWith("wgi.org")?"WGI":"DCI";
+      const options=rows.map(r=>r.corps);
+      performer.replaceChildren(new Option(wgi?"All units":"All corps",""),...options.map(n=>new Option(n)));
+      performer.value=options.includes(chosen)?chosen:"";
+      performer.hidden=tab==="judges"||!options.length;
+      const state=new URLSearchParams({y:year.value,e:show.value});
+      if(division)state.set("d",division);
+      if(group?.class)state.set("c",group.class);
+      if(search.value)state.set("find",search.value);
+      if(performer.value)state.set("performer",performer.value);
+      for(const a of host.querySelectorAll(".subtabs a"))a.hash=a.hash.split("?")[0]+"?"+state;
       list.innerHTML=`<h3>${esc(event.name)}</h3><small>${esc([event.date_display||event.date,event.location,group?.class].filter(Boolean).join(" · "))}</small>
-       <a class="recapSource" target="_blank" rel="noopener noreferrer" href="${esc(link.href)}">View caption sheet · ${source} <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-       ${rows.length?`<table class="t"><thead><tr><th>#</th><th>${wgi?"Unit":"Corps"}</th><th class="num">Overall</th><th class="num">Back</th></tr></thead>
-       <tbody>${rows.map(r=>`<tr><td>${esc(String(r.place??"–"))}</td><td>${!wgi&&corpsHasLogo(r.corps)?corpsLogo(r.corps,24):""}${esc(r.corps)}</td>
-       <td class="num score">${score3(r.score)}</td><td class="num">${r.score===rows[0].score?"—":score3(rows[0].score-r.score)}</td></tr>`).join("")}</tbody></table>`:""}`;
+       <a class="recapSource" target="_blank" rel="noopener noreferrer" href="${esc(link.href)}">${tab==="judges"?"Open judge sheet":"View caption sheet"} · ${source} <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>`;
+      if(tab==="judges"){
+        const related=matches.filter(s=>s!==selected&&s.groups.some(g=>g.class===group?.class));
+        if(related.length)list.innerHTML+='<h3>More sheets in this class</h3>'+related.map(s=>
+          `<a href="${esc(s.link.href)}" target="_blank" rel="noopener noreferrer">${esc(s.event.name)} ↗<small>${esc(s.event.date_display||s.event.date)}</small></a>`).join("");
+        return;
+      }
+      const breakdown=tab==="breakdown";
+      const visible=rows.filter(r=>!performer.value||performer.value===r.corps);
+      if(!visible.length)return;
+      const previous=new Map();
+      if(breakdown){
+        for(const s of shows){
+          if(!s.event.date||s.event.date>=event.date)continue;
+          for(const g of s.groups)if(g.class===group?.class)for(const r of g.results||[]){
+            if(Number.isFinite(r.score)&&!previous.has(r.corps))previous.set(r.corps,{score:r.score,date:s.event.date});
+          }
+        }
+      }
+      list.innerHTML+=`<table class="t"><thead><tr><th>#</th><th>${noun}</th><th class="num">Overall</th><th class="num">${breakdown?"Change":"Back"}</th></tr></thead>
+       <tbody>${visible.map(r=>{
+         const prev=previous.get(r.corps);
+         const delta=prev?Math.round((r.score-prev.score)*1000)/1000:null;
+         const change=prev?(delta>0?"+":"")+score3(delta):"—";
+         const back=r.score===rows[0].score?"—":score3(rows[0].score-r.score);
+         return `<tr><td>${esc(String(r.place??"–"))}</td><td>${!wgi&&corpsHasLogo(r.corps)?corpsLogo(r.corps,24):""}${esc(r.corps)}${prev?"<small>vs "+esc(fmtDate(prev.date))+" · "+score3(prev.score)+"</small>":""}</td>
+         <td class="num score">${score3(r.score)}</td><td class="num">${breakdown?change:back}</td></tr>`;
+       }).join("")}</tbody></table>${breakdown?"<small>Compared with the previous available recap date in this class.</small>":""}`;
     }
+    performer.onchange=()=>{chosen=performer.value;sheet();};
     function selectShow(){
       const groups=matches[show.selectedIndex]?.groups||[];
       cls.replaceChildren(...groups.map(g=>new Option(g.class)));
@@ -5352,20 +5395,25 @@
       const term=search.value.trim().toLowerCase();
       const idx=groups.findIndex(g=>g.results?.some(r=>r.corps.toLowerCase().includes(term)));
       if(idx>=0)cls.selectedIndex=idx;
+      if(initialClass&&groups.some(g=>g.class===initialClass))cls.value=initialClass;
+      initialClass=null;
       sheet();
     }
     show.onchange=selectShow;cls.onchange=sheet;
     function draw(){
       const term=search.value.trim().toLowerCase();
       matches=shows.filter(s=>s.key.includes(term));
-      show.replaceChildren(...matches.map(({event})=>new Option((event.date?fmtDate(event.date)+" · ":"")+event.name)));
+      show.replaceChildren(...matches.map(({event})=>new Option((event.date?fmtDate(event.date)+" · ":"")+event.name,event.date+"|"+event.name)));
+      if(initialShow&&[...show.options].some(o=>o.value===initialShow))show.value=initialShow;
+      initialShow=null;
+      performer.hidden=true;
       show.hidden=!matches.length;
       if(!matches.length){cls.hidden=true;list.textContent=term?"No matching recaps.":"No published recap links for this season.";return;}
       selectShow();
     }
     async function load(){
       const y=year.value;
-      shows=[];matches=[];show.hidden=cls.hidden=true;list.textContent="Finding recaps…";search.disabled=true;
+      shows=[];matches=[];show.hidden=cls.hidden=performer.hidden=true;list.textContent="Finding recaps…";search.disabled=true;
       if(!y){draw();return;}
       try{
         const events=await data(prefix+"seasons/"+y+".json");
@@ -5379,6 +5427,7 @@
           const names=groups.flatMap(g=>(g.results||[]).map(r=>r.corps));
           shows.push({event,link,groups,key:[event.name,event.location,...names].join(" ").toLowerCase()});
         }
+        shows.sort((a,b)=>(b.event.date||"").localeCompare(a.event.date||""));
         search.disabled=false;draw();
       }catch{if(year.value===y)list.textContent="Couldn’t load this season. Try another year or reload.";}
     }

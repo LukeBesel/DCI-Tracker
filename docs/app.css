@@ -1980,3 +1980,16 @@ body:has(.postShell[open]){overflow:hidden}
 .publicRecaps tbody tr:first-child{background:rgba(239,175,35,.14);font-weight:bold}
 @media(max-width:390px){.publicRecaps .t :is(th,td){font-size:13px;padding:10px 2px}.publicRecaps .corpslogo{display:none}}
 @media(min-width:980px){.stream:has(.guestScores),.guestPreview.guestScores{max-width:1000px}.guestScores .recapPick{grid-template-columns:1fr 1.6fr auto}.guestScores .recapPick select{max-width:460px}}
+.guestScores .guestHeading h1.page{margin:0;font-size:clamp(20px,4vw,30px)}
+.guestScores .recapPick{grid-template-columns:minmax(0,1fr) auto}
+.guestScores .recapPick select[aria-label=Show],.guestScores .recapPick select[aria-label=Class]{grid-column:1/-1;max-width:100%}
+.guestScores .recapPick input{height:44px}
+.guestScores .recapPick select:last-child{max-width:34vw;width:auto}
+.guestScores .recapPick input:has(+[hidden]){grid-column:1/-1}
+.guestScores .subtabs{min-width:0;overflow-x:auto}
+@media(max-width:420px){.guestScores .subtabs a{padding-inline:7px;font-size:13px}}
+@media(min-width:780px){
+ .guestScores .recapPick{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ .guestScores .recapPick select[aria-label=Show]:has(+select:not([hidden])),.guestScores .recapPick select[aria-label=Class]{grid-column:auto}
+ .guestScores .recapPick select:last-child{max-width:100%;width:100%}
+}
