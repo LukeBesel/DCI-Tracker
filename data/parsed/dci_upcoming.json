@@ -6913,6 +6913,33 @@
   ]
  },
  {
+  "url": "https://www.dci.org/events/2027-drum-corps-at-the-rose-bowl/",
+  "name": "Drum Corps at the Rose Bowl",
+  "location": "Pasadena, CA",
+  "venue": "Rose Bowl Stadium 1001 Rose Bowl Drive Pasadena, CA 91103",
+  "coordinates": [
+   34.161344,
+   -118.167594
+  ],
+  "date_display": "July 10, 2027",
+  "date": "2027-07-10",
+  "lineup": [
+   "Blue Devils",
+   "Blue Devils B",
+   "Blue Devils C",
+   "Gold",
+   "Golden Empire",
+   "Impulse",
+   "Mandarins",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "The Academy",
+   "Vanguard Cadets"
+  ],
+  "_seen": "2026-12-19"
+ },
+ {
   "url": "https://www.dci.org/events/2027-northwest-youth-music-games-seattle/",
   "name": "Northwest Youth Music Games Seattle",
   "location": "Seattle, WA",
@@ -6937,6 +6964,11 @@
   "url": "https://www.dci.org/events/2027-drums-across-america/",
   "name": "Drums Across America",
   "location": "Douglasville, GA",
+  "venue": "Cougar Stadium at Alexander High School 6500 Alexander Pkwy Douglasville, GA 30135",
+  "coordinates": [
+   33.684924,
+   -84.790054
+  ],
   "date_display": "July 11, 2027",
   "date": "2027-07-11",
   "lineup": [
@@ -6948,17 +6980,38 @@
    "Spartans",
    "Spirit of Atlanta"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Cougar Stadium at Alexander High School 6500 Alexander Pkwy Douglasville, GA 30135",
+  "_seen": "2026-12-19"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-drums-across-the-desert/",
+  "name": "Drums Across the Desert",
+  "location": "Mesa, AZ",
+  "venue": "John D. Riggs Stadium at Mesa Community College 1833 West Southern Ave. Mesa, AZ 85202",
   "coordinates": [
-   33.684924,
-   -84.790054
-  ]
+   33.391118,
+   -111.866804
+  ],
+  "date_display": "July 12, 2027",
+  "date": "2027-07-12",
+  "lineup": [
+   "Arsenal",
+   "Blue Devils",
+   "Gold",
+   "Mandarins",
+   "Phantom Regiment",
+   "The Academy"
+  ],
+  "_seen": "2026-12-19"
  },
  {
   "url": "https://www.dci.org/events/2027-drums-across-nebraska/",
   "name": "Drums Across Nebraska",
   "location": "Omaha, NE",
+  "venue": "Burke Stadium 12200 Burke St Omaha, NE 68154",
+  "coordinates": [
+   41.2607967513,
+   -96.1067559696
+  ],
   "date_display": "July 14, 2027",
   "date": "2027-07-14",
   "lineup": [
@@ -6971,12 +7024,7 @@
    "River City Rhythm",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Burke Stadium 12200 Burke St Omaha, NE 68154",
-  "coordinates": [
-   41.2607967513,
-   -96.1067559696
-  ]
+  "_seen": "2026-12-19"
  },
  {
   "url": "https://www.dci.org/events/2027-celebration-in-brass/",
@@ -7875,6 +7923,11 @@
   "url": "https://www.dci.org/events/2027-dci-world-championship-prelims/",
   "name": "DCI World Championship Prelims",
   "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
   "date_display": "August 12, 2027",
   "date": "2027-08-12",
   "lineup": [
@@ -7912,12 +7965,7 @@
    "The Cavaliers",
    "Troopers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
-  "coordinates": [
-   39.7600608,
-   -86.1638013
-  ]
+  "_seen": "2026-12-19"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-all-age-class-world-championship-prelims/",
@@ -7949,6 +7997,20 @@
   "_seen": "2026-12-19"
  },
  {
+  "url": "https://www.dci.org/events/2027-dci-world-championship-semifinals/",
+  "name": "DCI World Championship Semifinals",
+  "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7600608,
+   -86.1638013
+  ],
+  "date_display": "August 13, 2027",
+  "date": "2027-08-13",
+  "lineup": [],
+  "_seen": "2026-12-19"
+ },
+ {
   "url": "https://www.dci.org/events/2027-dci-all-age-class-world-championship-finals/",
   "name": "DCI All-Age Class World Championship Finals",
   "location": "Indianapolis, IN",
@@ -7966,14 +8028,14 @@
   "url": "https://www.dci.org/events/2027-dci-world-championship-finals/",
   "name": "DCI World Championship Finals",
   "location": "Indianapolis, IN",
-  "date_display": "August 14, 2027",
-  "date": "2027-08-14",
-  "lineup": [],
-  "_seen": "2026-12-17",
   "venue": "Lucas Oil Stadium 500 S. Capitol Avenue Indianapolis, IN 46225",
   "coordinates": [
    39.7600608,
    -86.1638013
-  ]
+  ],
+  "date_display": "August 14, 2027",
+  "date": "2027-08-14",
+  "lineup": [],
+  "_seen": "2026-12-19"
  }
 ]
