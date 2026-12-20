@@ -3779,7 +3779,7 @@
     if (!cindex.seasons?.length) { app.innerHTML = dataSubNav("captions") + "<div class=card>No caption sheets are available yet.</div>"; return; }
     const cols = cindex.cols;
     const seasons = cindex.seasons.map(s => s.year).sort((a, b) => b - a);
-    const params = parseHashQuery(qs);
+    const params = Object.fromEntries(new URLSearchParams(qs));
     let year = +params.y && seasons.includes(+params.y) ? +params.y : seasons[0];
 
     app.innerHTML = `
@@ -3823,7 +3823,7 @@
 
     let rows = [];
     let recapsYr = []; // judge-level sheets for the picked year
-    let cls = "";
+    let cls = params.c || "";
     let loadGen = 0; // guards against out-of-order season loads
 
     const iDate = () => cols.indexOf("date"), iEv = () => cols.indexOf("event"),
@@ -3868,7 +3868,7 @@
       if (!ssShow) {
         ssShow = singleSelect(document.getElementById("showSel"), {
           label: "Pick a show…", searchable: shows.length > 6, searchHint: true,
-          options: opts, value: opts[0].value,
+          options: opts, value: opts.some(o=>o.value===params.e) ? params.e : opts[0].value,
           onChange: renderShowCmp,
         });
       } else {
@@ -3876,6 +3876,10 @@
         if (!opts.some(o => o.value === ssShow.get())) ssShow.set(opts[0].value);
       }
       const [d, evName] = String(ssShow.get()).split("|");
+
+      const selected = new URLSearchParams({y:year,e:ssShow.get(),c:cls});
+      if(showPickKey==="" && params.performer)selected.set("performer",params.performer);
+      history.replaceState(null,"","#/captions?"+selected);
 
       // full judge-level sheet when the official recap parsed
       const rev = recapsYr.find(e => e.d === d && e.e === evName);
@@ -3885,9 +3889,11 @@
         showCorpsN = names.length;
         const key = d + "|" + evName + "|" + cls;
         if (showPickKey !== key) {
+          const requested=!showPickKey && params.e===ssShow.get() && names.includes(params.performer);
           showPickKey = key;
           showPick.clear();
-          names.forEach(n => showPick.add(n));
+          if(requested)showPick.add(params.performer);
+          else names.forEach(n => showPick.add(n));
         }
         const corpsOpts = names.map(n => ({ value: n, label: n }));
         if (corpsSel) {
@@ -3981,7 +3987,7 @@
       renderClassTabs();
       renderShowCmp();
       renderTitles();
-      if (!stale()) history.replaceState(null, "", `#/captions?y=${year}`);
+
     }
 
     // ---- caption titles: who took each caption at the championships ----
@@ -5338,6 +5344,7 @@
     host.classList.add("guestScores");
     host.innerHTML = nav+`<div class="guestHeading"><h1 class="page">${wgi?"WGI "+esc(division)+" ":""}${title}</h1>
       <select class="ctrl" aria-label="Recap season">${years.map(y=>'<option>'+y+'</option>').join("")}</select></div>
+      ${host.parentElement.querySelector(".guestAccount")?`<button type="button" id="openReports" aria-controls="signin">Open ${tab==="captions"?"judge-by-judge scores":tab==="judges"?"judge profiles":"caption breakdown"} <span aria-hidden="true">→</span></button>`:'<p role="status">In-app reports unavailable for this session. Official recaps are linked below.</p>'}
       <div class="card"><h2>${tab==="captions"?"Show Recap":tab==="judges"?"Official judge sheets":"Overall score breakdown"}</h2>
       <div class="recapPick">
         <select aria-label="Show" hidden></select><select aria-label="Class" hidden></select>
@@ -5345,6 +5352,8 @@
         <select aria-label="${noun}" hidden></select>
       </div><div class="guestList publicRecaps" aria-live="polite"></div></div>`;
     const [year,show,cls,performer]=host.querySelectorAll("select"), search=host.querySelector("input"),list=host.querySelector(".guestList");
+    const openReports=host.querySelector("#openReports");
+    if(openReports)openReports.onclick=()=>host.parentElement.querySelector(".guestAccount").click();
     let initialShow=q.get("e"),initialClass=q.get("c"),chosen=q.get("performer")||"";
     search.value=q.get("find")||"";
     const requested = +(q.get("y")||q.get("year"));
@@ -5362,8 +5371,11 @@
       const state=new URLSearchParams({y:year.value,e:show.value});
       if(division)state.set("d",division);
       if(group?.class)state.set("c",group.class);
-      if(search.value)state.set("find",search.value);
       if(performer.value)state.set("performer",performer.value);
+      // Email reloads this URL, and OAuth records it before leaving Cadence.
+      // Retain the actual selection, never the free-form search text.
+      history.replaceState(null,"","#/"+prefix+tab+"?"+state);
+      if(search.value)state.set("find",search.value);
       for(const a of host.querySelectorAll(".subtabs a"))a.hash=a.hash.split("?")[0]+"?"+state;
       list.innerHTML=`<h3>${esc(event.name)}</h3><small>${esc([event.date_display||event.date,event.location,group?.class].filter(Boolean).join(" · "))}</small>
        <a class="recapSource" target="_blank" rel="noopener noreferrer" href="${esc(link.href)}">${tab==="judges"?"Open judge sheet":"View caption sheet"} · ${source} <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>`;

@@ -2002,3 +2002,6 @@ body:has(.postShell[open]){overflow:hidden}
   #scoreFreshness button{flex:none;min-height:44px}
   #scoreFreshness small{display:block;font-size:13px;margin:4px 0}
 }
+.guestScores #openReports{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 16px;margin:0 0 14px;min-height:46px;font-size:15px;text-align:left}
+.guestScores #openReports span{font-size:20px;line-height:1}
+.guestScores .publicRecaps .recapSource{background:none;color:var(--link);justify-content:flex-start;border-radius:0;margin:4px 0}

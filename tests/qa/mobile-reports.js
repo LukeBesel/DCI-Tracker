@@ -42,7 +42,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   });
   let p=await ctx.newPage();
   const target=base+"/#/captions?year=2026";
-  await p.goto(target);await p.click(".guestAccount");await p.waitForSelector("#signin");
+  await p.goto(target);await p.waitForSelector(".publicRecaps tbody");await p.selectOption(".recapPick select[aria-label=Show]",{index:1});await p.click("#openReports");await p.waitForSelector("#signin");
   assert.equal(await p.isVisible("#statsBtn"),false);
   if(native){
    await p.fill("#mail","fixture@example.org");await p.click("#signin [type=submit]");
@@ -53,6 +53,10 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   assert.equal(new URL(p.url()).hash.startsWith("#/captions"),true);
   assert.equal(await p.isVisible("#statsBtn"),false);
   await p.waitForSelector("#app table:not(.publicRecaps table)");
+  await p.waitForSelector("#showCmpBody table");
+  assert.match(await p.innerText("#showCmpBody"),/All-Age World Championship Finals/);
+  assert.ok(await p.locator("#showCmpBody table thead th").count()>5);
+  await p.click("#titlesTog");await p.waitForSelector("#titlesWrap table");
   if(process.env.CAD_SHOTS)await p.screenshot({path:process.env.CAD_SHOTS+"/Reports.png"});
   if(native){
    await p.close();p=await ctx.newPage();await p.goto(target);await p.waitForSelector("#app table:not(.publicRecaps table)");assert.equal(refresh,1);

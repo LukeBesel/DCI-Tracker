@@ -1,7 +1,7 @@
 /* DCI Tracker service worker — network-first with cache fallback.
    Fresh data always wins when online; the app shell and the last-seen data
    keep working offline. Nothing is ever served stale while connected. */
-const CACHE = "cadence-v87";
+const CACHE = "cadence-v88";
 const SHELL = ["./", "index.html", "app.css", "app.js", "social.js", "lib/community.js", "lib/community.css", "boa.json", "planner/marks.js", "charts.js", "recap.js", "arcade.js", "wrapped.js", "install.js",
   "lib/scoreboard.js", "lib/plus.js", "lib/auth.js", "lib/auth.css", "lib/profile.js", "lib/media.js", "lib/picker.js", "lib/picker.css", "lib/public-data.js", "lib/config.js", "lib/live-core.js", "lib/season-utils.js", "onthisday.json", "manifest.webmanifest"];
 
