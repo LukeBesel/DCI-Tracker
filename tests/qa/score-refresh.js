@@ -16,7 +16,7 @@ const path=require("node:path");
   const rk=require(path.join(root,"data/rankings.json"));
   const stamp=ms=>new Date(ms).toISOString().slice(0,16).replace("T"," ")+" UTC";
   const now=Date.now(),old=stamp(now-5*3600e3),fresh=stamp(now);
-  let failed=true,reads=0,checks=0;
+  let failed=true,reads=0,checks=0,indexReads=0;
   await p.addInitScript(()=>{
    localStorage.setItem("cad-onboard","1");localStorage.setItem("cad-rc-autoseen","1");sessionStorage.setItem("cad-rc-session","1");
   });
@@ -25,7 +25,7 @@ const path=require("node:path");
    const raw=u.hostname==="raw.githubusercontent.com";
    if(!raw&&u.origin!==base)return r.abort();
    if(raw&&u.pathname.endsWith("/refs/heads/score-checks/index.json"))
-    return r.fulfill({json:{snapshot:fresh,checked:new Date(now).toISOString()}});
+    return r.fulfill({json:{snapshot:fresh,checked:new Date(indexReads++ ? now-600000 : now).toISOString()}});
    if(u.pathname.endsWith("/upcoming.json"))return r.fulfill({json:[{date:new Date(now).toISOString().slice(0,10),lineup:[],name:"Fixture"}]});
    if(u.pathname.endsWith("/meta.json")){
     if(raw)checks++;
@@ -71,6 +71,8 @@ const path=require("node:path");
   await p.click("#checkScores");
   await p.waitForSelector("#scoreFreshness small:has-text('No newer snapshot')");
   assert.ok(checks>before);
+  assert.ok(indexReads>=2);
+  assert.match(await panel.locator("summary").innerText(),/Index checked/);
   await p.context().setOffline(true);
   await p.click("#checkScores");
   assert.match(await panel.innerText(),/Offline/);

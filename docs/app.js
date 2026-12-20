@@ -5672,7 +5672,10 @@
          {credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(4000)});
         if(!res.ok)return;
         const record=await res.json();
-        if(typeof record.checked==="string" && typeof record.snapshot==="string"){
+        // Different CDN edges can return older copies on successive checks.
+        const time=Date.parse(record.checked);
+        if(typeof record.checked==="string" && typeof record.snapshot==="string" &&
+           time<=Date.now() && (!indexCheck || time>Date.parse(indexCheck.checked))){
           indexCheck=record;paintUpdated();
         }
       }catch{/* Keep the actual snapshot age when the check is unavailable. */}
@@ -5719,6 +5722,7 @@
       status.textContent="Checking published scores…";
       if(!navigator.onLine)status.textContent="Offline. Showing saved scores.";
       else {
+        nextIndexRead=0;
         const message=await check(true);
         status.textContent=message||"Check again shortly.";
       }
