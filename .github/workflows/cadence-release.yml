@@ -6,6 +6,10 @@ on:
         description: Trigger one production build of current main
         type: boolean
         default: false
+      verify_only:
+        description: Compare production to this commit without triggering a build
+        type: boolean
+        default: false
       expected_sha:
         description: Reviewed full main commit (required to publish)
         type: string
@@ -51,6 +55,7 @@ jobs:
           test "$REVIEWED" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
       - name: Check hook configuration or request one build
+        if: ${{ !inputs.verify_only }}
         env:
           HOOK: ${{ secrets.CADENCE_PAGES_DEPLOY_HOOK }}
           PUBLISH: ${{ inputs.publish }}
@@ -70,14 +75,21 @@ jobs:
           [[ "$status" == 2?? ]]
           echo "Build requested. Waiting for the public site."
       - name: Check the live shell against the reviewed files
-        if: inputs.publish
+        if: inputs.publish || inputs.verify_only
         run: |
           set -eu
+          # Match the two public URL substitutions in accounts/commercial.py.
+          # All other settings, including release and feature flags, must match exactly.
+          sed -e 's|"https://lukebesel\.github\.io/DCI-Tracker/"|location.origin + "/"|' \
+              -e 's|"lukebesel\.github\.io/DCI-Tracker"|location.host|' \
+              docs/lib/config.js > "$RUNNER_TEMP/production-config"
           for attempt in {1..30}; do
-            sleep 20
+            if [ "$attempt" -gt 1 ]; then sleep 20; fi
             matches=true
             for file in lib/config.js app.js social.js sw.js app.css; do
-              if ! curl -fsS --max-time 10 "https://cadencescores.com/$file?check=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/live" || ! cmp -s "$RUNNER_TEMP/live" "docs/$file"; then
+              expected="docs/$file"
+              if [ "$file" = lib/config.js ]; then expected="$RUNNER_TEMP/production-config"; fi
+              if ! curl -fsS --max-time 10 "https://cadencescores.com/$file?check=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/live" || ! cmp -s "$RUNNER_TEMP/live" "$expected"; then
                 matches=false
                 break
               fi
