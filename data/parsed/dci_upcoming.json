@@ -6663,10 +6663,21 @@
   "url": "https://www.dci.org/events/2027-midcal-showcase/",
   "name": "MidCal Showcase",
   "location": "Camarillo, CA",
-  "date": "2027-07-01",
+  "venue": "Adolfo Camarillo High School Stadium 4660 Mission Oaks Blvd Camarillo, CA 93012",
+  "coordinates": [
+   34.2155040046,
+   -119.008536781
+  ],
   "date_display": "July 1, 2027",
-  "lineup": [],
-  "_seen": "2026-12-17"
+  "date": "2027-07-01",
+  "lineup": [
+   "Blue Devils",
+   "Golden Empire",
+   "Impulse",
+   "Pacific Crest",
+   "Phantom Regiment"
+  ],
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-new-hampshire/",
@@ -6757,10 +6768,22 @@
   "url": "https://www.dci.org/events/2027-rotary-music-festival/",
   "name": "Rotary Music Festival",
   "location": "Cedarburg, WI",
-  "date": "2027-07-03",
+  "venue": "Cedarburg High School Stadium W68 N611 Evergreen Blvd. Cedarburg, WI 53012",
+  "coordinates": [
+   43.297924,
+   -87.998803
+  ],
   "date_display": "July 3, 2027",
-  "lineup": [],
-  "_seen": "2026-12-17"
+  "date": "2027-07-03",
+  "lineup": [
+   "Blue Stars",
+   "Colt Cadets",
+   "Colts",
+   "Columbus Saints",
+   "Eclipse",
+   "Madison Scouts"
+  ],
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-the-beanpot/",
@@ -6883,6 +6906,11 @@
   "url": "https://www.dci.org/events/2027-northwest-youth-music-games-portland/",
   "name": "Northwest Youth Music Games Portland",
   "location": "Portland, OR",
+  "venue": "Hillsboro Stadium 4400 NW 229th Ave. Hillsboro, OR 97124",
+  "coordinates": [
+   45.554329,
+   -122.907065
+  ],
   "date_display": "July 9, 2027",
   "date": "2027-07-09",
   "lineup": [
@@ -6893,12 +6921,7 @@
    "The Battalion",
    "Troopers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Hillsboro Stadium 4400 NW 229th Ave. Hillsboro, OR 97124",
-  "coordinates": [
-   45.554329,
-   -122.907065
-  ]
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-crownbeat/",
@@ -6970,6 +6993,11 @@
   "url": "https://www.dci.org/events/2027-northwest-youth-music-games-seattle/",
   "name": "Northwest Youth Music Games Seattle",
   "location": "Seattle, WA",
+  "venue": "Everett Memorial Stadium 3900 Broadway Everett, WA 98201",
+  "coordinates": [
+   47.9667673335,
+   -122.20404852
+  ],
   "date_display": "July 10, 2027",
   "date": "2027-07-10",
   "lineup": [
@@ -6980,12 +7008,30 @@
    "The Battalion",
    "Troopers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Everett Memorial Stadium 3900 Broadway Everett, WA 98201",
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-river-city-rhapsody/",
+  "name": "River City Rhapsody",
+  "location": "La Crosse, WI",
+  "venue": "Veterans Memorial Field Sports Complex 400 East Ave. N. LaCrosse, WI 54601",
   "coordinates": [
-   47.9667673335,
-   -122.20404852
-  ]
+   43.816145,
+   -91.227104
+  ],
+  "date_display": "July 10, 2027",
+  "date": "2027-07-10",
+  "lineup": [
+   "Blue Stars",
+   "Bluecoats",
+   "Colt Cadets",
+   "Colts",
+   "Govenaires",
+   "Madison Scouts",
+   "MBI",
+   "River City Rhythm"
+  ],
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-drums-across-america/",
@@ -7041,6 +7087,22 @@
   ],
   "date_display": "July 12, 2027",
   "date": "2027-07-12",
+  "lineup": [
+   "Blue Knights",
+   "Columbians",
+   "Gems",
+   "Seattle Cascades",
+   "The Battalion",
+   "Troopers"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-northwest-youth-music-preview-boise/",
+  "name": "Northwest Youth Music Preview Boise",
+  "location": "Boise, ID",
+  "date_display": "July 13, 2027",
+  "date": "2027-07-13",
   "lineup": [
    "Blue Knights",
    "Columbians",
@@ -7670,6 +7732,24 @@
   "_seen": "2026-12-20"
  },
  {
+  "url": "https://www.dci.org/events/2027-music-on-the-mountain/",
+  "name": "Music on the Mountain",
+  "location": "Sheffield, PA",
+  "venue": "War Memorial Field 306 Lexington Ave Warren, PA 16365",
+  "coordinates": [
+   41.8392318,
+   -79.1380717
+  ],
+  "date_display": "July 31, 2027",
+  "date": "2027-07-31",
+  "lineup": [
+   "Les Stentors",
+   "Raiders",
+   "Rogues Hollow Regiment"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
   "url": "https://www.dci.org/events/2027-midwestern-classic/",
   "name": "Midwestern Classic",
   "location": "Northern, IL",
@@ -7689,7 +7769,36 @@
    "Seattle Cascades",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-nightbeat/",
+  "name": "NightBEAT",
+  "location": "Winston-Salem, NC",
+  "venue": "Allegacy Federal Credit Union Stadium 499 Deacon Blvd Winston-Salem, NC 27105",
+  "coordinates": [
+   36.130575,
+   -80.254639
+  ],
+  "date_display": "August 1, 2027",
+  "date": "2027-08-01",
+  "lineup": [
+   "Atlanta CV",
+   "Blue Devils",
+   "Blue Knights",
+   "Blue Stars",
+   "Bluecoats",
+   "Carolina Crown",
+   "Colts",
+   "Fusion Core",
+   "Mandarins",
+   "Music City",
+   "Spartans",
+   "Spirit of Atlanta",
+   "The Academy",
+   "Troopers"
+  ],
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-annapolis/",
