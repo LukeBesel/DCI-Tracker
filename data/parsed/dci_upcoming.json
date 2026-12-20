@@ -6829,7 +6829,7 @@
    "Spirit of Atlanta",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-gold-showcase/",
@@ -7052,6 +7052,26 @@
    "Music City",
    "Spartans",
    "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-so-cal-classic-open-class-pacific-championship-finals/",
+  "name": "So Cal Classic: Open Class Pacific Championship Finals",
+  "location": "Buena Park, CA",
+  "venue": "Buena Park High School 8833 Academy Dr Buena Park, CA 90621",
+  "coordinates": [
+   33.862698,
+   -117.977035
+  ],
+  "date_display": "July 11, 2027",
+  "date": "2027-07-11",
+  "lineup": [
+   "Blue Devils B",
+   "Blue Devils C",
+   "Golden Empire",
+   "Impulse",
+   "Vanguard Cadets"
   ],
   "_seen": "2026-12-20"
  },
@@ -7842,7 +7862,7 @@
    "The Cavaliers",
    "Troopers"
   ],
-  "_seen": "2026-12-17"
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-huntington/",
@@ -7994,6 +8014,25 @@
    "Sunrisers",
    "Troopers",
    "White Sabers"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-tba-midwest-open-class/",
+  "name": "TBA Midwest Open Class",
+  "date_display": "August 7, 2027",
+  "date": "2027-08-07",
+  "lineup": [
+   "Colt Cadets",
+   "Columbians",
+   "Eclipse",
+   "Heat Wave",
+   "Impulse",
+   "Les Stentors",
+   "Memphis Blues",
+   "Northern Lights",
+   "Raiders",
+   "River City Rhythm"
   ],
   "_seen": "2026-12-20"
  },
@@ -8209,6 +8248,20 @@
   "coordinates": [
    39.7600608,
    -86.1638013
+  ],
+  "date_display": "August 14, 2027",
+  "date": "2027-08-14",
+  "lineup": [],
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-soundsport-international-music-food-festival/",
+  "name": "SoundSport International Music & Food Festival",
+  "location": "Indianapolis, IN",
+  "venue": "Lucas Oil Stadium - Lot B 500 S. Capitol Avenue Indianapolis, IN 46225",
+  "coordinates": [
+   39.7618833,
+   -86.1630119
   ],
   "date_display": "August 14, 2027",
   "date": "2027-08-14",
