@@ -6937,6 +6937,33 @@
   "_seen": "2026-12-20"
  },
  {
+  "url": "https://www.dci.org/events/2027-western-corps-connection/",
+  "name": "Western Corps Connection",
+  "location": "Walnut, CA",
+  "venue": "Hilmer Lodge Stadium at Mt. San Antonio College 1110 N Grand Ave Walnut, CA 91789",
+  "coordinates": [
+   34.0456093,
+   -117.8388711
+  ],
+  "date_display": "July 9, 2027",
+  "date": "2027-07-09",
+  "lineup": [
+   "Blue Devils",
+   "Blue Devils B",
+   "Blue Devils C",
+   "Gold",
+   "Golden Empire",
+   "Impulse",
+   "Mandarins",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "The Academy",
+   "Vanguard Cadets"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
   "url": "https://www.dci.org/events/2027-crownbeat/",
   "name": "CrownBEAT",
   "location": "Columbia, SC",
@@ -7131,6 +7158,28 @@
   "_seen": "2026-12-20"
  },
  {
+  "url": "https://www.dci.org/events/2027-the-kiwanis-thunder-of-drums/",
+  "name": "The Kiwanis Thunder of Drums",
+  "location": "Mankato, MN",
+  "venue": "Blakeslee Stadium 170 Stadium Road Mankato, MN 56001",
+  "coordinates": [
+   44.144172,
+   -93.995508
+  ],
+  "date_display": "July 12, 2027",
+  "date": "2027-07-12",
+  "lineup": [
+   "Bluecoats",
+   "Colt Cadets",
+   "Govenaires",
+   "Madison Scouts",
+   "MBI",
+   "River City Rhythm",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
   "url": "https://www.dci.org/events/2027-northwest-youth-music-preview-boise/",
   "name": "Northwest Youth Music Preview Boise",
   "location": "Boise, ID",
@@ -7279,6 +7328,47 @@
   "_seen": "2026-12-20"
  },
  {
+  "url": "https://www.dci.org/events/2027-the-buccaneer-classic/",
+  "name": "The Buccaneer Classic",
+  "location": "TBA, PA",
+  "date_display": "July 17, 2027",
+  "date": "2027-07-17",
+  "lineup": [
+   "Bushwackers",
+   "Cincinnati Tradition",
+   "Hawthorne Caballeros",
+   "Raiders",
+   "Reading Buccaneers",
+   "Rogues Hollow Regiment",
+   "White Sabers"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-the-whitewater-classic/",
+  "name": "The Whitewater Classic",
+  "location": "Whitewater, WI",
+  "venue": "Perkins Stadium 907 W. Schwager Dr. Whitewater, WI 53190",
+  "coordinates": [
+   42.846991,
+   -88.744841
+  ],
+  "date_display": "July 17, 2027",
+  "date": "2027-07-17",
+  "lineup": [
+   "Blue Stars",
+   "Colt Cadets",
+   "Colts",
+   "Crossmen",
+   "Govenaires",
+   "Madison Scouts",
+   "Northern Lights",
+   "River City Rhythm",
+   "The Cavaliers"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
   "url": "https://www.dci.org/events/2027-brass-impact/",
   "name": "Brass Impact",
   "location": "Olathe, KS",
@@ -7298,6 +7388,29 @@
    "Sky Ryders",
    "The Cavaliers",
    "Troopers"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-west-texas-drums/",
+  "name": "West Texas Drums",
+  "location": "Canyon, TX",
+  "venue": "Buffalo Stadium at West Texas A&M 2501 4th Ave Canyon, TX 79016",
+  "coordinates": [
+   34.9853931,
+   -101.9120944
+  ],
+  "date_display": "July 19, 2027",
+  "date": "2027-07-19",
+  "lineup": [
+   "Arsenal",
+   "Blue Knights",
+   "Bluecoats",
+   "Gold",
+   "Mandarins",
+   "Pacific Crest",
+   "Seattle Cascades",
+   "The Academy"
   ],
   "_seen": "2026-12-20"
  },
@@ -7943,6 +8056,11 @@
   "url": "https://www.dci.org/events/2027-the-marion-open/",
   "name": "The Marion Open",
   "location": "Marion, OH",
+  "venue": "Marion Harding Football Stadium 598 Presidential Dr Marion, OH 43302",
+  "coordinates": [
+   40.5795970458,
+   -83.1208014115
+  ],
   "date_display": "August 5, 2027",
   "date": "2027-08-05",
   "lineup": [
@@ -7955,12 +8073,7 @@
    "Raiders",
    "River City Rhythm"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Marion Harding Football Stadium 598 Presidential Dr Marion, OH 43302",
-  "coordinates": [
-   40.5795970458,
-   -83.1208014115
-  ]
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-eastern-classic-2/",
