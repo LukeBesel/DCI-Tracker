@@ -46,7 +46,7 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
   });
   let p=await ctx.newPage();
   const target=base+"/#/captions?year=2026";
-  await p.goto(target);await p.waitForSelector(".publicRecaps tbody");await p.selectOption(".recapPick select[aria-label=Show]",{index:1});await p.click("#openReports");await p.waitForSelector("#signin");
+  await p.goto(target);await p.waitForSelector(".finalsExcerpt tbody");await p.selectOption(".recapPick select[aria-label=Show]",{index:1});await p.click("#openReports");await p.waitForSelector("#signin");
   assert.equal(await p.isVisible("#statsBtn"),false);
   if(native){
    await p.fill("#mail","fixture@example.org");await p.click("#signin [type=submit]");
