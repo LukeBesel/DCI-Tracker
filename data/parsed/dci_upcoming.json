@@ -6701,6 +6701,11 @@
   "url": "https://www.dci.org/events/2027-show-of-shows/",
   "name": "Show of Shows",
   "location": "Rockford, IL",
+  "venue": "Swanson Stadium at Guilford High School 5620 Spring Creek Rd Rockford, IL 61114",
+  "coordinates": [
+   42.3008056338,
+   -89.0081015558
+  ],
   "date_display": "July 2, 2027",
   "date": "2027-07-02",
   "lineup": [
@@ -6711,12 +6716,7 @@
    "Eclipse",
    "Madison Scouts"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Swanson Stadium at Guilford High School 5620 Spring Creek Rd Rockford, IL 61114",
-  "coordinates": [
-   42.3008056338,
-   -89.0081015558
-  ]
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-bluecoats-opening-night-community-celebration/",
