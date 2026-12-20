@@ -6789,10 +6789,23 @@
   "url": "https://www.dci.org/events/2027-the-beanpot/",
   "name": "The Beanpot",
   "location": "Quincy, MA",
-  "date": "2027-07-03",
+  "venue": "Veterans Memorial Stadium 850 Hancock St. Quincy, MA 02170",
+  "coordinates": [
+   42.2617464,
+   -71.0114447
+  ],
   "date_display": "July 3, 2027",
-  "lineup": [],
-  "_seen": "2026-12-17"
+  "date": "2027-07-03",
+  "lineup": [
+   "7th Regiment",
+   "Boston Crusaders",
+   "Carolina Crown",
+   "Music City",
+   "Raiders",
+   "Spartans",
+   "Spirit of Atlanta"
+  ],
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-western-michigan/",
@@ -7890,6 +7903,21 @@
   "_seen": "2026-12-20"
  },
  {
+  "url": "https://www.dci.org/events/2027-tba-southeast/",
+  "name": "TBA Southeast",
+  "date_display": "August 4, 2027",
+  "date": "2027-08-04",
+  "lineup": [
+   "Blue Stars",
+   "Carolina Crown",
+   "Heat Wave",
+   "Raiders",
+   "Spirit of Atlanta",
+   "The Academy"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
   "url": "https://www.dci.org/events/2027-dci-east-coast-showcase/",
   "name": "DCI East Coast Showcase",
   "location": "Lawrence, MA",
@@ -8106,6 +8134,26 @@
    "Rogues Hollow Regiment",
    "Santa Clara Vanguard",
    "The Blue Way Middle School Honor Band"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-tba-midwest/",
+  "name": "TBA Midwest",
+  "date_display": "August 9, 2027",
+  "date": "2027-08-09",
+  "lineup": [
+   "Columbians",
+   "Crossmen",
+   "Gold",
+   "Memphis Blues",
+   "Music City",
+   "Pacific Crest",
+   "River City Rhythm",
+   "Seattle Cascades",
+   "Spartans",
+   "The Academy",
+   "The Battalion"
   ],
   "_seen": "2026-12-20"
  },
