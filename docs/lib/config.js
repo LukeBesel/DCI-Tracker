@@ -24,6 +24,6 @@
     APPROVED_MARKS: [],
     // Release identifier shown on the About page; keep in step with the
     // service worker's cache version when shell files change.
-    RELEASE: "v89",
+    RELEASE: "v90",
   };
 })();

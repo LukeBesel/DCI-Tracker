@@ -5396,7 +5396,7 @@
     let shows=[],matches=[];
     function sheet(){
       const selected=matches[show.selectedIndex];if(!selected)return;
-      const {event,link,groups}=selected, group=groups[cls.selectedIndex];
+      const {event,link,groups}=selected, group=groups.find(g=>g.class===cls.value);
       const rows=(group?.results||[]).filter(r=>Number.isFinite(r.score)).sort((a,b)=>b.score-a.score);
       const source=link.hostname==="recaps.competitionsuite.com"?"CompetitionSuite":link.hostname.endsWith("wgi.org")?"WGI":"DCI";
       const options=rows.map(r=>r.corps);
@@ -5456,26 +5456,44 @@
     performer.onchange=()=>{chosen=performer.value;sheet();};
     function selectShow(){
       const groups=matches[show.selectedIndex]?.groups||[];
-      cls.replaceChildren(...groups.map(g=>new Option(g.class)));
-      cls.hidden=!groups.length;
       const term=search.value.trim().toLowerCase();
-      const idx=groups.findIndex(g=>g.results?.some(r=>r.corps.toLowerCase().includes(term)));
-      if(idx>=0)cls.selectedIndex=idx;
-      if(initialClass&&groups.some(g=>g.class===initialClass))cls.value=initialClass;
-      initialClass=null;
+      const found=term && groups.find(g=>g.results?.some(r=>r.corps.toLowerCase().includes(term)));
+      const current=groups.find(g=>g.class===cls.value);
+      cls.value=(found || current || groups[0])?.class || "";
       sheet();
     }
-    show.onchange=selectShow;cls.onchange=sheet;
+    show.onchange=selectShow;
+    cls.onchange=()=>{
+      // Keep a shared event when possible. Otherwise jump to the newest
+      // recap for this class, even if an earlier search excluded it.
+      const hasClass=s=>s?.groups.some(g=>g.class===cls.value);
+      chosen="";
+      if(!hasClass(matches[show.selectedIndex])){
+        const target=matches.find(hasClass)||shows.find(hasClass);
+        if(!target)return;
+        if(!matches.includes(target))search.value="";
+        initialShow=target.event.date+"|"+target.event.name;
+        initialClass=cls.value;
+        draw();
+      }else sheet();
+    };
     function draw(){
       const term=search.value.trim().toLowerCase();
       matches=shows.filter(s=>s.key.includes(term));
       show.replaceChildren(...matches.map(({event})=>new Option((event.date?fmtDate(event.date)+" · ":"")+event.name,event.date+"|"+event.name)));
-      if(initialShow&&[...show.options].some(o=>o.value===initialShow))show.value=initialShow;
+      const requestedIndex=initialShow?[...show.options].findIndex(o=>o.value===initialShow):-1;
+      const classIndex=initialClass?matches.findIndex(s=>s.groups.some(g=>g.class===initialClass)):-1;
+      if(requestedIndex>=0)show.selectedIndex=requestedIndex;
+      else if(classIndex>=0)show.selectedIndex=classIndex;
       initialShow=null;
       performer.hidden=true;
       show.hidden=!matches.length;
-      if(!matches.length){host.classList.remove("hasExcerpt");host.querySelector(".finalsExcerpt").replaceChildren();cls.hidden=true;list.textContent=term?"No matching recaps.":"No published recap links for this season.";return;}
-      selectShow();
+      if(!matches.length){host.classList.remove("hasExcerpt");host.querySelector(".finalsExcerpt").replaceChildren();list.textContent=term?"No matching recaps.":"No published recap links for this season.";return;}
+      if(initialClass && matches[show.selectedIndex].groups.some(g=>g.class===initialClass)){
+        cls.value=initialClass;
+        sheet();
+      }else selectShow();
+      initialClass=null;
     }
     async function load(){
       const y=year.value;
@@ -5490,15 +5508,23 @@
           try{link=new URL(event.recap_url);}catch{continue;}
           if(!["https://www.dci.org","https://dci.org","https://recaps.competitionsuite.com","https://www.wgi.org"].includes(link.origin))continue;
           const groups=(event.classes||[]).filter(g=>!division||g.division===division);
-          if(division&&!groups.length)continue;
+          if(!groups.length)continue;
           const names=groups.flatMap(g=>(g.results||[]).map(r=>r.corps));
           shows.push({event,link,groups,key:[event.name,event.location,...names].join(" ").toLowerCase()});
         }
         shows.sort((a,b)=>(b.event.date||"").localeCompare(a.event.date||""));
+        const classes=[...new Set(shows.flatMap(s=>s.groups.map(g=>g.class)))].filter(Boolean);
+        cls.replaceChildren(...(wgi?wgiClassSort(classes):sortClasses(classes)).map(c=>new Option(c)));
+        cls.hidden=!classes.length;
         search.disabled=false;draw();
       }catch{if(year.value===y)list.textContent="Couldn’t load this season. Try another year or reload.";}
     }
-    year.onchange=load;search.oninput=draw;
+    year.onchange=()=>{
+      initialClass=cls.value;
+      chosen=search.value="";
+      load();
+    };
+    search.oninput=draw;
     await load();
   }
   async function route() {
