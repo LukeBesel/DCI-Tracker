@@ -6809,6 +6809,33 @@
   "_seen": "2026-12-17"
  },
  {
+  "url": "https://www.dci.org/events/2027-gold-showcase/",
+  "name": "Gold Showcase",
+  "location": "Santa Clarita, CA",
+  "venue": "Cougar Stadium at College of the Canyons 26455 Rockwell Canyon Rd Santa Clarita, CA 91355",
+  "coordinates": [
+   34.4070517008,
+   -118.571257596
+  ],
+  "date_display": "July 8, 2027",
+  "date": "2027-07-08",
+  "lineup": [
+   "Blue Devils",
+   "Blue Devils B",
+   "Blue Devils C",
+   "Gold",
+   "Golden Empire",
+   "Impulse",
+   "Mandarins",
+   "Pacific Crest",
+   "Phantom Regiment",
+   "Santa Clara Vanguard",
+   "The Academy",
+   "Vanguard Cadets"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
   "url": "https://www.dci.org/events/2027-cavalcade-of-brass/",
   "name": "Cavalcade of Brass",
   "location": "Lisle, IL",
@@ -7004,6 +7031,27 @@
   "_seen": "2026-12-20"
  },
  {
+  "url": "https://www.dci.org/events/2027-drums-along-the-columbia/",
+  "name": "Drums Along the Columbia",
+  "location": "Kennewick, WA",
+  "venue": "Neil F. Lampson Stadium 505 S Garfield St Kennewick, WA 99336",
+  "coordinates": [
+   46.2053164236,
+   -119.125137234
+  ],
+  "date_display": "July 12, 2027",
+  "date": "2027-07-12",
+  "lineup": [
+   "Blue Knights",
+   "Columbians",
+   "Gems",
+   "Seattle Cascades",
+   "The Battalion",
+   "Troopers"
+  ],
+  "_seen": "2026-12-20"
+ },
+ {
   "url": "https://www.dci.org/events/2027-drums-across-nebraska/",
   "name": "Drums Across Nebraska",
   "location": "Omaha, NE",
@@ -7113,6 +7161,11 @@
   "url": "https://www.dci.org/events/2027-drums-along-the-rockies/",
   "name": "Drums Along the Rockies",
   "location": "Fort Collins, CO",
+  "venue": "Canvas Stadium 751 W Pitkin St Fort Collins, CO 80521",
+  "coordinates": [
+   40.5698517512,
+   -105.088418707
+  ],
   "date_display": "July 17, 2027",
   "date": "2027-07-17",
   "lineup": [
@@ -7128,12 +7181,7 @@
    "The Battalion",
    "Troopers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Canvas Stadium 751 W Pitkin St Fort Collins, CO 80521",
-  "coordinates": [
-   40.5698517512,
-   -105.088418707
-  ]
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-brass-impact/",
@@ -7449,6 +7497,11 @@
   "url": "https://www.dci.org/events/2027-drums-on-the-ohio/",
   "name": "Drums on the Ohio",
   "location": "Evansville, IN",
+  "venue": "Evansville FJ Reitz High School 350 N. Dreier Blvd. Evansville, IN 47712",
+  "coordinates": [
+   37.973945,
+   -87.604794
+  ],
   "date_display": "July 28, 2027",
   "date": "2027-07-28",
   "lineup": [
@@ -7462,12 +7515,27 @@
    "The Battalion",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Evansville FJ Reitz High School 350 N. Dreier Blvd. Evansville, IN 47712",
+  "_seen": "2026-12-20"
+ },
+ {
+  "url": "https://www.dci.org/events/2027-march-on/",
+  "name": "March On!",
+  "location": "Champlin, MN",
+  "venue": "Champlin Park High School Football Field 6025 109th Ave N Champlin, MN 55316",
   "coordinates": [
-   37.973945,
-   -87.604794
-  ]
+   45.1492462781,
+   -93.3515962844
+  ],
+  "date_display": "July 28, 2027",
+  "date": "2027-07-28",
+  "lineup": [
+   "Colt Cadets",
+   "Columbians",
+   "Govenaires",
+   "MBI",
+   "River City Rhythm"
+  ],
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-birmingham/",
@@ -7529,6 +7597,11 @@
   "url": "https://www.dci.org/events/2027-drums-on-parade/",
   "name": "Drums on Parade",
   "location": "Madison, WI",
+  "venue": "Mansfield Stadium 201 S Gammon Rd. Madison, WI 53717",
+  "coordinates": [
+   43.062327,
+   -89.498712
+  ],
   "date_display": "July 30, 2027",
   "date": "2027-07-30",
   "lineup": [
@@ -7542,12 +7615,7 @@
    "Seattle Cascades",
    "The Cavaliers"
   ],
-  "_seen": "2026-12-17",
-  "venue": "Mansfield Stadium 201 S Gammon Rd. Madison, WI 53717",
-  "coordinates": [
-   43.062327,
-   -89.498712
-  ]
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-midwestern-championship/",
@@ -7867,6 +7935,11 @@
   "url": "https://www.dci.org/events/2027-innovations-in-brass/",
   "name": "Innovations In Brass",
   "location": "Akron, OH",
+  "venue": "InfoCision Stadium - Summa Field at University of Akron 375 E. Exchange Street Akron, OH 44304",
+  "coordinates": [
+   41.0717518,
+   -81.5100099
+  ],
   "date_display": "August 9, 2027",
   "date": "2027-08-09",
   "lineup": [
@@ -7886,12 +7959,7 @@
    "Santa Clara Vanguard",
    "The Blue Way Middle School Honor Band"
   ],
-  "_seen": "2026-12-17",
-  "venue": "InfoCision Stadium - Summa Field at University of Akron 375 E. Exchange Street Akron, OH 44304",
-  "coordinates": [
-   41.0717518,
-   -81.5100099
-  ]
+  "_seen": "2026-12-20"
  },
  {
   "url": "https://www.dci.org/events/2027-dci-open-class-world-championship-finals/",
