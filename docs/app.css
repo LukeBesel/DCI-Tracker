@@ -1993,3 +1993,12 @@ body:has(.postShell[open]){overflow:hidden}
  .guestScores .recapPick select[aria-label=Show]:has(+select:not([hidden])),.guestScores .recapPick select[aria-label=Class]{grid-column:auto}
  .guestScores .recapPick select:last-child{max-width:100%;width:100%}
 }
+#scoreFreshness{display:none}
+@media(max-width:760px){
+  .topbar:has(~ main #scoreFreshness) #updated{display:none}
+  #scoreFreshness{display:block;margin:-8px 0 8px;font-size:13px;color:var(--muted)}
+  #scoreFreshness summary{cursor:pointer;color:var(--link);font-weight:600;line-height:32px;width:fit-content}
+  #scoreFreshness div{display:flex;align-items:center;gap:12px;line-height:1.5}
+  #scoreFreshness button{flex:none;min-height:44px}
+  #scoreFreshness small{display:block;font-size:13px;margin:4px 0}
+}

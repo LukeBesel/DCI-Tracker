@@ -1336,10 +1336,18 @@
     // only the newest season is "live" — past seasons are settled history, so
     // they skip the live-tracking, Following and off-season modules entirely
     const isCurrent = year === latest;
-    const header = yearHeaderHtml(year);
-    const pickYear = () => wireYearPicker(choices, year, y => {
-      location.hash = y === latest ? "#/" : `#/?y=${y}`;
-    });
+    const header = yearHeaderHtml(year) + (isCurrent && !window.CadConfig?.PREVIEW ? `
+      <details id="scoreFreshness">
+        <summary>Score updates</summary>
+        <div><span></span><button type="button" class="tab" id="checkScores">Check now</button></div>
+        <small role="status"></small>
+      </details>` : "");
+    const pickYear = () => {
+      paintUpdated();
+      wireYearPicker(choices, year, y => {
+        location.hash = y === latest ? "#/" : `#/?y=${y}`;
+      });
+    };
 
     const prev=years.find(y=>y<year);
     const opening=count=>CadBoard.opening(year,count,prev,"#/?y="+prev);
@@ -5536,7 +5544,17 @@
     // A successful mirror check is separate from a published score update.
     const checked=Date.parse(indexCheck?.checked);
     const age=Date.now()-checked;
-    if(indexCheck?.snapshot===s && checked>=t && age>=0 && age<300000 && currentMode().id==="dci"){
+    const matched=indexCheck?.snapshot===s && checked>=t && age>=0 && currentMode().id==="dci";
+    const details=document.getElementById("scoreFreshness");
+    if(details){
+      const recent=matched && age<300000;
+      details.querySelector("summary").textContent=recent
+        ? "Index checked "+(age<60000?"just now":Math.floor(age/60000)+" min ago")
+        : "Score snapshot · "+ago;
+      details.querySelector("span").textContent="Score snapshot: "+new Date(t).toLocaleString()+". "+
+        (matched?"DCI index checked at drum-corps.net: "+new Date(checked).toLocaleString()+".":"No matching index check available.");
+    }
+    if(matched && age<300000){
       el.textContent="Index checked "+(age<60000?"just now":Math.floor(age/60000)+" min ago");
       el.title="DCI results index at drum-corps.net checked "+new Date(checked).toLocaleString()+". Score data updated "+s+".";
       el.classList.toggle("stale",mins>120);
@@ -5565,7 +5583,8 @@
     let stamp = null;
     let toast = null;
     let showActive = false, busy = false, pending = null, banner;
-    const onBoard = () => /^#?\/?$/.test(location.hash) && currentMode().id==="dci";
+    const onBoard = () => currentMode().id==="dci" &&
+      (/^#?\/?$/.test(location.hash) || (location.hash.startsWith("#/?") && !!document.getElementById("scoreFreshness")));
     // Signature of the actual scores we last saw. The build timestamp bumps on
     // every rebuild (re-scrapes, unrelated data commits), so it can't tell "new
     // scores" from "just refreshed". This does: it's the set of every corps'
@@ -5659,14 +5678,15 @@
       }catch{/* Keep the actual snapshot age when the check is unavailable. */}
     }
     async function check(auto) {
-      if (document.hidden || busy || !navigator.onLine) return;
+      if (document.hidden || busy || !navigator.onLine) return "Check unavailable. Try again shortly.";
       busy=true;
       readIndexTime();
       try {
         const m = await freshMeta();
-        if (!m) return;
+        if (!m) return "Couldn’t check for updates.";
         if (!stamp) stamp = (await data("meta.json")).updated;
-        if (m.updated <= stamp || (!auto && pending && m.updated <= pending)) return;              // nothing rebuilt since last look
+        if (m.updated < stamp) return "The source is behind. Keeping newer scores.";
+        if (m.updated === stamp || (!auto && pending && m.updated <= pending)) return "No newer snapshot found.";
 
         // the build stamp moved — pull the fresh scores (raw on show days so the
         // board can lead the Pages deploy) and check whether the SCORES actually
@@ -5677,7 +5697,7 @@
         const newSig = signatureOf(seed);
         // Metadata can arrive before its matching scores. Never advance the
         // displayed age on a failed read or a fallback to older rankings.
-        if (!newSig || !seed.generated || seed.generated <= stamp) return;
+        if (!newSig || !seed.generated || seed.generated <= stamp) return "New scores aren’t available yet.";
         const nextStamp = seed.generated;
         if (pending && nextStamp < pending) return;
         if (toast || (scoresSig != null && newSig !== scoresSig)) {
@@ -5688,9 +5708,22 @@
           refreshedQuietly(nextStamp, seed);
         }
         scoresSig = newSig;
-      } catch (e) { /* offline — try again next tick */ }
+        return "Snapshot refreshed.";
+      } catch (e) { return "Couldn’t check for updates."; }
       finally { busy=false; }
     }
+    app.addEventListener("click",async e=>{
+      if(e.target.id!=="checkScores" || !onBoard())return;
+      const button=e.target, status=button.closest("details").querySelector("small");
+      button.disabled=true;
+      status.textContent="Checking published scores…";
+      if(!navigator.onLine)status.textContent="Offline. Showing saved scores.";
+      else {
+        const message=await check(true);
+        status.textContent=message||"Check again shortly.";
+      }
+      button.disabled=false;
+    });
     // Watch today's shows and late results from the previous evening.
     async function refreshShowFlag() {
       try {
@@ -5712,7 +5745,9 @@
       if(document.hidden || !navigator.onLine)return;
       poll=setTimeout(()=>{check(false);schedule();},showActive&&onBoard()?5000:onBoard()||showActive?30000:60000);
     }
-    refreshShowFlag().then(()=>{check(false);schedule();});
+    // A slow schedule request must not hold up the first score check.
+    check(false);schedule();
+    refreshShowFlag().then(()=>{if(showActive)schedule();});
     setInterval(()=>{if(!document.hidden && navigator.onLine)refreshShowFlag();},15*60*1000);
     function resume(){schedule();check(true);}
     document.addEventListener("visibilitychange",resume);
@@ -5755,7 +5790,7 @@
   });
 
   Promise.all([data("meta.json"),CadAuth.resume()]).then(([m]) => {
-    paintUpdated(m.updated);
+    paintUpdated(document.getElementById("updated").dataset.stamp || m.updated);
     route();
     // first-run onboarding waits for the first view to paint, never blocks it
     if (!window.CadConfig?.PREVIEW) setTimeout(() => CadOnboard.maybeShow(), 800);
