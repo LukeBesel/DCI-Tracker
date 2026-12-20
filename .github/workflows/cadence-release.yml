@@ -1,0 +1,88 @@
+name: Cadence manual Cloudflare release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Trigger one production build of current main
+        type: boolean
+        default: false
+      expected_sha:
+        description: Reviewed full main commit (required to publish)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cadence-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release settings and public files
+        run: |
+          set -eu
+          for flag in COMMERCIAL DIRECT_VIDEO SIGN_IN; do
+            grep -Eq "^ +$flag: false," docs/lib/config.js
+          done
+          grep -Eq 'RELEASE: "v[0-9]+"' docs/lib/config.js
+          test ! -e docs/data/caption_titles.json
+          for part in captions judges recaps wgi/captions wgi/judges; do
+            test ! -e "docs/data/$part"
+          done
+          node --check docs/app.js
+          node --check docs/social.js
+          echo "Checked $GITHUB_SHA"
+      - name: Confirm reviewed commit is still main
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED: ${{ inputs.expected_sha }}
+        run: |
+          set -eu
+          test "$REVIEWED" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Check hook configuration or request one build
+        env:
+          HOOK: ${{ secrets.CADENCE_PAGES_DEPLOY_HOOK }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -eu
+          if [ -z "$HOOK" ]; then
+            echo "::warning::CADENCE_PAGES_DEPLOY_HOOK is missing. No build requested."
+            test "$PUBLISH" != true
+            exit
+          fi
+          [[ "$HOOK" =~ ^https://api\.cloudflare\.com/client/v4/pages/webhooks/deploy_hooks/[a-zA-Z0-9_-]+$ ]] || exit 1
+          if [ "$PUBLISH" != true ]; then
+            echo "Hook configured. Dry run only."
+            exit 0
+          fi
+          status=$(curl -s --max-time 30 -X POST -o /dev/null -w '%{http_code}' "$HOOK")
+          [[ "$status" == 2?? ]]
+          echo "Build requested. Waiting for the public site."
+      - name: Check the live shell against the reviewed files
+        if: inputs.publish
+        run: |
+          set -eu
+          for attempt in {1..30}; do
+            sleep 20
+            matches=true
+            for file in lib/config.js app.js social.js sw.js app.css; do
+              if ! curl -fsS --max-time 10 "https://cadencescores.com/$file?check=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/live" || ! cmp -s "$RUNNER_TEMP/live" "docs/$file"; then
+                matches=false
+                break
+              fi
+            done
+            if $matches; then echo "Production shell matches $GITHUB_SHA"; exit 0; fi
+          done
+          echo "::error::Production could not be verified. Check Cloudflare before retrying."
+          exit 1
