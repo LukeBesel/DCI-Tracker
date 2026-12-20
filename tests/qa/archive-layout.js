@@ -22,7 +22,7 @@ const assert=require("node:assert/strict");
     sessionStorage.setItem("cad-rc-session","1");
    },width===320||width===768);
    for(const [route,ready] of Object.entries({
-    "":"#dailyFact a",community:".guestPosts img",captions:".publicRecaps tbody",
+    "":"#dailyFact a",community:".guestPosts img",captions:".finalsExcerpt tbody",
     "wgi/captions?d=Percussion":".publicRecaps tbody"})){
     await page.goto(base+"#/"+route);
     await page.waitForSelector(ready);

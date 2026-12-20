@@ -23,9 +23,15 @@ const assert=require("node:assert/strict");
   await p.evaluate(()=>sessionStorage.setItem("cad-session","expired"));
   for(const route of ["wgi/captions","breakdown","judges","wgi/breakdown","wgi/judges","captions"]){
     await p.goto(base+"/index.html#/"+route);
-    await p.waitForSelector(".plusGate");
-    await p.waitForSelector(".plusGate .publicRecaps .recapSource");
+    await p.waitForSelector(".publicSheets");
+    await p.waitForSelector(".publicSheets .publicRecaps .recapSource");
     assert.equal(await p.locator(".subtabs a.on").innerText(),route.endsWith("judges")?"Judges":route.endsWith("breakdown")?"Breakdown":"Sheets");
+    if(!route.startsWith("wgi/")){
+      assert.equal(await p.locator(".finalsExcerpt tbody tr").count(),8);
+      assert.equal(await p.locator("#signin,.guestAccount,#showCmpBody").count(),0);
+      assert.equal(privateFiles,0);
+      continue;
+    }
     if(route.endsWith("judges")){
       assert.equal(await p.locator("#app table,#showCmpBody").count(),0);
       assert.equal(privateFiles,0);

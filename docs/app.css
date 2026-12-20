@@ -2005,3 +2005,29 @@ body:has(.postShell[open]){overflow:hidden}
 .guestScores #openReports{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 16px;margin:0 0 14px;min-height:46px;font-size:15px;text-align:left}
 .guestScores #openReports span{font-size:20px;line-height:1}
 .guestScores .publicRecaps .recapSource{background:none;color:var(--link);justify-content:flex-start;border-radius:0;margin:4px 0}
+.guestPreview.publicSheets{max-width:none;width:100%;margin:0}
+.publicSheets .sheetFilters,.publicSheets .recapPick{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+.publicSheets :is(.sheetFilters,.recapPick) select,.publicSheets .recapPick input{width:180px;max-width:100%;font-size:14px;height:36px;padding:5px 10px}
+.publicSheets .recapPick select[aria-label=Show]{width:auto;max-width:min(100%,470px)}
+.publicSheets .recapPick select:last-child{width:180px}
+.publicSheets .recapPick input{order:3}
+.publicSheets .excerptNote,.publicSheets.hasExcerpt .recapPick input,.publicSheets :is(select,input)[hidden]{display:none}
+.publicSheets.hasExcerpt .excerptNote{display:inline}
+.publicSheets .excerptWinners{margin:10px 0}
+.publicSheets .excerptWinners summary{cursor:pointer;list-style:none}
+.publicSheets .excerptWinners[open] .capcta-go{font-size:0}
+.publicSheets .excerptWinners[open] .capcta-go:after{content:"Close";font-size:13px}
+.publicSheets .excerptTable .rjbtn{min-height:26px;padding:4px 12px;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);font-weight:500}
+.publicSheets .finalsExcerpt,.publicSheets .card{min-width:0;max-width:100%}
+@media(max-width:620px){
+ .publicSheets :is(.sheetFilters,.recapPick) select,.publicSheets .recapPick select:last-child{flex:1 1 0;min-width:0;height:44px}
+ .publicSheets .sheetFilters select:first-child{flex:0 0 90px}
+ .publicSheets .recapPick select[aria-label=Show]{flex:1 1 100%}
+ .publicSheets .recapPick input{flex:1;min-width:0;height:44px}
+}
+.publicSheets .card h2:has(.excerptNote){white-space:normal;overflow:visible;flex-wrap:wrap}
+.publicSheets .excerptNote{white-space:normal;overflow:visible}
+.publicSheets .recapPick select:last-child{max-width:100%}
+@media(max-width:620px){
+ .publicSheets.hasExcerpt .excerptNote{display:block;margin:2px 0 0;font-size:12px}
+}

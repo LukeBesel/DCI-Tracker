@@ -63,7 +63,7 @@ const path = require("node:path");
       if (u.pathname.endsWith("/auth/v1/settings")) return r.fulfill({json:{external:{google:true}}});
       return r.abort();
     });
-    const routes = [["/#/about", "#app a"], ["/#/community", "#signin a"], ["/", "footer a"]];
+    const routes = [["/#/about", "#app a"], ["/#/community", "footer a"], ["/", "footer a"]];
     if (existsSync(path.join(root,"account/account.js"))) routes.push(["/account/", "#send a"]);
     await p.goto(origin + "/#/suggestions");
     await p.waitForURL(origin + "/#/about");
@@ -71,7 +71,6 @@ const path = require("node:path");
     assert.equal(await p.locator('a[href*="suggestion"]').count(),0);
     for (const [route, selector] of routes) {
       await p.goto(origin + route);
-      if(selector==="#signin a")await p.click(".guestAccount");
       const link = p.locator(selector + '[href$="privacy/"]');
       await link.waitFor({state:"visible"});
       assert.equal(await link.evaluate(a => a.href), origin + "/privacy/");

@@ -12,7 +12,11 @@ const {createHash}=require("node:crypto");
    p.setDefaultTimeout(8000);
    let challenge,handled=false;
    await p.addInitScript(()=>{localStorage.setItem("cad-onboard","1");localStorage.setItem("cad-rc-autoseen","1");sessionStorage.setItem("cad-rc-session","1");});
-   await p.route("**/*",r=>{
+   // Exercise the dormant account flow only in this isolated test browser.
+  await p.addInitScript(()=>Object.defineProperty(window,"CadConfig",{
+   configurable:true,set(config){Object.defineProperty(window,"CadConfig",{configurable:true,writable:true,value:{...config,SIGN_IN:true}});}
+  }));
+  await p.route("**/*",r=>{
     const req=r.request(),url=new URL(req.url()),path=url.pathname;
     if(url.origin===origin)return r.continue();
     if(!url.hostname.endsWith(".supabase.co"))return r.abort();

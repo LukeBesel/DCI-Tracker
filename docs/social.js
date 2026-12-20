@@ -256,6 +256,12 @@ async function pickShow(form,choose){
 window.communityView=async app=>{
  const token=sessionStorage.getItem("cad-session");
  const page=document.createElement("div");page.className="social stream";app.replaceChildren(page);
+ if(!token&&!window.CadConfig?.SIGN_IN){
+  const guest=document.createElement("section");
+  guest.className="guestPreview";page.append(guest);
+  guestFeed(guest);
+  return;
+ }
  if(token){
   page.textContent="Checking sign-in…";
   try{

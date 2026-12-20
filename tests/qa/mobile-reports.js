@@ -18,6 +18,10 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
    }
   },native);
   let paid=false,refresh=0,oauth=0;
+  // Exercise the dormant account flow only in this isolated test browser.
+  await ctx.addInitScript(()=>Object.defineProperty(window,"CadConfig",{
+   configurable:true,set(config){Object.defineProperty(window,"CadConfig",{configurable:true,writable:true,value:{...config,SIGN_IN:true}});}
+  }));
   await ctx.route("**/*",r=>{
    const req=r.request(),url=new URL(req.url()),name=url.pathname.split("/").pop(),ok=json=>r.fulfill({json});
    if(url.origin===base)return r.continue();

@@ -12,6 +12,10 @@ const {chromium}=require("playwright"),{start}=require("./serve"),assert=require
    const mq=matchMedia.bind(window);window.matchMedia=q=>q.includes("display-mode: standalone")?{matches:true}:mq(q);
    Object.defineProperty(navigator,"share",{value:async ({url})=>window.shared=url});
   });
+  // Exercise the dormant account flow only in this isolated test browser.
+  await context.addInitScript(()=>Object.defineProperty(window,"CadConfig",{
+   configurable:true,set(config){Object.defineProperty(window,"CadConfig",{configurable:true,writable:true,value:{...config,SIGN_IN:true}});}
+  }));
   await context.route("**/*",r=>{
    const req=r.request(),url=new URL(req.url()),path=url.pathname;
    if(url.origin===base)return r.continue();

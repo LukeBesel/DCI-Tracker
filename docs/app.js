@@ -3625,7 +3625,7 @@
         </thead><tbody>
         ${rows.map(r => `<tr><td>${corpsLink(r[0])}</td>${cols.map((c, i) => {
           const v = r[1][i], rk = r[2][i];
-          const win = c.kind !== "pen" && v != null && v === best[i] && best[i] > 0;
+          const win = c.kind !== "pen" && v != null && (rk == null ? v === best[i] && best[i] > 0 : rk === 1);
           return `<td class="num${win ? " capwin" : ""}${gb.has(i) ? " gb" : ""}"><b>${fmt(v, c.kind)}</b><i>${rk == null ? "" : rk}</i></td>`;
         }).join("")}</tr>`).join("")}
         </tbody></table></div>`;
@@ -5327,6 +5327,36 @@
   const _replaceState = history.replaceState.bind(history);
   history.replaceState = (s, t, url) => { _replaceState(s, t, url); rememberSpot(); };
 
+  // Only the cells visible in the operator's screenshot. No archive export.
+  // Keep the reported ranks (including gaps) even when filtering corps.
+  function finalsExcerpt(host, results, selected, tab) {
+    const judges=["C. Costanza","T. Wemhoff","D. Davis","M. McGahey"];
+    const cells=[
+      ["Bluecoats",[9.9,9.9,19.8,10,10,20,10,10,20,10,9.9,19.9,39.85,10,9.9,19.9],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],
+      ["Blue Devils",[9.6,9.7,19.3,9.7,9.9,19.6,9.7,9.7,19.4,9.8,9.7,19.5,38.9,9.9,9.7,19.6],[3,3,3,3,2,2,3,3,3,3,3,3,3,2,3,3]],
+      ["Carolina Crown",[9.7,9.8,19.5,9.8,9.7,19.5,9.8,9.9,19.7,9.85,9.75,19.6,39.15,9.8,9.85,19.65],[2,2,2,2,3,3,2,2,2,2,2,2,2,3,2,2]],
+      ["Boston Crusaders",[9.35,9.6,18.95,9.4,9.6,19,9.4,9.6,19,9.7,9.65,19.35,38.15,9.7,9.6,19.3],[6,4,5,6,4,5,7,4,5,4,4,4,4,4,4,4]],
+      ["Santa Clara Vanguard",[9.55,9.45,19,9.6,9.5,19.1,9.5,9.3,18.8,9.6,9.6,19.2,38.05,9.5,9.3,18.8],[4,5,4,4,5,4,5,6,6,5,5,5,5,5,7,6]],
+      ["Blue Stars",[9.5,9.3,18.8,9.5,9.2,18.7,9.6,9.5,19.1,9.5,9.5,19,37.8,9.4,9.5,18.9],[5,7,6,5,7,6,4,5,4,6,6,6,6,6,5,5]],
+      ["Phantom Regiment",[9.1,9.4,18.5,9.1,9.3,18.4,9.45,9.15,18.6,9.35,9.4,18.75,37.125,9.2,9.4,18.6],[8,6,8,8,6,7,6,8,7,8,7,7,7,8,6,7]],
+      ["The Cavaliers",[9.3,9.25,18.55,9.2,9.1,18.3,9.3,9.2,18.5,9.25,9.2,18.45,36.9,9.3,9,18.3],[7,8,7,7,8,8,8,7,8,9,9,9,8,7,9,8]]
+    ];
+    const groups=[{n:"General Effect",subs:judges.map((j,i)=>({n:"General Effect "+(i<2?1:2),j,cols:["Rep","Perf"]}))},
+      {n:"Visual",subs:[{n:"Visual Proficiency",j:"M. Tarr",cols:["Cont","Achv"]}]}];
+    const rows=cells.map(([name,v,r])=>{
+      const overall=results.find(x=>x.corps===name);
+      return [name,[...v,null,null,null,overall?.score],[...r,null,null,null,overall?.place]];
+    });
+    const visible=selected?rows.filter(r=>r[0]===selected):rows;
+    if(!visible.length)return false;
+    host.innerHTML='<details class="excerptWinners"><summary class="capcta">'+CAP_CTA_INNER+'</summary><p>Bluecoats · General Effect 39.850 · Visual Proficiency 19.90</p></details><div class="excerptTable"></div>';
+    const mount=host.lastElementChild;
+    if(tab==="breakdown"){
+      mount.innerHTML='<div class="tscroll"><table class="t"><thead><tr><th>Corps</th><th>General Effect</th><th>Visual Proficiency</th><th>Overall</th></tr></thead><tbody>'+visible.map(([name,v])=>`<tr><td>${esc(name)}</td><td>${score3(v[12])}</td><td>${v[15].toFixed(2)}</td><td>${score3(v[19])}</td></tr>`).join("")+'</tbody></table></div>';
+    }else renderRecapSheet(mount,{groups,rows},{hideWins:true,pick:new Set(visible.map(r=>r[0]))});
+    return true;
+  }
+
   // The guest directory reads only the public schedule, never a private report.
   async function recapDirectory(host) {
     const wgi = location.hash.startsWith("#/wgi/");
@@ -5344,14 +5374,19 @@
     host.classList.add("guestScores");
     host.innerHTML = nav+`<div class="guestHeading"><h1 class="page">${wgi?"WGI "+esc(division)+" ":""}${title}</h1>
       <select class="ctrl" aria-label="Recap season">${years.map(y=>'<option>'+y+'</option>').join("")}</select></div>
-      ${host.parentElement.querySelector(".guestAccount")?`<button type="button" id="openReports" aria-controls="signin">Open ${tab==="captions"?"judge-by-judge scores":tab==="judges"?"judge profiles":"caption breakdown"} <span aria-hidden="true">→</span></button>`:'<p role="status">In-app reports unavailable for this session. Official recaps are linked below.</p>'}
-      <div class="card"><h2>${tab==="captions"?"Show Recap":tab==="judges"?"Official judge sheets":"Overall score breakdown"}</h2>
+      ${!window.CadConfig?.SIGN_IN?"":host.parentElement.querySelector(".guestAccount")?`<button type="button" id="openReports" aria-controls="signin">Open ${tab==="captions"?"judge-by-judge scores":tab==="judges"?"judge profiles":"caption breakdown"} <span aria-hidden="true">→</span></button>`:'<p role="status">In-app reports unavailable for this session. Official recaps are linked below.</p>'}
+      <div class="card"><h2>${tab==="captions"?"Show Recap":tab==="judges"?"Judges":"Breakdown"} <span class="sub excerptNote">Finals excerpt · 8 corps · gold marks first place</span></h2>
       <div class="recapPick">
         <select aria-label="Show" hidden></select><select aria-label="Class" hidden></select>
         <input type="search" placeholder="Search" aria-label="Find a show or ensemble">
         <select aria-label="${noun}" hidden></select>
-      </div><div class="guestList publicRecaps" aria-live="polite"></div></div>`;
+      </div><div class="finalsExcerpt"></div><div class="guestList publicRecaps" aria-live="polite"></div></div>`;
     const [year,show,cls,performer]=host.querySelectorAll("select"), search=host.querySelector("input"),list=host.querySelector(".guestList");
+    if(!window.CadConfig?.SIGN_IN){
+      year.after(cls);
+      host.querySelector(".guestHeading").before(host.querySelector("h1"));
+      host.querySelector(".guestHeading").classList.add("sheetFilters");
+    }
     const openReports=host.querySelector("#openReports");
     if(openReports)openReports.onclick=()=>host.parentElement.querySelector(".guestAccount").click();
     let initialShow=q.get("e"),initialClass=q.get("c"),chosen=q.get("performer")||"";
@@ -5379,6 +5414,17 @@
       for(const a of host.querySelectorAll(".subtabs a"))a.hash=a.hash.split("?")[0]+"?"+state;
       list.innerHTML=`<h3>${esc(event.name)}</h3><small>${esc([event.date_display||event.date,event.location,group?.class].filter(Boolean).join(" · "))}</small>
        <a class="recapSource" target="_blank" rel="noopener noreferrer" href="${esc(link.href)}">${tab==="judges"?"Open judge sheet":"View caption sheet"} · ${source} <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>`;
+      const excerpt=host.querySelector(".finalsExcerpt");
+      excerpt.replaceChildren();
+      const featured=!wgi && event.date==="2026-08-08" && event.name==="DCI World Championship Finals" &&
+        group?.class==="World Class" && finalsExcerpt(excerpt,rows,performer.value,tab);
+      host.classList.toggle("hasExcerpt",!!featured);
+      if(featured){
+        list.querySelector("h3").remove();
+        list.querySelector("small").remove();
+        list.querySelector("a").firstChild.textContent="Full recap · DCI ";
+        if(tab!=="judges")return;
+      }
       if(tab==="judges"){
         const related=matches.filter(s=>s!==selected&&s.groups.some(g=>g.class===group?.class));
         if(related.length)list.innerHTML+='<h3>More sheets in this class</h3>'+related.map(s=>
@@ -5411,7 +5457,7 @@
     function selectShow(){
       const groups=matches[show.selectedIndex]?.groups||[];
       cls.replaceChildren(...groups.map(g=>new Option(g.class)));
-      cls.hidden=groups.length<2;
+      cls.hidden=!groups.length;
       const term=search.value.trim().toLowerCase();
       const idx=groups.findIndex(g=>g.results?.some(r=>r.corps.toLowerCase().includes(term)));
       if(idx>=0)cls.selectedIndex=idx;
@@ -5428,11 +5474,12 @@
       initialShow=null;
       performer.hidden=true;
       show.hidden=!matches.length;
-      if(!matches.length){cls.hidden=true;list.textContent=term?"No matching recaps.":"No published recap links for this season.";return;}
+      if(!matches.length){host.classList.remove("hasExcerpt");host.querySelector(".finalsExcerpt").replaceChildren();cls.hidden=true;list.textContent=term?"No matching recaps.":"No published recap links for this season.";return;}
       selectShow();
     }
     async function load(){
       const y=year.value;
+      host.classList.remove("hasExcerpt");host.querySelector(".finalsExcerpt").replaceChildren();
       shows=[];matches=[];show.hidden=cls.hidden=performer.hidden=true;list.textContent="Finding recaps…";search.disabled=true;
       if(!y){draw();return;}
       try{
@@ -5469,6 +5516,12 @@
       if (stale()) return;
       showMemberData=access?.active===true && access.member===true;
       if (!access?.active) {
+        if(!window.CadConfig?.SIGN_IN){
+          app.innerHTML='<section class="guestPreview publicSheets"></section>';
+          const host=app.firstElementChild;
+          await recapDirectory(host).catch(()=>{host.textContent="Recaps unavailable. Please reload.";});
+          return;
+        }
         if (!sessionStorage.getItem("cad-session")) {
           await window.communityView(app);
           if(stale())return;
